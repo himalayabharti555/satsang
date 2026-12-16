@@ -111,6 +111,16 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .sheet .note{margin:12px 0 0;font:400 12px/1.3 "Hanken Grotesk",sans-serif;opacity:.7}
 .pg .take{margin-top:14px}
 .brief{display:block;margin-top:10px;font-size:13px;opacity:.75}
+.dly .tagl{color:#9a3d00}
+.facts{width:100%;border-collapse:collapse;margin:6px 0 4px;font:14px/1.4 "Hanken Grotesk",sans-serif}
+.facts td{border-top:1px solid rgba(33,26,16,.15);padding:7px 0;vertical-align:top}
+.facts td:first-child{width:38%;padding-right:10px;opacity:.8}
+.facts b{display:block;font-weight:700}
+.facts small{display:block;font-size:12px;opacity:.75}
+.cf{display:inline-block;margin-left:4px;padding:0 6px;border:1px solid currentColor;border-radius:99px;font-size:11px}
+.sheet .note a{color:inherit}
+.card.dly{justify-content:flex-start}
+.dly .sheet{max-height:calc(100vh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
 </style>
 <main id="app" class="m-b" hidden>
   <div class="bar">
@@ -123,14 +133,17 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 </main>
 
 <script src="data.js?v=2"></script>
+<script src="daily.js?v=1"></script>
 <script>
 {
 /* Mulank tags show only on Himalaya's own devices: open the app once with #me to turn them on (#notme to turn off). */
 let PERSONAL=false;try{if(location.hash==="#me")localStorage.setItem("satsang.me","1");if(location.hash==="#notme")localStorage.removeItem("satsang.me");PERSONAL=localStorage.getItem("satsang.me")==="1"}catch{}
 const srcOf=w=>SRC[w]||(w.includes("Upanishad")?"उपनिषद्":w.includes("Mahabharata")?"भारत":"ॐ");
-const DATA={b:B,s:S};
+const DATA={b:B,s:S,d:(typeof DAILY!=="undefined"?DAILY:[])};
+const fmtDay=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const now=new Date(),MONTH=now.getFullYear()+"-"+(now.getMonth()+1);
+const TODAY=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
 const MONTHNAME=now.toLocaleString("en-IN",{month:"long"});
 const NEXTMONTH=new Date(now.getFullYear(),now.getMonth()+1,1).toLocaleString("en-IN",{day:"numeric",month:"long"});
 let saved=ls.get("satsang.saved",[]);
@@ -144,7 +157,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const home=document.getElementById("home"),app=document.getElementById("app"),feed=document.getElementById("feed");
 let mode="b",io=null;
 
-const left=m=>DATA[m].filter((_,i)=>!seenSet.has(key(m,i))).length;
+const left=m=>DATA[m].filter((_,i)=>!seenSet.has(key(m,i))).length+DATA.d.filter((x,i)=>x.feed===m&&!seenSet.has(key("d",i))).length;
 const pushSoon=()=>{};
 function doors(){
   document.getElementById("nb").textContent=`${left("b")} new this month →`;
@@ -160,8 +173,21 @@ function pageCard(d,k,on,n,total){
   <p class="take"><b>Carry into today</b>${esc(d.take)}</p></div>${acts(k,on)}
   <span class="count">${n} / ${total}${mode==="saved"?"":" new this month"}</span></article>`;
 }
+function dailyCard(d,k,on,n,total){
+  const today=d.date===TODAY;
+  const conf=c=>`<span class="cf cf-${esc(c)}">${esc(c)}</span>`;
+  const safe=u=>/^https:\/\//.test(u)?u:"#";
+  return `<article class="card pg dly" data-k="${k}"><div class="in"><div class="sheet">
+  <p class="tagl">${esc(d.kind)} · ${today?"Today":esc(fmtDay(d.date))}</p><h2>${esc(d.title)}</h2><p class="src">${esc(d.who)} — ${esc(d.book)}</p>
+  <div class="bd">${d.body.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+  ${d.facts.length?`<table class="facts">${d.facts.map(f=>`<tr><td>${esc(f[0])}</td><td><b>${esc(f[1])}</b><small>${esc(f[2])} ${conf(f[3]||"")}</small></td></tr>`).join("")}</table>`:""}
+  ${d.sources.length?`<p class="note">Sources: ${d.sources.map(x=>`<a href="${esc(safe(x[1]))}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ")}</p>`:""}
+  </div><p class="take"><b>${d.kind==="Idea of the day"?"Next step":"Carry into today"}</b>${esc(d.take)}</p></div>${acts(k,on)}
+  <span class="count">${n} / ${total}${mode==="saved"?"":" new this month"}</span></article>`;
+}
 function card(m,i,n,total){
   const d=DATA[m][i],k=key(m,i),on=saved.includes(k),p=P[d.who]||{};
+  if(d.daily)return dailyCard(d,k,on,n,total);
   if(d.page)return pageCard(d,k,on,n,total);
   const mono=m==="s"?srcOf(d.who):initials(d.who);
   const sub=m==="b"?(p.built?"Built "+p.built:""):(d.ctx||"");
@@ -182,7 +208,7 @@ function endCard(){
   <button data-tab-go="saved">Open Saved</button></div></article>`;
 }
 function render(){
-  const theme=mode==="saved"?(saved[0]?.[0]==="s"?"s":"b"):mode;
+  const first=saved[0]||"";const theme=mode==="saved"?(first[0]==="s"||(first[0]==="d"&&DATA.d[+first.split(":")[1]]?.feed==="s")?"s":"b"):mode;
   app.className="m-"+theme;
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed",t.dataset.tab===mode));
   let list;
@@ -191,6 +217,11 @@ function render(){
     const groups={},order=[];
     DATA[mode].forEach((d,i)=>{if(seenSet.has(key(mode,i)))return;const g=d.series||("#"+i);if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push([mode,i])});
     list=shuffle(order).flatMap(g=>groups[g].sort((a,b)=>(DATA[mode][a[1]].part||0)-(DATA[mode][b[1]].part||0)));
+    const daily=DATA.d.map((x,i)=>["d",i]).filter(([m,i])=>DATA.d[i].feed===mode&&!seenSet.has(key("d",i)));
+    const newest=daily.filter(([m,i])=>DATA.d[i].date===TODAY||DATA.d[i].date===daily.map(([mm,ii])=>DATA.d[ii].date).sort().pop());
+    const older=shuffle(daily.filter(x=>!newest.includes(x)));
+    for(const x of older)list.splice(Math.floor(Math.random()*(list.length+1)),0,x);
+    list=newest.concat(list);
   }
   let html=list.map(([m,i],n)=>card(m,i,n+1,list.length)).join("");
   if(mode!=="saved") html+=endCard();
