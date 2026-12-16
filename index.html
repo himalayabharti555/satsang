@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Satsang is a personal reels-style app with two moods: a Billionaire feed of sayings from self-made billionaires and great builders and investors, and a Spiritual feed of verses and teachings from the Gita, Upanishads, saints and sages. You pick a mood and swipe through full-screen cards, each with the saying, who said it and one line to carry into the day; a reel seen once is not shown again in the same month. Cards can be saved to a personal collection. Like a quote reels feed or a daily wisdom app.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.png">
 <meta name="theme-color" content="#0f0f0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Satsang">
@@ -26,26 +27,30 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 <body>
 
 <style>
-#home{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr 1fr;z-index:5;transition:opacity .35s}
+#home{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;z-index:5;transition:opacity .35s}
 #home.gone{opacity:0;pointer-events:none}
-.hh{background:#f4f4f1;color:#0f0f0e;padding:calc(22px + env(safe-area-inset-top)) 20px 18px}
-.hh h1{margin:0;font:800 44px/1.05 "Hanken Grotesk",sans-serif;letter-spacing:-.02em}
-.hh p{margin:6px 0 0;font-size:15px;max-width:52ch}
-.door{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:24px 20px calc(24px + env(safe-area-inset-bottom));gap:6px;position:relative;overflow:hidden}
-.door b{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.02em;position:relative}
-.door span{font-size:15px;max-width:34ch;position:relative}
-.door i{font-style:normal;font-size:14px;font-weight:700;margin-top:6px;position:relative}
-.d-b{background:var(--b-bg);color:var(--b-ink)}
-.d-b::before{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;background:var(--b-acc)}
-.d-b::after{content:"";position:absolute;right:60px;top:70px;width:120px;height:120px;border:2px solid var(--b-plane)}
-.d-s{background:var(--s-bg);color:var(--s-ink)}
-.d-s::before{content:"ॐ";position:absolute;right:18px;top:4px;font:400 150px/1 "Tiro Devanagari Hindi",serif;color:var(--s-soft)}
-.d-s b{font-family:Fraunces,serif;font-weight:600}
+.half{position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 18px calc(28px + env(safe-area-inset-bottom));text-align:left}
+.hb{background:var(--b-bg);color:var(--b-ink)}
+.hs{background:var(--s-bg);color:var(--s-ink);justify-content:flex-end;text-align:right}
+.hb .sq{position:absolute;left:18px;top:calc(40px + env(safe-area-inset-top));width:min(22vw,120px);aspect-ratio:1;background:var(--b-acc)}
+.hs .om{position:absolute;right:14px;top:calc(22px + env(safe-area-inset-top));font:400 min(30vw,170px)/1 "Tiro Devanagari Hindi",serif;color:var(--s-soft)}
+.lab{opacity:0;animation:up .6s 1.5s forwards}
+.lab b{display:block;font-size:clamp(20px,5.4vw,34px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.hs .lab b{font-family:Fraunces,serif;font-weight:600}
+.lab i{display:block;font-style:normal;font-size:13px;font-weight:700;margin-top:6px;opacity:.85}
+.brand{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.brand .ink{grid-area:1/1;width:100%;text-align:center;padding:0 16px}
+.brand .l{color:#fff3e2;clip-path:inset(0 50% 0 0)}
+.brand .r{color:#2a0d05;clip-path:inset(0 0 0 50%)}
+.wm2{font:600 clamp(52px,15vw,112px)/1 Fraunces,serif;letter-spacing:-.01em}
+.wm2 span{display:inline-block;opacity:0;animation:up .55s forwards}
+.tg{margin:14px auto 0;max-width:30ch;font-size:clamp(15px,3.8vw,19px);line-height:1.4;font-weight:500;opacity:0;animation:up .7s .95s forwards}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style>
 <section id="home">
-  <div class="hh"><h1>Satsang</h1><p>Keep the company you want to become. Choose a mood.</p></div>
-  <button class="door d-b" data-go="b"><b>Billionaire</b><span>Self-made builders and investors on wealth, focus, risk and patience.</span><i id="nb">Enter →</i></button>
-  <button class="door d-s" data-go="s"><b>Spiritual</b><span>The Gita, Upanishads, saints and sages on the mind and the self.</span><i id="ns">Enter →</i></button>
+  <button class="half hb" data-go="b" aria-label="Enter Billionaire"><span class="sq" aria-hidden="true"></span><span class="lab"><b>Billionaire</b><i id="nb">Enter →</i></span></button>
+  <button class="half hs" data-go="s" aria-label="Enter Spiritual"><span class="om" aria-hidden="true">ॐ</span><span class="lab"><b>Spiritual</b><i id="ns">Enter →</i></span></button>
+  <div class="brand"><div class="ink l"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg">Keep the company you want to become — wherever you are.</p></div><div class="ink r" aria-hidden="true"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg">Keep the company you want to become — wherever you are.</p></div></div>
 </section>
 
 <style>
