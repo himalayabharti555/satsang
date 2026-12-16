@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Satsang</title>
+<meta name="claude:search" content="Satsang is a personal reels-style app with two moods: a Billionaire feed of sayings from self-made billionaires and great builders and investors, and a Spiritual feed of verses and teachings from the Gita, Upanishads, saints and sages. You pick a mood and swipe through full-screen cards, each with the saying, who said it and one line to carry into the day; a reel seen once is not shown again in the same month. Cards can be saved to a personal collection. Like a quote reels feed or a daily wisdom app.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0f0f0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Satsang">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=Tiro+Devanagari+Hindi&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--b-bg:#0f0f0e;--b-ink:#f4f4f1;--b-acc:#ffe600;--b-plane:#d8d8d4;--s-bg:#e9731a;--s-ink:#2a0d05;--s-soft:#f6d9b8;--s-acc:#fff3e2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden;background:#0f0f0e;color:#f4f4f1}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr 1fr;z-index:5;transition:opacity .35s}
+#home.gone{opacity:0;pointer-events:none}
+.hh{background:#f4f4f1;color:#0f0f0e;padding:calc(22px + env(safe-area-inset-top)) 20px 18px}
+.hh h1{margin:0;font:800 44px/1.05 "Hanken Grotesk",sans-serif;letter-spacing:-.02em}
+.hh p{margin:6px 0 0;font-size:15px;max-width:52ch}
+.door{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:24px 20px calc(24px + env(safe-area-inset-bottom));gap:6px;position:relative;overflow:hidden}
+.door b{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.02em;position:relative}
+.door span{font-size:15px;max-width:34ch;position:relative}
+.door i{font-style:normal;font-size:14px;font-weight:700;margin-top:6px;position:relative}
+.d-b{background:var(--b-bg);color:var(--b-ink)}
+.d-b::before{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;background:var(--b-acc)}
+.d-b::after{content:"";position:absolute;right:60px;top:70px;width:120px;height:120px;border:2px solid var(--b-plane)}
+.d-s{background:var(--s-bg);color:var(--s-ink)}
+.d-s::before{content:"ॐ";position:absolute;right:18px;top:4px;font:400 150px/1 "Tiro Devanagari Hindi",serif;color:var(--s-soft)}
+.d-s b{font-family:Fraunces,serif;font-weight:600}
+</style>
+<section id="home">
+  <div class="hh"><h1>Satsang</h1><p>Keep the company you want to become. Choose a mood.</p></div>
+  <button class="door d-b" data-go="b"><b>Billionaire</b><span>Self-made builders and investors on wealth, focus, risk and patience.</span><i id="nb">Enter →</i></button>
+  <button class="door d-s" data-go="s"><b>Spiritual</b><span>The Gita, Upanishads, saints and sages on the mind and the self.</span><i id="ns">Enter →</i></button>
+</section>
+
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left));position:absolute;top:0;left:0;right:0;z-index:3}
+.bar .logo{font-weight:800;font-size:18px;margin-right:auto;padding:8px 4px}
+.tab{padding:9px 14px;min-height:44px;font-size:15px;font-weight:700;border-radius:999px;opacity:.65}
+.tab[aria-pressed=true]{opacity:1;background:currentColor}
+.tab[aria-pressed=true] span{color:var(--tabtxt)}
+#feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.card{height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:calc(76px + env(safe-area-inset-top)) 24px calc(100px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
+.card .in{max-width:640px;margin:0 auto;width:100%;position:relative}
+.id{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.mono{flex:none;width:56px;height:56px;display:grid;place-items:center;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.id b{display:block;font-size:17px;line-height:1.2}
+.id small{display:block;font-size:13px;opacity:.8}
+.m4{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:2px 8px;border:1.5px solid currentColor;border-radius:999px}
+.orig{font:400 21px/1.6 "Tiro Devanagari Hindi",serif;margin:0 0 16px;white-space:pre-line}
+.q{margin:0;font-weight:700;font-size:clamp(24px,6vw,40px);line-height:1.15;letter-spacing:-.01em}
+.ctx{margin:12px 0 0;font-size:13px;opacity:.75}
+.take{margin:22px 0 0;padding:14px 16px;font-size:16px}
+.take b{display:block;font-size:13px;margin-bottom:2px}
+.wm{position:absolute;right:-10px;top:40px;font:400 min(38vw,260px)/1 "Tiro Devanagari Hindi",serif;opacity:.1;pointer-events:none;white-space:nowrap}
+.acts{position:absolute;right:14px;bottom:24px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.acts button{width:52px;height:52px;border-radius:50%;font-size:22px;display:grid;place-items:center}
+.acts small{font-size:12px;text-align:center;margin-top:-6px}
+.count{position:absolute;left:24px;bottom:30px;font-size:13px;opacity:.75}
+.end{text-align:center}
+.end .q{font-size:clamp(26px,6vw,38px)}
+.end p{max-width:40ch;margin:14px auto 0}
+.end button{margin-top:22px;padding:12px 20px;min-height:44px;border-radius:999px;font-weight:700;border:2px solid currentColor}
+
+.m-b{background:var(--b-bg);color:var(--b-ink);--tabtxt:var(--b-bg)}
+.m-b .card:nth-child(3n+2){background:#f4f4f1;color:#0f0f0e}
+.m-b .card:nth-child(3n+3){background:var(--b-plane);color:#0f0f0e}
+.m-b .mono{background:var(--b-acc);color:#0f0f0e}
+.m-b .card:nth-child(3n+2) .mono,.m-b .card:nth-child(3n+3) .mono{background:#0f0f0e;color:var(--b-acc)}
+.m-b .take{background:var(--b-acc);color:#0f0f0e}
+.m-b .acts button{background:rgba(127,127,127,.22)}
+.m-s{background:var(--s-bg);color:var(--s-ink);--tabtxt:var(--s-bg)}
+.m-s .q{font-family:Fraunces,serif;font-weight:600}
+.m-s .card:nth-child(3n+2){background:var(--s-acc)}
+.m-s .card:nth-child(3n+3){background:#5a1a0a;color:var(--s-acc)}
+.m-s .mono{border:2px solid currentColor;border-radius:50%;font:400 22px/1 "Tiro Devanagari Hindi",serif}
+.m-s .take{background:rgba(255,243,226,.55);border-left:4px solid currentColor}
+.m-s .card:nth-child(3n+3) .take{background:rgba(255,243,226,.1)}
+.m-s .acts button{background:rgba(42,13,5,.12)}
+.m-s .card:nth-child(3n+3) .acts button{background:rgba(255,243,226,.15)}
+.empty{height:100%;display:grid;place-items:center;text-align:center;padding:24px}
+@media(min-width:900px){.card{padding-inline:80px}.acts{right:40px}}
+.sheet{background:#f6f0e2;color:#211a10;padding:24px 22px;font-family:Literata,Georgia,serif;box-shadow:0 18px 40px rgba(0,0,0,.35);border-radius:2px}
+.sheet .tagl{margin:0;font:700 13px/1.3 "Hanken Grotesk",sans-serif;color:#7a5a1e}
+.sheet h2{margin:8px 0 2px;font:700 clamp(24px,5.4vw,34px)/1.1 Literata,serif}
+.sheet .src{margin:0 0 14px;font-size:14px;font-style:italic}
+.sheet .bd p{margin:0 0 10px;font-size:16px;line-height:1.6}
+.sheet blockquote{margin:12px 0 0;padding-left:12px;border-left:3px solid #211a10;font-style:italic;font-size:16px}
+.sheet .note{margin:12px 0 0;font:400 12px/1.3 "Hanken Grotesk",sans-serif;opacity:.7}
+.pg .take{margin-top:14px}
+.brief{display:block;margin-top:10px;font-size:13px;opacity:.75}
+</style>
+<main id="app" class="m-b" hidden>
+  <div class="bar">
+    <button class="logo" id="toHome" aria-label="Back to home">Satsang</button>
+    <button class="tab" data-tab="b" aria-pressed="true"><span>Billionaire</span></button>
+    <button class="tab" data-tab="s" aria-pressed="false"><span>Spiritual</span></button>
+    <button class="tab" data-tab="saved" aria-pressed="false"><span>Saved</span></button>
+  </div>
+  <div id="feed" tabindex="0" aria-label="Reels"></div>
+</main>
+
+<script src="data.js?v=1"></script>
+<script>
+{
+/* Mulank tags show only on Himalaya's own devices: open the app once with #me to turn them on (#notme to turn off). */
+let PERSONAL=false;try{if(location.hash==="#me")localStorage.setItem("satsang.me","1");if(location.hash==="#notme")localStorage.removeItem("satsang.me");PERSONAL=localStorage.getItem("satsang.me")==="1"}catch{}
+const srcOf=w=>SRC[w]||(w.includes("Upanishad")?"उपनिषद्":w.includes("Mahabharata")?"भारत":"ॐ");
+const DATA={b:B,s:S};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const now=new Date(),MONTH=now.getFullYear()+"-"+(now.getMonth()+1);
+const MONTHNAME=now.toLocaleString("en-IN",{month:"long"});
+const NEXTMONTH=new Date(now.getFullYear(),now.getMonth()+1,1).toLocaleString("en-IN",{day:"numeric",month:"long"});
+let saved=ls.get("satsang.saved",[]);
+let seen=ls.get("satsang.seen",{m:"",k:[]});
+if(seen.m!==MONTH)seen={m:MONTH,k:[]};
+const seenSet=new Set(seen.k);
+const key=(m,i)=>m+":"+i;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials=n=>n.replace(/^(The|Sant|Swami|Sri|Goswami|Adi|Guru)\s/,"").split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).join("").slice(0,3);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const home=document.getElementById("home"),app=document.getElementById("app"),feed=document.getElementById("feed");
+let mode="b",io=null;
+
+const left=m=>DATA[m].filter((_,i)=>!seenSet.has(key(m,i))).length;
+const pushSoon=()=>{};
+function doors(){
+  document.getElementById("nb").textContent=`${left("b")} new this month →`;
+  document.getElementById("ns").textContent=`${left("s")} new this month →`;
+}
+function acts(k,on){return `<div class="acts"><button class="sv" aria-pressed="${on}" aria-label="Save">${on?"★":"☆"}</button><small>${on?"Saved":"Save"}</small>
+  <button class="cp" aria-label="Copy">⧉</button><small>Copy</small></div>`}
+function pageCard(d,k,on,n,total){
+  return `<article class="card pg" data-k="${k}"><div class="in"><div class="sheet">
+  <p class="tagl">${esc(d.tag)}${d.series&&d.of>1?` · Part ${d.part} of ${d.of}`:d.series?"":" · From the book"}</p><h2>${esc(d.title)}</h2><p class="src">${esc(d.who)} — ${esc(d.book)}</p>
+  <div class="bd">${d.body.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${d.quote?`<blockquote>“${esc(d.quote)}”</blockquote>`:""}
+  <p class="note">${d.series&&d.of>1&&d.part<d.of?"Continues in the next reel ↓ · ":""}${d.series?"Retold in our own words":"Key idea in brief, in our own words"}</p></div>
+  <p class="take"><b>Carry into today</b>${esc(d.take)}</p></div>${acts(k,on)}
+  <span class="count">${n} / ${total}${mode==="saved"?"":" new this month"}</span></article>`;
+}
+function card(m,i,n,total){
+  const d=DATA[m][i],k=key(m,i),on=saved.includes(k),p=P[d.who]||{};
+  if(d.page)return pageCard(d,k,on,n,total);
+  const mono=m==="s"?srcOf(d.who):initials(d.who);
+  const sub=m==="b"?(p.built?"Built "+p.built:""):(d.ctx||"");
+  return `<article class="card" data-k="${k}">${m==="s"?`<span class="wm" aria-hidden="true">${esc(srcOf(d.who))}</span>`:""}<div class="in">
+  <div class="id"><span class="mono" aria-hidden="true">${esc(mono)}</span><span><b>${esc(d.who)}</b>${sub?`<small>${esc(sub)}</small>`:""}${PERSONAL&&p.m4?`<span class="m4">Mulank 4</span>`:""}</span></div>
+  ${d.orig?`<p class="orig" lang="hi">${esc(d.orig)}</p>`:""}
+  <p class="q">${d.orig||d.brief?"":"“"}${esc(d.q)}${d.orig||d.brief?"":"”"}</p>${d.brief?`<small class="brief">Teaching, in brief</small>`:""}
+  ${m==="b"&&d.ctx?`<p class="ctx">${esc(d.ctx)}</p>`:""}
+  <p class="take"><b>Carry into today</b>${esc(d.take)}</p></div>
+  <div class="acts"><button class="sv" aria-pressed="${on}" aria-label="Save">${on?"★":"☆"}</button><small>${on?"Saved":"Save"}</small>
+  <button class="cp" aria-label="Copy">⧉</button><small>Copy</small></div>
+  <span class="count">${n} / ${total}${mode==="saved"?"":" new this month"}</span></article>`;
+}
+function endCard(){
+  return `<article class="card end"><div class="in"><p class="q">You've met everyone — for now.</p>
+  <p>Every ${mode==="b"?"billionaire":"spiritual"} reel has been seen this month. New reels are added every day. Older ones return on ${esc(NEXTMONTH)}.</p>
+  <button data-tab-go="${mode==="b"?"s":"b"}">Switch to ${mode==="b"?"Spiritual":"Billionaire"}</button>
+  <button data-tab-go="saved">Open Saved</button></div></article>`;
+}
+function render(){
+  const theme=mode==="saved"?(saved[0]?.[0]==="s"?"s":"b"):mode;
+  app.className="m-"+theme;
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed",t.dataset.tab===mode));
+  let list;
+  if(mode==="saved") list=saved.map(k=>{const[m,i]=k.split(":");return[m,+i]}).filter(([m,i])=>DATA[m]?.[i]);
+  else{
+    const groups={},order=[];
+    DATA[mode].forEach((d,i)=>{if(seenSet.has(key(mode,i)))return;const g=d.series||("#"+i);if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push([mode,i])});
+    list=shuffle(order).flatMap(g=>groups[g].sort((a,b)=>(DATA[mode][a[1]].part||0)-(DATA[mode][b[1]].part||0)));
+  }
+  let html=list.map(([m,i],n)=>card(m,i,n+1,list.length)).join("");
+  if(mode!=="saved") html+=endCard();
+  else if(!list.length) html=`<div class="empty"><p>Nothing saved yet.<br>Tap ☆ on any reel to keep it here.</p></div>`;
+  feed.innerHTML=html;
+  feed.scrollTop=0;
+  if(io)io.disconnect();
+  if(mode!=="saved"){
+    io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){const k=e.target.dataset.k;if(k&&!seenSet.has(k)){seenSet.add(k);seen.k=[...seenSet];ls.set("satsang.seen",seen);doors();pushSoon()}}}},{root:feed,threshold:.6});
+    feed.querySelectorAll(".card[data-k]").forEach(c=>io.observe(c));
+  }
+  try{history.replaceState(null,"","#"+(mode==="b"?"billionaire":mode==="s"?"spiritual":"saved"))}catch{}
+}
+function open(m){mode=m;render();app.hidden=false;home.classList.add("gone");feed.focus({preventScroll:true})}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>open(b.dataset.go));
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{mode=t.dataset.tab;render()});
+document.getElementById("toHome").onclick=()=>{doors();home.classList.remove("gone");try{history.replaceState(null,"","#")}catch{}};
+feed.addEventListener("click",async e=>{
+  const g=e.target.closest("[data-tab-go]");if(g){mode=g.dataset.tabGo;render();return}
+  const c=e.target.closest(".card[data-k]");if(!c)return;
+  const k=c.dataset.k,[m,i]=k.split(":"),d=DATA[m][+i];
+  if(e.target.closest(".sv")){
+    saved=saved.includes(k)?saved.filter(x=>x!==k):[k,...saved];ls.set("satsang.saved",saved);
+    const on=saved.includes(k),b=c.querySelector(".sv");b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on);b.nextElementSibling.textContent=on?"Saved":"Save";
+  }
+  if(e.target.closest(".cp")){
+    const s=c.querySelector(".cp").nextElementSibling;
+    try{await navigator.clipboard.writeText(d.page?`${d.title}\n\n${d.body.join("\n\n")}\n— ${d.who}, ${d.book}`:`${d.orig?d.orig+"\n\n":""}${d.q}\n— ${d.who}`);s.textContent="Copied"}catch{s.textContent="Can't copy"}
+    setTimeout(()=>s.textContent="Copy",1500);
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(app.hidden||!home.classList.contains("gone"))return;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();feed.scrollBy({top:(e.key==="ArrowDown"?1:-1)*feed.clientHeight,behavior:"smooth"})}
+});
+doors();
+const h=location.hash.slice(1);
+if(h==="billionaire")open("b");else if(h==="spiritual")open("s");else if(h==="saved")open("saved");
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__rl){window.__rl=1;location.reload()}});</script>
+</body>
+</html>
