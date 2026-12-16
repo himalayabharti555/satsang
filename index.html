@@ -122,7 +122,7 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
   <div id="feed" tabindex="0" aria-label="Reels"></div>
 </main>
 
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <script>
 {
 /* Mulank tags show only on Himalaya's own devices: open the app once with #me to turn them on (#notme to turn off). */
@@ -167,7 +167,7 @@ function card(m,i,n,total){
   const sub=m==="b"?(p.built?"Built "+p.built:""):(d.ctx||"");
   return `<article class="card" data-k="${k}">${m==="s"?`<span class="wm" aria-hidden="true">${esc(srcOf(d.who))}</span>`:""}<div class="in">
   <div class="id"><span class="mono" aria-hidden="true">${esc(mono)}</span><span><b>${esc(d.who)}</b>${sub?`<small>${esc(sub)}</small>`:""}${PERSONAL&&p.m4?`<span class="m4">Mulank 4</span>`:""}</span></div>
-  ${d.orig?`<p class="orig" lang="hi">${esc(d.orig)}</p>`:""}
+  ${d.orig?`<p class="orig" dir="auto">${esc(d.orig)}</p>`:""}
   <p class="q">${d.orig||d.brief?"":"“"}${esc(d.q)}${d.orig||d.brief?"":"”"}</p>${d.brief?`<small class="brief">Teaching, in brief</small>`:""}
   ${m==="b"&&d.ctx?`<p class="ctx">${esc(d.ctx)}</p>`:""}
   <p class="take"><b>Carry into today</b>${esc(d.take)}</p></div>
