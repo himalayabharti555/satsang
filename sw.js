@@ -1,6 +1,6 @@
 /* Satsang offline: opens instantly from the saved copy; fresh content is fetched in the background and shows on the next open. */
-const V = 2, C = 'satsang-v' + V;
-const SHELL = ['./', 'index.html', 'data.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const V = 3, C = 'satsang-v' + V;
+const SHELL = ['./', 'index.html', 'data.js', 'manifest.webmanifest', 'circle-180.png', 'circle-192.png', 'circle-512.png', 'circle-64.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).catch(() => {})); self.skipWaiting() });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('satsang-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())) });
 self.addEventListener('fetch', e => {
