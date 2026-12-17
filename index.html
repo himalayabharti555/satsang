@@ -103,6 +103,9 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .m-s .card:nth-child(3n+3) .take{background:rgba(255,243,226,.1)}
 .m-s .acts button{background:rgba(42,13,5,.12)}
 .m-s .card:nth-child(3n+3) .acts button{background:rgba(255,243,226,.15)}
+@keyframes inL{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes inR{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}
+#feed.sl{animation:inL .25s ease-out}#feed.sr{animation:inR .25s ease-out}
+#feed{touch-action:pan-y}
 .empty{height:100%;display:grid;place-items:center;text-align:center;padding:24px}
 @media(min-width:900px){.card{padding-inline:80px}.acts{right:40px}}
 .sheet{background:#f6f0e2;color:#211a10;padding:24px 22px;font-family:Literata,Georgia,serif;box-shadow:0 18px 40px rgba(0,0,0,.35);border-radius:2px}
@@ -256,8 +259,15 @@ feed.addEventListener("click",async e=>{
     setTimeout(()=>s.textContent="Copy",1500);
   }
 });
+/* Swipe left/right to move between Billionaire, Spiritual and Saved */
+const ORDER=["b","s","saved"];
+function go(step){const i=ORDER.indexOf(mode),j=i+step;if(j<0||j>=ORDER.length)return;mode=ORDER[j];feed.classList.remove("sl","sr");void feed.offsetWidth;feed.classList.add(step>0?"sl":"sr");render()}
+let tx=0,ty=0,tt=0;
+feed.addEventListener("touchstart",e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+feed.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-tt<800)go(dx<0?1:-1)},{passive:true});
 document.addEventListener("keydown",e=>{
   if(app.hidden||!home.classList.contains("gone"))return;
+  if(e.key==="ArrowRight"){go(1);return}if(e.key==="ArrowLeft"){go(-1);return}
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();feed.scrollBy({top:(e.key==="ArrowDown"?1:-1)*feed.clientHeight,behavior:"smooth"})}
 });
 doors();
