@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .hs{background:var(--s-bg);color:var(--s-ink);justify-content:flex-end;text-align:right}
 .hb .sq{position:absolute;left:18px;top:calc(40px + env(safe-area-inset-top));width:min(22vw,120px);aspect-ratio:1;background:var(--b-acc)}
 .hs .om{position:absolute;right:14px;top:calc(22px + env(safe-area-inset-top));font:400 min(30vw,170px)/1 "Tiro Devanagari Hindi",serif;color:var(--s-soft)}
-.lab{opacity:0;animation:up .6s 1.5s forwards}
+.lab{opacity:0;animation:up .6s 1.8s forwards}
 .lab b{display:block;font-size:clamp(20px,5.4vw,34px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
 .hs .lab b{font-family:Fraunces,serif;font-weight:600}
 .lab i{display:block;font-style:normal;font-size:13px;font-weight:700;margin-top:6px;opacity:.85}
@@ -45,12 +45,15 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .wm2{font:600 clamp(52px,15vw,112px)/1 Fraunces,serif;letter-spacing:-.01em}
 .wm2 span{display:inline-block;opacity:0;animation:up .55s forwards}
 .tg{margin:14px auto 0;max-width:30ch;font-size:clamp(15px,3.8vw,19px);line-height:1.4;font-weight:500;opacity:0;animation:up .7s .95s forwards}
+.tg.hi{margin-top:18px;font:400 clamp(19px,5vw,24px)/1.55 "Tiro Devanagari Hindi",serif;animation-delay:.95s}
+.tg.en{margin-top:10px;max-width:32ch;font-size:clamp(14px,3.6vw,17px);animation-delay:1.25s}
+.tg.cr{margin-top:8px;font-size:13px;font-weight:700;animation-delay:1.5s}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style>
 <section id="home">
   <button class="half hb" data-go="b" aria-label="Enter Billionaire"><span class="sq" aria-hidden="true"></span><span class="lab"><b>Billionaire</b><i id="nb">Enter →</i></span></button>
   <button class="half hs" data-go="s" aria-label="Enter Spiritual"><span class="om" aria-hidden="true">ॐ</span><span class="lab"><b>Spiritual</b><i id="ns">Enter →</i></span></button>
-  <div class="brand"><div class="ink l"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg">Keep the company you want to become — wherever you are.</p></div><div class="ink r" aria-hidden="true"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg">Keep the company you want to become — wherever you are.</p></div></div>
+  <div class="brand"><div class="ink l"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg hi">बिनु सतसंग बिबेक न होई ।<br>राम कृपा बिनु सुलभ न सोई ॥</p><p class="tg en">Without satsang there is no discernment, and satsang itself is not easily found without grace.</p><p class="tg cr">— Goswami Tulsidas ji, Ramcharitmanas</p></div><div class="ink r" aria-hidden="true"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg hi">बिनु सतसंग बिबेक न होई ।<br>राम कृपा बिनु सुलभ न सोई ॥</p><p class="tg en">Without satsang there is no discernment, and satsang itself is not easily found without grace.</p><p class="tg cr">— Goswami Tulsidas ji, Ramcharitmanas</p></div></div>
 </section>
 
 <style>
