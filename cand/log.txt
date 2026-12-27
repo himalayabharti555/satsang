@@ -13,3 +13,27 @@ openverse fail laptop minimal white desk 1 HTTP Error 429: Too Many Requests
 b-laptop 0 from 0
 b-rocket 0 from 0
 b-warehouse 10 from 47
+b-chip 10 from 13
+b-oil 10 from 17
+b-car 0 from 0
+b-store 0 from 0
+b-track 0 from 0
+b-chart 0 from 0
+b-coins already done
+b-plane 10 from 31
+b-mumbai 0 from 0
+b-bridge 0 from 0
+b-candy 3 from 3
+s-himalaya 0 from 0
+s-sunrise 3 from 3
+s-forest 0 from 0
+s-lotus 0 from 0
+s-river 0 from 0
+s-lamp 0 from 0
+s-temple 10 from 33
+s-stars 0 from 0
+s-monastery 0 from 0
+s-buddha 10 from 17
+s-church 10 from 20
+s-mosque 0 from 0
+s-desert 0 from 0
