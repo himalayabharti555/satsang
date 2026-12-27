@@ -159,6 +159,20 @@ let saved=ls.get("satsang.saved",[]);
 let seen=ls.get("satsang.seen",{m:"",k:[]});
 if(seen.m!==MONTH)seen={m:MONTH,k:[]};
 const seenSet=new Set(seen.k);
+/* No-repeat rotation that survives a lost memory: every reel has a fixed day this month (same on every device).
+   Today shows that day's reels, plus earlier days' reels only if this device has remembered since then. */
+const SKIP=new Set(["s:219"]);
+const DIM=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),DAY=now.getDate();
+const MISO=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+const h32=t=>{let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+let mem=ls.get("satsang.memstart",{m:"",d:1});
+if(mem.m!==MONTH){mem={m:MONTH,d:seen.k.length?1:DAY};ls.set("satsang.memstart",mem)}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+function slotOf(m,i){const d=DATA[m][i];if(d.daily&&d.date.startsWith(MISO))return +d.date.slice(8);const g=d.series?m+":s:"+d.series:m+":"+i;return 1+(h32(MONTH+"|"+g)%DIM)}
+function pool(m){
+  const out=[];const add=(mm,i)=>{const k=key(mm,i);if(SKIP.has(k)||seenSet.has(k))return;const sl=slotOf(mm,i);if(sl<DAY&&sl<mem.d)return;out.push([mm,i,sl])};
+  DATA[m].forEach((_,i)=>add(m,i));DATA.d.forEach((x,i)=>{if(x.feed===m)add("d",i)});return out;
+}
 const key=(m,i)=>m+":"+i;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials=n=>n.replace(/^(The|Sant|Swami|Sri|Goswami|Adi|Guru)\s/,"").split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).join("").slice(0,3);
@@ -166,7 +180,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const home=document.getElementById("home"),app=document.getElementById("app"),feed=document.getElementById("feed");
 let mode="b",io=null;
 
-const left=m=>DATA[m].filter((_,i)=>!seenSet.has(key(m,i))).length+DATA.d.filter((x,i)=>x.feed===m&&!seenSet.has(key("d",i))).length;
+const left=m=>pool(m).length;
 const pushSoon=()=>{};
 function doors(){
   document.getElementById("nb").textContent=`${left("b")} new this month →`;
@@ -223,14 +237,14 @@ function render(){
   let list;
   if(mode==="saved") list=saved.map(k=>{const[m,i]=k.split(":");return[m,+i]}).filter(([m,i])=>DATA[m]?.[i]);
   else{
+    const P=pool(mode),rank=x=>h32(MONTH+"#"+key(x[0],x[1]));
+    const todayDaily=P.filter(x=>x[0]==="d"&&DATA.d[x[1]].date===TODAY);
+    const rest=P.filter(x=>!todayDaily.includes(x));
     const groups={},order=[];
-    DATA[mode].forEach((d,i)=>{if(seenSet.has(key(mode,i)))return;const g=d.series||("#"+i);if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push([mode,i])});
-    list=shuffle(order).flatMap(g=>groups[g].sort((a,b)=>(DATA[mode][a[1]].part||0)-(DATA[mode][b[1]].part||0)));
-    const daily=DATA.d.map((x,i)=>["d",i]).filter(([m,i])=>DATA.d[i].feed===mode&&!seenSet.has(key("d",i)));
-    const newest=daily.filter(([m,i])=>DATA.d[i].date===TODAY||DATA.d[i].date===daily.map(([mm,ii])=>DATA.d[ii].date).sort().pop());
-    const older=shuffle(daily.filter(x=>!newest.includes(x)));
-    for(const x of older)list.splice(Math.floor(Math.random()*(list.length+1)),0,x);
-    list=newest.concat(list);
+    for(const x of rest){const d=DATA[x[0]][x[1]];const g=d.series?x[0]+":s:"+d.series:x[0]+":"+x[1];if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push(x)}
+    const gslot=g=>groups[g][0][2],band=sl=>sl===DAY?0:sl<DAY?1:2;
+    order.sort((a,b)=>band(gslot(a))-band(gslot(b))||(band(gslot(a))===2?gslot(a)-gslot(b):0)||rank(groups[a][0])-rank(groups[b][0]));
+    list=todayDaily.concat(order.flatMap(g=>groups[g].sort((p,q)=>(DATA[p[0]][p[1]].part||0)-(DATA[q[0]][q[1]].part||0)))).map(x=>[x[0],x[1]]);
   }
   let html=list.map(([m,i],n)=>card(m,i,n+1,list.length)).join("");
   if(mode!=="saved") html+=endCard();
