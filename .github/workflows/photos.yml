@@ -14,11 +14,11 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install pillow
       - run: python scripts/fetch_photos.py
-      - name: Save candidates to the photo-candidates branch
+      - name: Save candidates into the cand folder on main
         run: |
+          set -x
           git config user.name "github-actions"; git config user.email "actions@github.com"
-          git checkout --orphan photo-candidates
-          git rm -rf --cached . >/dev/null
+          ls cand | wc -l
           git add cand
-          git commit -m "Photo candidates $(date -u +%F)"
-          git push -f origin photo-candidates
+          git commit -m "Photo candidates $(date -u +%F)" || echo "nothing to commit"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
