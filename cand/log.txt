@@ -37,3 +37,8 @@ s-buddha 10 from 17
 s-church 10 from 20
 s-mosque 0 from 0
 s-desert 0 from 0
+s-ocean 0 from 0
+s-candle 0 from 0
+s-banyan 10 from 18
+s-zen 0 from 0
+s-waterfall 0 from 0
