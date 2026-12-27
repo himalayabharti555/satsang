@@ -1,0 +1,24 @@
+name: Photo candidates
+on:
+  push:
+    paths: [".github/workflows/photos.yml", "scripts/fetch_photos.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pillow
+      - run: python scripts/fetch_photos.py
+      - name: Save candidates to the photo-candidates branch
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git checkout --orphan photo-candidates
+          git rm -rf --cached . >/dev/null
+          git add cand
+          git commit -m "Photo candidates $(date -u +%F)"
+          git push -f origin photo-candidates
