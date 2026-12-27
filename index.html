@@ -107,6 +107,16 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
 @keyframes inL{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes inR{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}
 #feed.sl{animation:inL .25s ease-out}#feed.sr{animation:inR .25s ease-out}
 #feed{touch-action:pan-y}
+
+.card.ph{background:linear-gradient(180deg,rgba(8,8,8,.55) 0%,rgba(8,8,8,.45) 40%,rgba(8,8,8,.82) 100%),var(--ph) center/cover no-repeat #111!important;color:#fbf7ef!important}
+.card.ph .wm{opacity:.14;color:#fff}
+.m-b .card.ph .mono{background:var(--b-acc);color:#0f0f0e}
+.m-s .card.ph .mono{border-color:#fbf7ef;color:#fbf7ef}
+.card.ph .take{background:rgba(15,15,14,.55)!important;color:#fbf7ef!important;border-left:4px solid var(--b-acc);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.m-s .card.ph .take{border-left-color:#e9731a}
+.card.ph .acts button{background:rgba(255,255,255,.18)!important;color:#fff}
+.card.ph .q,.card.ph .orig{text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.card.ph.pg .sheet{box-shadow:0 24px 60px rgba(0,0,0,.55)}
 .empty{height:100%;display:grid;place-items:center;text-align:center;padding:24px}
 @media(min-width:900px){.card{padding-inline:80px}.acts{right:40px}}
 .sheet{background:#f6f0e2;color:#211a10;padding:24px 22px;font-family:Literata,Georgia,serif;box-shadow:0 18px 40px rgba(0,0,0,.35);border-radius:2px}
@@ -141,12 +151,19 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
 
 <script src="data.js?v=3"></script>
 <script src="daily.js?v=2"></script>
+<script src="photos.js?v=1"></script>
 <script>
 {
 /* Mulank tags show only on Himalaya's own devices: open the app once with #me to turn them on (#notme to turn off). */
 let PERSONAL=false;try{if(location.hash==="#me")localStorage.setItem("satsang.me","1");if(location.hash==="#notme")localStorage.removeItem("satsang.me");PERSONAL=localStorage.getItem("satsang.me")==="1"}catch{}
 const isM4=w=>PERSONAL&&!!(P[w]&&P[w].m4);
 const nm=w=>isM4(w)?`<mark class="hl">${esc(w)}</mark>`:esc(w);
+const PH=(typeof PHOTOS!=="undefined"?PHOTOS:{});
+const WHO_THEME={"Warren Buffett":["b-omaha","b-news","b-candy","b-library"],"Charlie Munger":["b-library","b-news"],"Steve Jobs":["b-laptop","b-desk"],"Jeff Bezos":["b-warehouse"],"Elon Musk":["b-rocket"],"Bill Gates":["b-chip"],"Jensen Huang":["b-chip"],"Andrew Carnegie":["b-steel"],"John D. Rockefeller":["b-oil"],"Henry Ford":["b-car","b-road"],"Sam Walton":["b-store"],"Phil Knight":["b-track"],"Ray Dalio":["b-chart"],"Howard Marks":["b-chart"],"Rakesh Jhunjhunwala":["b-mumbai","b-chart"],"Dhirubhai Ambani":["b-mumbai"],"N. R. Narayana Murthy":["b-city"],"Naval Ravikant":["b-desk","b-library"],"Richard Branson":["b-plane"],"Larry Fink":["b-sky","b-chart"],"Jamie Dimon":["b-sky"],
+"Bhagavad Gita":["s-sunrise","s-temple","s-lamp"],"The Buddha":["s-buddha","s-monastery","s-lotus"],"S. N. Goenka":["s-buddha","s-zen"],"Ramana Maharshi":["s-himalaya","s-temple"],"Sant Kabir":["s-river","s-lamp"],"Goswami Tulsidas":["s-river","s-temple"],"Swami Vivekananda":["s-ocean","s-himalaya"],"The Bible":["s-church","s-candle"],"The Quran":["s-mosque","s-desert"],"Prophet Muhammad":["s-mosque","s-desert"],"Lao Tzu":["s-waterfall","s-zen"],"Confucius":["s-zen"],"Zen tradition":["s-zen"],"Guru Nanak":["s-lamp","s-river"],"Marcus Aurelius":["s-ocean"],"Patanjali":["s-himalaya","s-lotus"]};
+function photoFor(m,i){const d=DATA[m][i],side=(m==="d"?d.feed:m);const pref=(WHO_THEME[d.who]||[]).filter(t=>PH[t]&&PH[t].length);
+  const keys=pref.length?pref:Object.keys(PH).filter(t=>t.startsWith(side+"-")&&PH[t].length);if(!keys.length)return "";
+  const h=h32(key(m,i)),t=keys[h%keys.length],arr=PH[t];return "img/"+arr[(h>>>8)%arr.length]}
 const srcOf=w=>SRC[w]||(w.includes("Upanishad")?"उपनिषद्":w.includes("Mahabharata")?"भारत":"ॐ");
 const DATA={b:B,s:S,d:(typeof DAILY!=="undefined"?DAILY:[])};
 const fmtDay=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
@@ -178,7 +195,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const initials=n=>n.replace(/^(The|Sant|Swami|Sri|Goswami|Adi|Guru)\s/,"").split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).join("").slice(0,3);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const home=document.getElementById("home"),app=document.getElementById("app"),feed=document.getElementById("feed");
-let mode="b",io=null;
+let mode="b",io=null,bgio=null;
 
 const left=m=>pool(m).length;
 const pushSoon=()=>{};
@@ -189,7 +206,7 @@ function doors(){
 function acts(k,on){return `<div class="acts"><button class="sv" aria-pressed="${on}" aria-label="Save">${on?"★":"☆"}</button><small>${on?"Saved":"Save"}</small>
   <button class="cp" aria-label="Copy">⧉</button><small>Copy</small></div>`}
 function pageCard(d,k,on,n,total){
-  return `<article class="card pg" data-k="${k}"><div class="in"><div class="sheet">
+  return `<article class="card pg" data-k="${k}" data-bg="${photoFor(...k.split(":").map((x,j)=>j?+x:x))}"><div class="in"><div class="sheet">
   <p class="tagl">${esc(d.tag)}${d.series&&d.of>1?` · Part ${d.part} of ${d.of}`:d.series?"":" · From the book"}</p><h2>${esc(d.title)}</h2><p class="src">${nm(d.who)} — ${esc(d.book)}</p>
   <div class="bd">${d.body.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${d.quote?`<blockquote>“${esc(d.quote)}”</blockquote>`:""}
   <p class="note">${d.series&&d.of>1&&d.part<d.of?"Continues in the next reel ↓ · ":""}${d.series?"Retold in our own words":"Key idea in brief, in our own words"}</p></div>
@@ -200,7 +217,7 @@ function dailyCard(d,k,on,n,total){
   const today=d.date===TODAY;
   const conf=c=>`<span class="cf cf-${esc(c)}">${esc(c)}</span>`;
   const safe=u=>/^https:\/\//.test(u)?u:"#";
-  return `<article class="card pg dly" data-k="${k}"><div class="in"><div class="sheet">
+  return `<article class="card pg dly" data-k="${k}" data-bg="${photoFor(...k.split(":").map((x,j)=>j?+x:x))}"><div class="in"><div class="sheet">
   <p class="tagl">${esc(d.kind)} · ${today?"Today":esc(fmtDay(d.date))}</p><h2>${esc(d.title)}</h2><p class="src">${nm(d.who)} — ${esc(d.book)}</p>
   <div class="bd">${d.body.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
   ${d.facts.length?`<table class="facts">${d.facts.map(f=>`<tr><td>${esc(f[0])}</td><td><b>${esc(f[1])}</b><small>${esc(f[2])} ${conf(f[3]||"")}</small></td></tr>`).join("")}</table>`:""}
@@ -214,7 +231,7 @@ function card(m,i,n,total){
   if(d.page)return pageCard(d,k,on,n,total);
   const mono=m==="s"?srcOf(d.who):initials(d.who);
   const sub=m==="b"?(p.built?"Built "+p.built:""):(d.ctx||"");
-  return `<article class="card" data-k="${k}">${m==="s"?`<span class="wm" aria-hidden="true">${esc(srcOf(d.who))}</span>`:""}<div class="in">
+  return `<article class="card" data-k="${k}" data-bg="${photoFor(m,i)}">${m==="s"?`<span class="wm" aria-hidden="true">${esc(srcOf(d.who))}</span>`:""}<div class="in">
   <div class="id"><span class="mono" aria-hidden="true">${esc(mono)}</span><span><b>${nm(d.who)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span></div>
   ${d.orig?`<p class="orig" dir="auto">${esc(d.orig)}</p>`:""}
   <p class="q">${d.orig||d.brief?"":"“"}${esc(d.q)}${d.orig||d.brief?"":"”"}</p>${d.brief?`<small class="brief">Teaching, in brief</small>`:""}
@@ -250,6 +267,9 @@ function render(){
   if(mode!=="saved") html+=endCard();
   else if(!list.length) html=`<div class="empty"><p>Nothing saved yet.<br>Tap ☆ on any reel to keep it here.</p></div>`;
   feed.innerHTML=html;
+  if(bgio)bgio.disconnect();
+  bgio=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){const c=e.target,u=c.dataset.bg;if(u){c.style.setProperty("--ph",`url("${u}")`);c.classList.add("ph")}bgio.unobserve(c)}}},{root:feed,rootMargin:"150% 0px"});
+  feed.querySelectorAll(".card[data-bg]").forEach(c=>{if(c.dataset.bg)bgio.observe(c)});
   feed.scrollTop=0;
   if(io)io.disconnect();
   if(mode!=="saved"){
