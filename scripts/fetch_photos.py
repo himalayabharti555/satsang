@@ -26,17 +26,19 @@ def log(*a):
     print(*a); print(*a, file=LOG); LOG.flush()
 def get(url, timeout=30):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read()
-def openverse(q):
-    qs = urllib.parse.urlencode({"q": q, "license": "cc0,pdm", "page_size": 20, "mature": "false"})
-    for attempt in range(4):
+OV_DEAD = [False]
+def openverse(q, lic="cc0,pdm,by"):
+    if OV_DEAD[0]: return []
+    qs = urllib.parse.urlencode({"q": q, "license": lic, "page_size": 20, "mature": "false"})
+    for attempt in range(2):
         try:
             r = json.loads(get("https://api.openverse.org/v1/images/?" + qs))["results"]
             return [{"url": x["url"], "title": x.get("title"), "creator": x.get("creator"), "license": x.get("license"), "license_url": x.get("license_url"), "source": x.get("foreign_landing_url")} for x in r]
         except Exception as e:
-            log("openverse retry", q, attempt, e); time.sleep(20 * (attempt + 1))
-    return []
+            log("openverse fail", q, attempt, e); time.sleep(6)
+    OV_DEAD[0] = True; return []
 def commons(q):
-    qs = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrsearch": q + " filetype:bitmap", "gsrnamespace": 6, "gsrlimit": 40,
+    qs = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrsearch": q + " filetype:bitmap", "gsrnamespace": 6, "gsrlimit": 50,
         "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 1600})
     try:
         pages = json.loads(get("https://commons.wikimedia.org/w/api.php?" + qs)).get("query", {}).get("pages", {})
@@ -46,7 +48,8 @@ def commons(q):
     for p in pages.values():
         ii = (p.get("imageinfo") or [{}])[0]; md = ii.get("extmetadata", {})
         lic = (md.get("LicenseShortName", {}) or {}).get("value", "")
-        if not any(t in lic.lower() for t in ("cc0", "public domain", "pd")): continue
+        l = lic.lower()
+        if not (("cc0" in l) or ("public domain" in l) or l.startswith("pd") or (l.startswith("cc by") and "sa" not in l and "nc" not in l and "nd" not in l)): continue
         artist = re.sub("<[^>]+>", "", (md.get("Artist", {}) or {}).get("value", ""))[:80]
         out.append({"url": ii.get("thumburl") or ii.get("url"), "title": p.get("title"), "creator": artist, "license": lic, "license_url": (md.get("LicenseUrl", {}) or {}).get("value", ""), "source": ii.get("descriptionurl")})
     return out
@@ -77,4 +80,4 @@ for key, q in THEMES.items():
         sheet = Image.new("RGB", (cols * 180, rows * 240), "white")
         for i, t in enumerate(thumbs): sheet.paste(t, ((i % cols) * 180, (i // cols) * 240))
         sheet.save(f"cand/sheet-{key}.jpg", quality=80)
-    log(key, n, "from", len(res)); time.sleep(8)
+    log(key, n, "from", len(res)); time.sleep(3)
