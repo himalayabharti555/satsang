@@ -19,6 +19,25 @@ THEMES = {
   "s-desert": "desert dunes sunset", "s-ocean": "calm ocean horizon", "s-candle": "candles dark",
   "s-banyan": "banyan tree", "s-zen": "zen garden stones", "s-waterfall": "waterfall forest",
 }
+
+# Shorter, alternative searches for themes where the first search found little
+ALT = {
+  "b-laptop": ["laptop desk", "computer keyboard"], "b-rocket": ["rocket launch", "Falcon 9 launch", "Saturn V launch"],
+  "b-car": ["vintage car", "car assembly line"], "b-store": ["supermarket", "grocery store aisle"],
+  "b-track": ["running track", "athletics track"], "b-chart": ["stock exchange building", "Wall Street"],
+  "b-mumbai": ["Mumbai skyline", "Marine Drive Mumbai"], "b-bridge": ["suspension bridge", "bridge night"],
+  "b-candy": ["chocolate", "chocolate box"], "b-copper": ["copper wire", "copper metal"],
+  "b-road": ["highway night", "road mountains"], "b-library": ["library books", "library interior"],
+  "b-steel": ["steel mill", "blast furnace"], "b-city": ["New York skyline night", "city night lights"], "b-sky": ["skyscraper", "Manhattan skyscrapers"],
+  "s-himalaya": ["Himalaya", "Everest mountain", "Himalayas snow"], "s-sunrise": ["sunrise lake", "sunrise mist"],
+  "s-forest": ["forest path", "forest sunlight"], "s-lotus": ["Nelumbo nucifera", "lotus flower"],
+  "s-river": ["Ganges Varanasi", "river sunrise"], "s-lamp": ["diya lamp", "oil lamp"],
+  "s-stars": ["Milky Way", "night sky stars"], "s-monastery": ["Buddhist monastery", "monastery Ladakh"],
+  "s-mosque": ["mosque", "mosque interior"], "s-desert": ["sand dunes", "desert sunset"],
+  "s-ocean": ["ocean horizon", "sea sunset"], "s-candle": ["candle flame", "candles"],
+  "s-zen": ["zen garden", "Japanese rock garden"], "s-waterfall": ["waterfall"],
+}
+WANT = 10
 os.makedirs("cand", exist_ok=True)
 UA = {"User-Agent": "SatsangPhotoBot/1.1 (https://github.com/himalayabharti555/satsang; personal app)"}
 LOG = open("cand/log.txt", "a")
@@ -37,8 +56,8 @@ def openverse(q, lic="cc0,pdm,by"):
         except Exception as e:
             log("openverse fail", q, attempt, e); time.sleep(6)
     OV_DEAD[0] = True; return []
-def commons(q):
-    qs = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrsearch": q + " filetype:bitmap", "gsrnamespace": 6, "gsrlimit": 50,
+def commons(q, kind="unrestricted"):
+    qs = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrsearch": q + " filetype:bitmap haslicense:" + kind, "gsrnamespace": 6, "gsrlimit": 50,
         "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 1600})
     try:
         pages = json.loads(get("https://commons.wikimedia.org/w/api.php?" + qs)).get("query", {}).get("pages", {})
@@ -54,19 +73,27 @@ def commons(q):
         out.append({"url": ii.get("thumburl") or ii.get("url"), "title": p.get("title"), "creator": artist, "license": lic, "license_url": (md.get("LicenseUrl", {}) or {}).get("value", ""), "source": ii.get("descriptionurl")})
     return out
 for key, q in THEMES.items():
-    if os.path.exists(f"cand/sheet-{key}.jpg"):
-        log(key, "already done"); continue
-    res = openverse(q)
-    if len(res) < 8:
-        res += commons(q)
-    thumbs, n = [], 0
+    n = 0
+    while os.path.exists(f"cand/{key}-{n+1}.jpg"): n += 1
+    if n >= 6 or key not in ALT:
+        log(key, "enough", n); continue
+    have = set()
+    for i in range(1, n + 1):
+        try: have.add(json.load(open(f"cand/{key}-{i}.json")).get("source"))
+        except Exception: pass
+    res = []
+    for q2 in ALT[key]:
+        for kind in ("unrestricted", "attribution"):
+            res += commons(q2, kind); time.sleep(1)
+    seen = set(have); res = [r for r in res if not (r["source"] in seen or seen.add(r["source"]))]
+    thumbs, start = [], n
     for r in res:
-        if n >= 10: break
+        if n >= WANT: break
         try:
             im = Image.open(io.BytesIO(get(r["url"], 40))).convert("RGB")
-        except Exception:
-            continue
-        w, h = im.size
+        except Exception as e:
+            log("img fail", key, e); time.sleep(2); continue
+        w, h = im.size; time.sleep(0.6)
         if min(w, h) < 600: continue
         tw, th = 1080, 1440
         s2 = max(tw / w, th / h); im = im.resize((round(w * s2), round(h * s2)), Image.LANCZOS)
@@ -79,5 +106,5 @@ for key, q in THEMES.items():
         cols = 5; rows = (len(thumbs) + cols - 1) // cols
         sheet = Image.new("RGB", (cols * 180, rows * 240), "white")
         for i, t in enumerate(thumbs): sheet.paste(t, ((i % cols) * 180, (i // cols) * 240))
-        sheet.save(f"cand/sheet-{key}.jpg", quality=80)
+        sheet.save(f"cand/sheet-{key}-more.jpg", quality=80)
     log(key, n, "from", len(res)); time.sleep(3)
