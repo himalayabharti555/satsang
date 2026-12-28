@@ -71,3 +71,11 @@ s-sunrise 10 from 47
 s-forest 0 from 0
 s-lotus 10 from 100
 s-river 0 from 0
+s-lamp 10 from 46
+s-temple enough 10
+s-stars 10 from 100
+s-monastery 10 from 50
+s-buddha enough 10
+s-church enough 10
+s-mosque 10 from 50
+s-desert 10 from 99
