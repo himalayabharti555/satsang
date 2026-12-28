@@ -96,3 +96,20 @@ commons empty library interior attribution {'error': {'code': 'cirrussearch-too-
 commons empty library interior attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
 commons empty library interior attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
 commons empty library interior attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+b-library 10 from 197
+b-news enough 9
+b-omaha enough 5
+b-laptop enough 10
+b-rocket enough 10
+b-warehouse enough 10
+b-chip enough 10
+b-oil enough 10
+b-car enough 10
+b-store enough 10
+b-track enough 10
+b-chart enough 10
+b-coins enough 6
+b-plane enough 10
+b-mumbai enough 9
+commons empty suspension bridge unrestricted {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+commons empty suspension bridge unrestricted {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
