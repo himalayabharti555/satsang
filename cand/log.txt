@@ -53,3 +53,14 @@ b-library 3 from 0
 b-news enough 9
 b-omaha enough 5
 b-laptop 10 from 100
+b-rocket 10 from 46
+b-warehouse enough 10
+b-chip enough 10
+b-oil enough 10
+b-car 10 from 50
+b-store 10 from 50
+b-track 10 from 50
+b-chart 10 from 148
+b-coins enough 6
+b-plane enough 10
+b-mumbai 9 from 9
