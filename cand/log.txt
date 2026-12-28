@@ -64,3 +64,10 @@ b-chart 10 from 148
 b-coins enough 6
 b-plane enough 10
 b-mumbai 9 from 9
+b-bridge 0 from 0
+b-candy 10 from 50
+s-himalaya 10 from 97
+s-sunrise 10 from 47
+s-forest 0 from 0
+s-lotus 10 from 100
+s-river 0 from 0
