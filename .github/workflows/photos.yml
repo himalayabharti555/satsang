@@ -1,7 +1,5 @@
 name: Photo candidates
 on:
-  push:
-    paths: [".github/workflows/photos.yml", "scripts/fetch_photos.py"]
   workflow_dispatch:
 concurrency:
   group: photos
