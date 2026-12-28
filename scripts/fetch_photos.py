@@ -59,10 +59,17 @@ def openverse(q, lic="cc0,pdm,by"):
 def commons(q, kind="unrestricted"):
     qs = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrsearch": q + " filetype:bitmap haslicense:" + kind, "gsrnamespace": 6, "gsrlimit": 50,
         "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 1600})
-    try:
-        pages = json.loads(get("https://commons.wikimedia.org/w/api.php?" + qs)).get("query", {}).get("pages", {})
-    except Exception as e:
-        log("commons failed", q, e); return []
+    pages = {}
+    for attempt in range(5):
+        try:
+            j = json.loads(get("https://commons.wikimedia.org/w/api.php?" + qs))
+            pages = j.get("query", {}).get("pages", {})
+            if pages: break
+            log("commons empty", q, kind, str(j)[:160])
+            if "error" not in j: break
+        except Exception as e:
+            log("commons failed", q, kind, e)
+        time.sleep(20 * (attempt + 1))
     out = []
     for p in pages.values():
         ii = (p.get("imageinfo") or [{}])[0]; md = ii.get("extmetadata", {})
