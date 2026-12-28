@@ -108,7 +108,21 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
 #feed.sl{animation:inL .25s ease-out}#feed.sr{animation:inR .25s ease-out}
 #feed{touch-action:pan-y}
 
-.card.ph{background:linear-gradient(180deg,rgba(8,8,8,.55) 0%,rgba(8,8,8,.45) 40%,rgba(8,8,8,.82) 100%),var(--ph) center/cover no-repeat #111!important;color:#fbf7ef!important}
+.card.ph{background:#111!important;color:#fbf7ef!important}
+.card.ph::before,.card.ph::after{content:"";position:absolute;inset:0;pointer-events:none}
+.card.ph::before{background:var(--ph) center/cover no-repeat;transform-origin:50% 40%;will-change:transform}
+.card.ph::after{background:linear-gradient(180deg,rgba(8,8,8,.62) 0%,rgba(8,8,8,.12) 18%,rgba(8,8,8,.1) 32%,rgba(8,8,8,.62) 58%,rgba(8,8,8,.86) 100%)}
+.card.ph.pg::after{background:linear-gradient(180deg,rgba(8,8,8,.6) 0%,rgba(8,8,8,.15) 25%,rgba(8,8,8,.3) 60%,rgba(8,8,8,.75) 100%)}
+.card.ph>*{z-index:1}.card.ph>.wm{z-index:0}
+.card.ph:not(.pg){justify-content:flex-end;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.card.ph:not(.pg) .in{padding-right:64px}
+.card.ph:not(.pg) .q,.card.ph:not(.pg) .id b{text-shadow:0 1px 3px rgba(0,0,0,.6),0 2px 18px rgba(0,0,0,.6)}
+.card.ph.live::before{animation:drift 16s ease-out both}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.card.ph.live::before{animation:none}}
+.m-s .bar{color:#fbf7ef;text-shadow:0 1px 6px rgba(0,0,0,.5)}.m-s .bar .tab[aria-pressed=true]{background:#fbf7ef;text-shadow:none}.m-s .bar .tab[aria-pressed=true] span{color:#2a0d05}
+@media (max-height:740px){.sheet{max-height:calc(100dvh - 300px)!important;overflow-y:auto}.card.pg .take{font-size:14px;margin-top:10px;padding:10px 12px}.id{margin-bottom:12px}.take{margin-top:14px}.orig{font-size:18px;margin-bottom:10px}}
+.count a{color:inherit}.card.ph.pg .take{padding-right:60px}
 .card.ph .wm{opacity:.14;color:#fff}
 .m-b .card.ph .mono{background:var(--b-acc);color:#0f0f0e}
 .m-s .card.ph .mono{border-color:#fbf7ef;color:#fbf7ef}
@@ -151,7 +165,7 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
 
 <script src="data.js?v=3"></script>
 <script src="daily.js?v=2"></script>
-<script src="photos.js?v=1"></script>
+<script src="photos.js?v=2"></script>
 <script>
 {
 /* Mulank tags show only on Himalaya's own devices: open the app once with #me to turn them on (#notme to turn off). */
@@ -159,11 +173,19 @@ let PERSONAL=false;try{if(location.hash==="#me")localStorage.setItem("satsang.me
 const isM4=w=>PERSONAL&&!!(P[w]&&P[w].m4);
 const nm=w=>isM4(w)?`<mark class="hl">${esc(w)}</mark>`:esc(w);
 const PH=(typeof PHOTOS!=="undefined"?PHOTOS:{});
-const WHO_THEME={"Warren Buffett":["b-omaha","b-news","b-candy","b-library"],"Charlie Munger":["b-library","b-news"],"Steve Jobs":["b-laptop","b-desk"],"Jeff Bezos":["b-warehouse"],"Elon Musk":["b-rocket"],"Bill Gates":["b-chip"],"Jensen Huang":["b-chip"],"Andrew Carnegie":["b-steel"],"John D. Rockefeller":["b-oil"],"Henry Ford":["b-car","b-road"],"Sam Walton":["b-store"],"Phil Knight":["b-track"],"Ray Dalio":["b-chart"],"Howard Marks":["b-chart"],"Rakesh Jhunjhunwala":["b-mumbai","b-chart"],"Dhirubhai Ambani":["b-mumbai"],"N. R. Narayana Murthy":["b-city"],"Naval Ravikant":["b-desk","b-library"],"Richard Branson":["b-plane"],"Larry Fink":["b-sky","b-chart"],"Jamie Dimon":["b-sky"],
-"Bhagavad Gita":["s-sunrise","s-temple","s-lamp"],"The Buddha":["s-buddha","s-monastery","s-lotus"],"S. N. Goenka":["s-buddha","s-zen"],"Ramana Maharshi":["s-himalaya","s-temple"],"Sant Kabir":["s-river","s-lamp"],"Goswami Tulsidas":["s-river","s-temple"],"Swami Vivekananda":["s-ocean","s-himalaya"],"The Bible":["s-church","s-candle"],"The Quran":["s-mosque","s-desert"],"Prophet Muhammad":["s-mosque","s-desert"],"Lao Tzu":["s-waterfall","s-zen"],"Confucius":["s-zen"],"Zen tradition":["s-zen"],"Guru Nanak":["s-lamp","s-river"],"Marcus Aurelius":["s-ocean"],"Patanjali":["s-himalaya","s-lotus"]};
+const WHO_THEME={"Warren Buffett":["b-omaha","b-news","b-candy","b-library"],"Charlie Munger":["b-library","b-news"],"Steve Jobs":["b-laptop","b-desk"],"Jeff Bezos":["b-warehouse","b-port"],"Elon Musk":["b-rocket"],"Bill Gates":["b-chip","b-library"],"Jensen Huang":["b-chip"],"Andrew Carnegie":["b-steel"],"John D. Rockefeller":["b-oil"],"Henry Ford":["b-car","b-road"],"Sam Walton":["b-store"],"Phil Knight":["b-track"],"Ray Dalio":["b-chart"],"Howard Marks":["b-chart"],"Rakesh Jhunjhunwala":["b-mumbai","b-chart"],"Dhirubhai Ambani":["b-mumbai","b-oil"],"N. R. Narayana Murthy":["b-city"],"Naval Ravikant":["b-desk","b-library"],"Richard Branson":["b-plane"],"Larry Fink":["b-sky","b-chart"],"Jamie Dimon":["b-sky"],
+"Bhagavad Gita":["s-sunrise","s-temple","s-lamp"],"The Buddha":["s-buddha","s-monastery","s-lotus"],"S. N. Goenka":["s-buddha","s-zen"],"Ramana Maharshi":["s-himalaya","s-temple"],"Sant Kabir":["s-river","s-lamp"],"Goswami Tulsidas":["s-river","s-temple"],"Swami Vivekananda":["s-ocean","s-himalaya"],"The Bible":["s-church","s-candle"],"The Quran":["s-mosque","s-desert"],"Prophet Muhammad":["s-mosque","s-desert"],"Lao Tzu":["s-waterfall","s-zen"],"Confucius":["s-zen"],"Zen tradition":["s-zen"],"Guru Nanak":["s-lamp","s-river"],"Marcus Aurelius":["s-ocean"],"Patanjali":["s-himalaya","s-lotus"],
+"Adi Shankaracharya":["s-temple","s-himalaya"],"Sri Ramakrishna":["s-river","s-temple","s-lamp"],"Rahim":["s-river","s-sunrise"],"Robert Adams":["s-desert","s-stars","s-himalaya"],"Epictetus":["s-ocean","s-stars"],"Seneca":["s-ocean","s-stars"],"Tirukkural":["s-temple","s-banyan"],"Valmiki Ramayana":["s-forest","s-banyan"],"Hillel the Elder":["s-desert","s-sunrise"],"Zarathustra":["s-sunrise","s-candle"],"Lord Mahavira":["s-banyan","s-forest"],"Tattvartha Sutra":["s-banyan","s-forest"],"Bhagavata Purana":["s-temple","s-lotus"],"Mahabharata":["s-temple","s-sunrise"],"Mahabharata — Yaksha Prashna":["s-forest","s-sunrise"],"Rabia al-Adawiyya":["s-desert","s-stars"],"Mirabai":["s-temple","s-lamp"],"Hui Neng":["s-zen","s-buddha"],"Anathapindika (Sudatta)":["s-buddha","s-monastery"],
+"Jack Ma":["b-warehouse","b-port","b-city"],"Taylor Swift":["b-city","b-desk"],"Mark Cuban":["b-track","b-city"],"Sam Altman":["b-chip","b-laptop"],"Jim Simons":["b-chart","b-library"],"Peter Thiel":["b-sky","b-chip","b-library"],"Mark Zuckerberg":["b-laptop","b-chip"],"Michael Dell":["b-chip","b-laptop"],"Oprah Winfrey":["b-library","b-city"],"Sara Blakely":["b-desk","b-road"],"Howard Schultz":["b-city","b-desk"],"Ingvar Kamprad":["b-road","b-store"],"Reed Hastings":["b-laptop","b-city"],"Brian Chesky":["b-plane","b-city"],"Nithin Kamath":["b-chart","b-laptop"],"Shiv Nadar":["b-chip"],"Radhakishan Damani":["b-store","b-mumbai"],"Michael Bloomberg":["b-chart","b-sky"],"Pavel Durov":["b-laptop","b-city"]};
+/* Anyone not mapped gets a neutral background, never another faith's building. */
+const NEUTRAL={b:["b-city","b-sky","b-road","b-desk","b-port","b-library"],s:["s-himalaya","s-sunrise","s-forest","s-ocean","s-stars","s-river","s-waterfall","s-banyan"]};
+let recent=[];
 function photoFor(m,i){const d=DATA[m][i],side=(m==="d"?d.feed:m);const pref=(WHO_THEME[d.who]||[]).filter(t=>PH[t]&&PH[t].length);
-  const keys=pref.length?pref:Object.keys(PH).filter(t=>t.startsWith(side+"-")&&PH[t].length);if(!keys.length)return "";
-  const h=h32(key(m,i)),t=keys[h%keys.length],arr=PH[t];return "img/"+arr[(h>>>8)%arr.length]}
+  const keys=pref.length?pref:NEUTRAL[side].filter(t=>PH[t]&&PH[t].length);if(!keys.length)return "";
+  const h=h32(key(m,i)),arr=keys.flatMap(t=>PH[t]);let f=arr[(h>>>8)%arr.length];
+  for(let j=1;j<arr.length&&recent.includes(f);j++)f=arr[((h>>>8)+j)%arr.length];
+  if(recent.includes(f)){const n=NEUTRAL[side].flatMap(t=>PH[t]||[]);for(let j=0;j<n.length&&recent.includes(f);j++)f=n[((h>>>8)+j)%n.length]}
+  recent.push(f);if(recent.length>12)recent.shift();return "img/"+f}
 const srcOf=w=>SRC[w]||(w.includes("Upanishad")?"उपनिषद्":w.includes("Mahabharata")?"भारत":"ॐ");
 const DATA={b:B,s:S,d:(typeof DAILY!=="undefined"?DAILY:[])};
 const fmtDay=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
@@ -195,7 +217,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const initials=n=>n.replace(/^(The|Sant|Swami|Sri|Goswami|Adi|Guru)\s/,"").split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).join("").slice(0,3);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const home=document.getElementById("home"),app=document.getElementById("app"),feed=document.getElementById("feed");
-let mode="b",io=null,bgio=null;
+let mode="b",io=null,bgio=null,lio=null;
 
 const left=m=>pool(m).length;
 const pushSoon=()=>{};
@@ -211,7 +233,7 @@ function pageCard(d,k,on,n,total){
   <div class="bd">${d.body.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${d.quote?`<blockquote>“${esc(d.quote)}”</blockquote>`:""}
   <p class="note">${d.series&&d.of>1&&d.part<d.of?"Continues in the next reel ↓ · ":""}${d.series?"Retold in our own words":"Key idea in brief, in our own words"}</p></div>
   <p class="take"><b>Carry into today</b>${esc(d.take)}</p></div>${acts(k,on)}
-  <span class="count">${n} / ${total}${mode==="saved"?"":" new this month"}</span></article>`;
+  <span class="count">${n} / ${total}${mode==="saved"?"":" new this month"} · <a href="credits.html">Photo credits</a></span></article>`;
 }
 function dailyCard(d,k,on,n,total){
   const today=d.date===TODAY;
@@ -223,7 +245,7 @@ function dailyCard(d,k,on,n,total){
   ${d.facts.length?`<table class="facts">${d.facts.map(f=>`<tr><td>${esc(f[0])}</td><td><b>${esc(f[1])}</b><small>${esc(f[2])} ${conf(f[3]||"")}</small></td></tr>`).join("")}</table>`:""}
   ${d.sources.length?`<p class="note">Sources: ${d.sources.map(x=>`<a href="${esc(safe(x[1]))}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ")}</p>`:""}
   </div><p class="take"><b>${d.kind==="Idea of the day"?"Next step":"Carry into today"}</b>${esc(d.take)}</p></div>${acts(k,on)}
-  <span class="count">${n} / ${total}${mode==="saved"?"":" new this month"}</span></article>`;
+  <span class="count">${n} / ${total}${mode==="saved"?"":" new this month"} · <a href="credits.html">Photo credits</a></span></article>`;
 }
 function card(m,i,n,total){
   const d=DATA[m][i],k=key(m,i),on=saved.includes(k),p=P[d.who]||{};
@@ -239,7 +261,7 @@ function card(m,i,n,total){
   <p class="take"><b>Carry into today</b>${esc(d.take)}</p></div>
   <div class="acts"><button class="sv" aria-pressed="${on}" aria-label="Save">${on?"★":"☆"}</button><small>${on?"Saved":"Save"}</small>
   <button class="cp" aria-label="Copy">⧉</button><small>Copy</small></div>
-  <span class="count">${n} / ${total}${mode==="saved"?"":" new this month"}</span></article>`;
+  <span class="count">${n} / ${total}${mode==="saved"?"":" new this month"} · <a href="credits.html">Photo credits</a></span></article>`;
 }
 function endCard(){
   return `<article class="card end"><div class="in"><p class="q">You've met everyone — for now.</p>
@@ -263,13 +285,16 @@ function render(){
     order.sort((a,b)=>band(gslot(a))-band(gslot(b))||(band(gslot(a))===2?gslot(a)-gslot(b):0)||rank(groups[a][0])-rank(groups[b][0]));
     list=todayDaily.concat(order.flatMap(g=>groups[g].sort((p,q)=>(DATA[p[0]][p[1]].part||0)-(DATA[q[0]][q[1]].part||0)))).map(x=>[x[0],x[1]]);
   }
-  let html=list.map(([m,i],n)=>card(m,i,n+1,list.length)).join("");
+  recent=[];let html=list.map(([m,i],n)=>card(m,i,n+1,list.length)).join("");
   if(mode!=="saved") html+=endCard();
   else if(!list.length) html=`<div class="empty"><p>Nothing saved yet.<br>Tap ☆ on any reel to keep it here.</p></div>`;
   feed.innerHTML=html;
   if(bgio)bgio.disconnect();
   bgio=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){const c=e.target,u=c.dataset.bg;if(u){c.style.setProperty("--ph",`url("${u}")`);c.classList.add("ph")}bgio.unobserve(c)}}},{root:feed,rootMargin:"150% 0px"});
   feed.querySelectorAll(".card[data-bg]").forEach(c=>{if(c.dataset.bg)bgio.observe(c)});
+  if(lio)lio.disconnect();
+  lio=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("live",e.isIntersecting)),{root:feed,threshold:.5});
+  feed.querySelectorAll(".card[data-bg]").forEach(c=>lio.observe(c));
   feed.scrollTop=0;
   if(io)io.disconnect();
   if(mode!=="saved"){

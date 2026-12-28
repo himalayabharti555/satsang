@@ -1,0 +1,35 @@
+"""Hand-picked photos: cand/ -> img/, photos.js and credits.html. Run after adding to PICKS."""
+import json, os, shutil, html
+PICKS = {
+ "b-candy":"1 9","b-chip":"1 2 5 6 7","b-city":"1 2 3 4 5 6","b-coins":"1 2 3","b-copper":"2","b-desk":"2 3 6 7 8",
+ "b-library":"1 2 3 5 6","b-news":"3 4 5 6 8","b-oil":"1 2 5","b-omaha":"1 3 5","b-plane":"2 6 7 10","b-port":"2 6 8 10",
+ "b-road":"1 3 4 5 8 9","b-sky":"1 3 4 5","b-steel":"4 8","b-chart":"1 2 3 5 9 10","b-laptop":"1 3 7 8",
+ "b-mumbai":"1 2 6 7 8 9","b-rocket":"1 2 4 5 6 7 9","b-store":"5 7 8 10","b-track":"4 6 7 8",
+ "s-banyan":"2 4 5 7 10","s-buddha":"1 4 5 8 10","s-church":"1 2 3 6 9 10","s-sunrise":"1 2 3 4 5 6 7 8 9 10","s-temple":"1 2 5 7 9 10",
+ "s-desert":"3 4 5 6 8 9 10","s-himalaya":"2 3 4 5 6 7 8 9 10","s-lamp":"1","s-lotus":"2 9","s-monastery":"5 6 7",
+ "s-mosque":"1 4 5 8 9 10","s-ocean":"1 2 3 4 5 6 7 10","s-stars":"4 5","s-zen":"1 2 3 6 9 10",
+}
+os.makedirs("img", exist_ok=True)
+C = json.load(open("img/credits.json")) if os.path.exists("img/credits.json") else {}
+out = {}
+for t, ns in PICKS.items():
+    for n in ns.split():
+        f = f"{t}-{n}.jpg"
+        if not os.path.exists("img/"+f):
+            shutil.copy("cand/"+f, "img/"+f); C[f] = json.load(open(f"cand/{t}-{n}.json"))
+        out.setdefault(t, []).append(f)
+json.dump(C, open("img/credits.json", "w"), indent=0, ensure_ascii=False)
+open("photos.js", "w").write("const PHOTOS=" + json.dumps(out, separators=(",", ":")) + ";\n")
+e = lambda s: html.escape(str(s or ""))
+def link(u, t): return f'<a href="{e(u)}" rel="noopener">{e(t)}</a>' if str(u or "").startswith("http") else e(t)
+rows = ""
+for t in out:
+    for f in out[t]:
+        c = C[f]; lic = str(c.get("license") or ""); lic = {"by":"CC BY","cc0":"CC0","pdm":"Public domain"}.get(lic, lic)
+        title = str(c.get("title") or "Untitled").replace("File:", "")
+        rows += f'<li><img src="img/{f}" loading="lazy" alt=""><span>{link(c.get("source"), title)}<br>{e(c.get("creator") or "Unknown author")} · {link(c.get("license_url"), lic)}</span></li>\n'
+open("credits.html", "w").write(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Satsang photo credits</title>
+<style>body{{font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px 16px;background:#fbf7ef;color:#1b1a17}}ul{{list-style:none;padding:0}}li{{display:flex;gap:12px;margin:0 0 14px;overflow-wrap:anywhere}}img{{width:54px;height:72px;object-fit:cover;border-radius:6px;flex:none}}a{{color:inherit}}</style>
+<p><a href="./">← Satsang</a></p><h1>Photo credits</h1><p>Free-licence photos, cropped and resized to fit the reels.</p><ul>
+{rows}</ul></html>''')
+print(sum(map(len, out.values())), "photos,", len(out), "themes")
