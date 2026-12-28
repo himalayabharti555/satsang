@@ -79,3 +79,8 @@ s-buddha enough 10
 s-church enough 10
 s-mosque 10 from 50
 s-desert 10 from 99
+s-ocean 10 from 50
+s-candle 0 from 0
+s-banyan enough 10
+s-zen 10 from 50
+s-waterfall 0 from 0
