@@ -84,3 +84,14 @@ s-candle 0 from 0
 s-banyan enough 10
 s-zen 10 from 50
 s-waterfall 0 from 0
+b-city enough 6
+b-sky enough 6
+b-desk enough 10
+b-steel enough 10
+b-road enough 10
+b-port enough 10
+b-copper enough 10
+commons empty library interior unrestricted {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+commons empty library interior attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+commons empty library interior attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+commons empty library interior attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
