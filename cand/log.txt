@@ -42,3 +42,14 @@ s-candle 0 from 0
 s-banyan 10 from 18
 s-zen 0 from 0
 s-waterfall 0 from 0
+b-city enough 6
+b-sky enough 6
+b-desk enough 10
+b-steel 10 from 48
+b-road 10 from 99
+b-port enough 10
+b-copper 10 from 50
+b-library 3 from 0
+b-news enough 9
+b-omaha enough 5
+b-laptop 10 from 100
