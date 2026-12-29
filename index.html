@@ -348,6 +348,6 @@ const h=location.hash.slice(1);
 if(h==="billionaire")open("b");else if(h==="spiritual")open("s");else if(h==="saved")open("saved");
 }
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__rl){window.__rl=1;location.reload()}});</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__rl&&!document.getElementById('home').classList.contains('gone')){window.__rl=1;location.reload()}});</script>
 </body>
 </html>
