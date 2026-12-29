@@ -16,3 +16,7 @@ commons empty candle flame unrestricted {'error': {'code': 'cirrussearch-too-bus
 commons empty candle flame unrestricted {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
 commons empty candle flame attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
 commons empty burning candles dark unrestricted {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+s-candle 22 from 131
+commons empty waterfall attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+commons empty waterfall attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+commons empty waterfall attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
