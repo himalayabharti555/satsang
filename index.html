@@ -210,7 +210,9 @@ if(mem.m!==MONTH){mem={m:MONTH,d:seen.k.length?1:DAY};ls.set("satsang.memstart",
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
 function slotOf(m,i){const d=DATA[m][i];if(d.daily&&d.date.startsWith(MISO))return +d.date.slice(8);const g=d.series?m+":s:"+d.series:m+":"+i;return 1+(h32(MONTH+"|"+g)%DIM)}
 function pool(m){
-  const out=[];const add=(mm,i)=>{const k=key(mm,i);if(SKIP.has(k)||seenSet.has(k))return;const sl=slotOf(mm,i);if(sl<DAY&&sl<mem.d)return;out.push([mm,i,sl])};
+  /* A story in parts stays whole, from part 1, until every part has been seen. */
+  const open=new Set();DATA[m].forEach((d,i)=>{if(d.series&&!seenSet.has(key(m,i)))open.add(d.series)});
+  const out=[];const add=(mm,i)=>{const k=key(mm,i),sr=DATA[mm][i].series;if(SKIP.has(k)||(sr?!open.has(sr):seenSet.has(k)))return;const sl=slotOf(mm,i);if(sl<DAY&&sl<mem.d)return;out.push([mm,i,sl])};
   DATA[m].forEach((_,i)=>add(m,i));DATA.d.forEach((x,i)=>{if(x.feed===m)add("d",i)});return out;
 }
 const key=(m,i)=>m+":"+i;
@@ -281,7 +283,7 @@ function render(){
   app.className="m-"+theme;
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed",t.dataset.tab===mode));
   let list;
-  if(mode==="saved") list=saved.map(k=>{const[m,i]=k.split(":");return[m,+i]}).filter(([m,i])=>DATA[m]?.[i]);
+  if(mode==="saved") list=saved.map(k=>{const[m,i]=k.split(":");return[m,+i]}).filter(([m,i])=>DATA[m]?.[i]).reduce((a,x,_,all)=>{const sr=DATA[x[0]][x[1]].series;if(!sr)a.push(x);else if(!a.some(y=>y[0]===x[0]&&DATA[y[0]][y[1]].series===sr))a.push(...all.filter(y=>y[0]===x[0]&&DATA[y[0]][y[1]].series===sr).sort((p,q)=>DATA[p[0]][p[1]].part-DATA[q[0]][q[1]].part));return a},[]);
   else{
     const P=pool(mode),rank=x=>h32(MONTH+"#"+key(x[0],x[1]));
     const todayDaily=P.filter(x=>x[0]==="d"&&DATA.d[x[1]].date===TODAY);
