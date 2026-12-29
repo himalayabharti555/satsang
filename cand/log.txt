@@ -22,3 +22,5 @@ commons empty waterfall attribution {'error': {'code': 'cirrussearch-too-busy-er
 commons empty waterfall attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
 commons empty waterfall long exposure unrestricted {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
 commons empty waterfall long exposure unrestricted {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+commons empty waterfall long exposure attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+commons empty waterfall long exposure attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
