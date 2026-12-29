@@ -3,41 +3,10 @@ Writes cand/<theme>-<n>.jpg, cand/<theme>-<n>.json (credit) and a numbered conta
 No people: themes are places, objects and nature; final picks are reviewed by hand."""
 import json, os, io, re, time, urllib.request, urllib.parse
 from PIL import Image, ImageDraw
-THEMES = {
-  "b-city": "city skyline night", "b-sky": "skyscrapers looking up", "b-desk": "minimal desk notebook",
-  "b-steel": "steel mill molten metal", "b-road": "highway night long exposure", "b-port": "container port cranes",
-  "b-copper": "copper wire coil", "b-library": "old library books", "b-news": "newspaper stack",
-  "b-omaha": "Omaha Nebraska skyline", "b-laptop": "laptop minimal white desk", "b-rocket": "rocket launch night",
-  "b-warehouse": "warehouse boxes shelves", "b-chip": "computer chip circuit board", "b-oil": "oil refinery night",
-  "b-car": "vintage car factory assembly", "b-store": "supermarket aisle", "b-track": "running track stadium",
-  "b-chart": "stock market chart screen", "b-coins": "gold coins", "b-plane": "airplane wing clouds",
-  "b-mumbai": "Mumbai skyline night", "b-bridge": "suspension bridge", "b-candy": "chocolate truffles box",
-  "s-himalaya": "himalaya mountains snow", "s-sunrise": "sunrise over lake mist", "s-forest": "forest path morning light",
-  "s-lotus": "lotus flower pond", "s-river": "river dawn boats india", "s-lamp": "oil lamp flame diya",
-  "s-temple": "ancient stone temple india", "s-stars": "milky way night sky", "s-monastery": "buddhist monastery mountains",
-  "s-buddha": "stone buddha statue", "s-church": "cathedral interior light", "s-mosque": "mosque architecture",
-  "s-desert": "desert dunes sunset", "s-ocean": "calm ocean horizon", "s-candle": "candles dark",
-  "s-banyan": "banyan tree", "s-zen": "zen garden stones", "s-waterfall": "waterfall forest",
-}
-
+THEMES = {'s-forest': 'forest path', 's-river': 'river sunrise', 's-candle': 'candle flame', 's-waterfall': 'waterfall', 'b-bridge': 'suspension bridge', 's-lamp': 'diya lamp', 's-lotus': 'lotus flower', 's-stars': 'Milky Way landscape', 's-monastery': 'Buddhist monastery Himalaya', 's-lake': 'mountain lake reflection', 's-flower': 'flower field sunrise', 's-moon': 'full moon night', 's-rain': 'rain drops leaf', 's-cloud': 'sea of clouds mountain', 's-stupa': 'stupa Nepal', 'b-copper': 'copper cathode', 'b-steel': 'molten steel', 'b-coins': 'gold bars', 'b-train': 'railway tracks sunset', 'b-ship': 'cargo ship sea', 'b-factory': 'factory interior machines', 'b-farm': 'wheat field sunset', 'b-solar': 'solar panels field', 'b-gear': 'gears machinery', 'b-coffee': 'coffee cup table', 'b-chess': 'chess board pieces', 'b-stairs': 'spiral staircase', 'b-clock': 'old clock', 'b-mountainroad': 'mountain road aerial', 'b-harbour': 'lighthouse sea'}
 # Shorter, alternative searches for themes where the first search found little
-ALT = {
-  "b-laptop": ["laptop desk", "computer keyboard"], "b-rocket": ["rocket launch", "Falcon 9 launch", "Saturn V launch"],
-  "b-car": ["vintage car", "car assembly line"], "b-store": ["supermarket", "grocery store aisle"],
-  "b-track": ["running track", "athletics track"], "b-chart": ["stock exchange building", "Wall Street"],
-  "b-mumbai": ["Mumbai skyline", "Marine Drive Mumbai"], "b-bridge": ["suspension bridge", "bridge night"],
-  "b-candy": ["chocolate", "chocolate box"], "b-copper": ["copper wire", "copper metal"],
-  "b-road": ["highway night", "road mountains"], "b-library": ["library books", "library interior"],
-  "b-steel": ["steel mill", "blast furnace"], "b-city": ["New York skyline night", "city night lights"], "b-sky": ["skyscraper", "Manhattan skyscrapers"],
-  "s-himalaya": ["Himalaya", "Everest mountain", "Himalayas snow"], "s-sunrise": ["sunrise lake", "sunrise mist"],
-  "s-forest": ["forest path", "forest sunlight"], "s-lotus": ["Nelumbo nucifera", "lotus flower"],
-  "s-river": ["Ganges Varanasi", "river sunrise"], "s-lamp": ["diya lamp", "oil lamp"],
-  "s-stars": ["Milky Way", "night sky stars"], "s-monastery": ["Buddhist monastery", "monastery Ladakh"],
-  "s-mosque": ["mosque", "mosque interior"], "s-desert": ["sand dunes", "desert sunset"],
-  "s-ocean": ["ocean horizon", "sea sunset"], "s-candle": ["candle flame", "candles"],
-  "s-zen": ["zen garden", "Japanese rock garden"], "s-waterfall": ["waterfall"],
-}
-WANT = 10
+ALT = {'s-forest': ['forest path', 'misty forest', 'sunbeams forest'], 's-river': ['river sunrise', 'Ganges river', 'mountain river'], 's-candle': ['candle flame', 'burning candles dark'], 's-waterfall': ['waterfall', 'waterfall long exposure'], 'b-bridge': ['suspension bridge', 'bridge at night'], 's-lamp': ['diya lamp', 'oil lamp flame', 'lantern light'], 's-lotus': ['lotus flower', 'water lily pond'], 's-stars': ['Milky Way landscape', 'starry night sky mountains'], 's-monastery': ['Buddhist monastery Himalaya', 'Ladakh monastery', 'Tibetan monastery'], 's-lake': ['mountain lake reflection', 'calm lake morning'], 's-flower': ['flower field sunrise', 'cherry blossom branch'], 's-moon': ['full moon night', 'moonrise over mountains'], 's-rain': ['rain drops leaf', 'raindrops window'], 's-cloud': ['sea of clouds mountain', 'clouds sunset aerial'], 's-stupa': ['stupa Nepal', 'Buddhist stupa sunset'], 'b-copper': ['copper cathode', 'copper pipes', 'copper coil'], 'b-steel': ['molten steel', 'steel plant furnace'], 'b-coins': ['gold bars', 'coins stack'], 'b-train': ['railway tracks sunset', 'high speed train'], 'b-ship': ['cargo ship sea', 'container ship'], 'b-factory': ['factory interior machines', 'industrial plant night'], 'b-farm': ['wheat field sunset', 'farmland aerial'], 'b-solar': ['solar panels field', 'wind turbines sunset'], 'b-gear': ['gears machinery', 'lathe machine'], 'b-coffee': ['coffee cup table', 'espresso cup'], 'b-chess': ['chess board pieces', 'chess king'], 'b-stairs': ['spiral staircase', 'modern architecture stairs'], 'b-clock': ['old clock', 'pocket watch'], 'b-mountainroad': ['mountain road aerial', 'winding road mountains'], 'b-harbour': ['lighthouse sea', 'harbour night lights']}
+WANT = 22   # numbers 1-10 were used in the first round
 os.makedirs("cand", exist_ok=True)
 UA = {"User-Agent": "SatsangPhotoBot/1.1 (https://github.com/himalayabharti555/satsang; personal app)"}
 LOG = open("cand/log.txt", "a")
@@ -80,9 +49,9 @@ def commons(q, kind="unrestricted"):
         out.append({"url": ii.get("thumburl") or ii.get("url"), "title": p.get("title"), "creator": artist, "license": lic, "license_url": (md.get("LicenseUrl", {}) or {}).get("value", ""), "source": ii.get("descriptionurl")})
     return out
 for key, q in THEMES.items():
-    n = 0
+    n = 10
     while os.path.exists(f"cand/{key}-{n+1}.jpg"): n += 1
-    if n >= 6 or key not in ALT:
+    if n >= 18 or key not in ALT:
         log(key, "enough", n); continue
     have = set()
     for i in range(1, n + 1):
@@ -114,4 +83,4 @@ for key, q in THEMES.items():
         sheet = Image.new("RGB", (cols * 180, rows * 240), "white")
         for i, t in enumerate(thumbs): sheet.paste(t, ((i % cols) * 180, (i // cols) * 240))
         sheet.save(f"cand/sheet-{key}-more.jpg", quality=80)
-    log(key, n, "from", len(res)); time.sleep(3)
+    log(key, n, "from", len(res)); time.sleep(6)

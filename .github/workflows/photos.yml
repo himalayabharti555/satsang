@@ -1,6 +1,8 @@
 name: Photo candidates
 on:
   workflow_dispatch:
+  push:
+    paths: ["scripts/fetch_photos.py"]
 concurrency:
   group: photos
   cancel-in-progress: true
