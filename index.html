@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Satsang</title>
-<meta name="claude:search" content="Satsang is a personal reels-style app with two moods: a Billionaire feed of sayings from self-made billionaires and great builders and investors, and a Spiritual feed of verses and teachings from the Gita, Upanishads, saints and sages. You pick a mood and swipe through full-screen cards, each with the saying, who said it and one line to carry into the day; a reel seen once is not shown again in the same month. Cards can be saved to a personal collection. Like a quote reels feed or a daily wisdom app.">
+<meta name="claude:search" content="Satsang is a personal reels-style app with two moods: a Billionaires feed of sayings from self-made billionaires and great builders and investors, and a Yogis feed of verses and teachings from the Gita, Upanishads, saints and sages. You pick a mood and swipe through full-screen cards, each with the saying, who said it and one line to carry into the day; a reel seen once is not shown again in the same month. Cards can be saved to a personal collection. Like a quote reels feed or a daily wisdom app.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="circle-180.png">
 <link rel="icon" href="circle-64.png">
@@ -51,8 +51,8 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style>
 <section id="home">
-  <button class="half hb" data-go="b" aria-label="Enter Billionaire"><span class="sq" aria-hidden="true"></span><span class="lab"><b>Billionaire</b><i id="nb">Enter →</i></span></button>
-  <button class="half hs" data-go="s" aria-label="Enter Spiritual"><span class="om" aria-hidden="true">ॐ</span><span class="lab"><b>Spiritual</b><i id="ns">Enter →</i></span></button>
+  <button class="half hb" data-go="b" aria-label="Enter Billionaires"><span class="sq" aria-hidden="true"></span><span class="lab"><b>Billionaires</b><i id="nb">Enter →</i></span></button>
+  <button class="half hs" data-go="s" aria-label="Enter Yogis"><span class="om" aria-hidden="true">ॐ</span><span class="lab"><b>Yogis</b><i id="ns">Enter →</i></span></button>
   <div class="brand"><div class="ink l"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg hi">बिनु सतसंग बिबेक न होई ।<br>राम कृपा बिनु सुलभ न सोई ॥</p><p class="tg en">Without satsang there is no discernment, and satsang itself is not easily found without grace.</p><p class="tg cr">— Goswami Tulsidas ji, Ramcharitmanas</p></div><div class="ink r" aria-hidden="true"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg hi">बिनु सतसंग बिबेक न होई ।<br>राम कृपा बिनु सुलभ न सोई ॥</p><p class="tg en">Without satsang there is no discernment, and satsang itself is not easily found without grace.</p><p class="tg cr">— Goswami Tulsidas ji, Ramcharitmanas</p></div></div>
 </section>
 
@@ -153,8 +153,8 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
 <main id="app" class="m-b" hidden>
   <div class="bar">
     <button class="logo" id="toHome" aria-label="Back to home">Satsang</button>
-    <button class="tab" data-tab="b" aria-pressed="true"><span>Billionaire</span></button>
-    <button class="tab" data-tab="s" aria-pressed="false"><span>Spiritual</span></button>
+    <button class="tab" data-tab="b" aria-pressed="true"><span>Billionaires</span></button>
+    <button class="tab" data-tab="s" aria-pressed="false"><span>Yogis</span></button>
     <button class="tab" data-tab="saved" aria-pressed="false"><span>Saved</span></button>
   </div>
   <div id="feed" tabindex="0" aria-label="Reels"></div>
@@ -274,8 +274,8 @@ function card(m,i,n,total){
 }
 function endCard(){
   return `<article class="card end"><div class="in"><p class="q">You've met everyone — for now.</p>
-  <p>Every ${mode==="b"?"billionaire":"spiritual"} reel has been seen this month. New reels are added every day. Older ones return on ${esc(NEXTMONTH)}.</p>
-  <button data-tab-go="${mode==="b"?"s":"b"}">Switch to ${mode==="b"?"Spiritual":"Billionaire"}</button>
+  <p>Every ${mode==="b"?"Billionaires":"Yogis"} reel has been seen this month. New reels are added every day. Older ones return on ${esc(NEXTMONTH)}.</p>
+  <button data-tab-go="${mode==="b"?"s":"b"}">Switch to ${mode==="b"?"Yogis":"Billionaires"}</button>
   <button data-tab-go="saved">Open Saved</button></div></article>`;
 }
 function render(){
@@ -334,7 +334,7 @@ feed.addEventListener("click",async e=>{
     setTimeout(()=>s.textContent="Copy",1500);
   }
 });
-/* Swipe left/right to move between Billionaire, Spiritual and Saved */
+/* Swipe left/right to move between Billionaires, Yogis and Saved */
 const ORDER=["b","s","saved"];
 function go(step){const i=ORDER.indexOf(mode),j=i+step;if(j<0||j>=ORDER.length)return;mode=ORDER[j];feed.classList.remove("sl","sr");void feed.offsetWidth;feed.classList.add(step>0?"sl":"sr");render()}
 let tx=0,ty=0,tt=0;
