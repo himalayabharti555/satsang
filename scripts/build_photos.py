@@ -30,6 +30,6 @@ for t in out:
         rows += f'<li><img src="img/{f}" loading="lazy" alt=""><span>{link(c.get("source"), title)}<br>{e(c.get("creator") or "Unknown author")} · {link(c.get("license_url"), lic)}</span></li>\n'
 open("credits.html", "w").write(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Satsang photo credits</title>
 <style>body{{font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px 16px;background:#fbf7ef;color:#1b1a17}}ul{{list-style:none;padding:0}}li{{display:flex;gap:12px;margin:0 0 14px;overflow-wrap:anywhere}}img{{width:54px;height:72px;object-fit:cover;border-radius:6px;flex:none}}a{{color:inherit}}</style>
-<p><a href="./">← Satsang</a></p><h1>Photo credits</h1><p>Free-licence photos, cropped and resized to fit the reels.</p><ul>
+<p><a href="./">← Satsang</a></p><h1>Photo credits</h1><p>Free-licence photos, cropped and resized to fit the reels. The illustrated covers were drawn for Satsang.</p><ul>
 {rows}</ul></html>''')
 print(sum(map(len, out.values())), "photos,", len(out), "themes")
