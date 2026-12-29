@@ -41,3 +41,6 @@ commons empty water lily pond attribution {'error': {'code': 'cirrussearch-too-b
 s-lotus 22 from 189
 commons empty Milky Way landscape unrestricted {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
 commons empty Milky Way landscape unrestricted {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+commons empty Milky Way landscape attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+commons empty Milky Way landscape attribution {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
+commons empty starry night sky mountains unrestricted {'error': {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api
