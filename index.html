@@ -173,6 +173,9 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
 .qo button:disabled{cursor:default}
 .qm{font-weight:700}
 .qz details{border-top:1px solid var(--ql);padding-top:12px}.qz summary{cursor:pointer;font-weight:700;font-size:15px}.qz details p{margin-top:10px;font-size:16px}
+.src{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--ql);padding-top:14px}.src .st{font-size:19px;font-weight:700;line-height:1.35}.m-s .src .st{font-family:Fraunces,serif}.src details{border-top:0;padding-top:4px}
+.qz h2.sit{font-size:21px;line-height:1.36}
+.qn.stk{position:sticky;bottom:0;box-shadow:0 0 0 14px var(--qbg),0 34px 0 14px var(--qbg),0 60px 0 14px var(--qbg)}.m-b #quiz{--qbg:#0f0f0e}.m-s #quiz{--qbg:#2a0d05}
 .qn{align-self:stretch;font-family:inherit;font-size:17px;font-weight:800;line-height:1;background:var(--qa);color:var(--qi);border:0;border-radius:12px;padding:17px;cursor:pointer}
 .ql2{margin:0;padding-left:20px;font-size:16px;line-height:1.5}.ql2 li{margin-bottom:8px}
 #quiz button:focus-visible,#quiz summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
@@ -192,7 +195,7 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
 <script src="data.js?v=3"></script>
 <script src="daily.js?v=3"></script>
 <script src="photos.js?v=2"></script>
-<script src="quiz.js?v=1"></script>
+<script src="quiz.js?v=2"></script>
 <script>
 {
 /* Mulank tags show only on Himalaya's own devices: open the app once with #me to turn them on (#notme to turn off). */
@@ -341,7 +344,7 @@ function render(){
   try{history.replaceState(null,"","#"+(mode==="b"?"billionaire":mode==="s"?"spiritual":"saved"))}catch{}
 }
 /* Memory test: after every 10 new reels in a feed, 6 questions about them. Each feed counts on its own. */
-const QN=10,QASK=6,QZ=(typeof QUIZ!=="undefined"?QUIZ:{}),quizEl=document.getElementById("quiz");
+const QN=10,QASK=6,QZ=(typeof QUIZ!=="undefined"?QUIZ:{}),SC=(typeof SCENE!=="undefined"?SCENE:{}),quizEl=document.getElementById("quiz");
 let qq=ls.get("satsang.q",null);if(!qq||!Array.isArray(qq.b)||!Array.isArray(qq.s))qq={b:[],s:[]};
 let miss=ls.get("satsang.miss",null);if(!miss||!Array.isArray(miss.b)||!Array.isArray(miss.s))miss={b:[],s:[]};
 const QS={b:null,s:null};
@@ -352,8 +355,9 @@ function reach(k){
   if(qq[mode].length>=QN&&!qq[mode].includes(k)){startQuiz(mode,k);return}
   if(!seenSet.has(k)){seenSet.add(k);if(!qq[mode].includes(k)){qq[mode].push(k);ls.set("satsang.q",qq)}seenSoon()}
 }
-function ask(k,m,near){
+function ask(k,m,near,scene){
   const d=item(k);if(!d)return null;
+  if(SC[k]&&(scene||(d.page&&!QZ[k])))return{k,q:SC[k][0],a:SC[k].slice(1),sc:1};
   if(QZ[k])return{k,q:QZ[k][0],a:QZ[k].slice(1)};
   if(d.page)return null;
   const all=DATA[m].filter(x=>!x.page&&x.who!==d.who),kind=Math.random();
@@ -367,9 +371,12 @@ function ask(k,m,near){
 function startQuiz(m,next){
   if(!QS[m]){
     const ten=qq[m].slice(0,QN).filter(item),old=shuf(miss[m].filter(k=>item(k)&&!ten.includes(k))).slice(0,2);
-    const own=shuf(ten.filter(k=>QZ[k])),rest=shuf(ten.filter(k=>!QZ[k]&&!item(k).page));
-    const mine=own.slice(0,4).concat(rest,own.slice(4)).slice(0,QASK-old.length);
-    const qs=shuf([...mine,...old]).map(k=>ask(k,m,ten)).filter(Boolean).map(x=>({...x,old:old.includes(x.k),right:x.a[0],o:shuf(x.a),st:0,bad:null}));
+    /* About half real-life situations, half recall. Each reel is asked about once. */
+    const need=QASK-old.length,sc=shuf(ten.filter(k=>SC[k])),half=sc.slice(0,Math.ceil(need/2));
+    const left=ten.filter(k=>!half.includes(k)),own=shuf(left.filter(k=>QZ[k])),rest=shuf(left.filter(k=>!QZ[k]&&(SC[k]||!item(k).page)));
+    const recall=[...own.slice(0,2),...rest,...own.slice(2)].slice(0,need-half.length);
+    const mk=(k,scene,o)=>{const x=ask(k,m,ten,scene);return x&&{...x,old:o,right:x.a[0],o:shuf(x.a),st:0,bad:null}};
+    const qs=shuf([...half.map(k=>mk(k,true,false)),...recall.map(k=>mk(k,false,false)),...old.map(k=>mk(k,Math.random()<.6,true))]).filter(Boolean);
     if(!qs.length){qq[m]=qq[m].slice(QN);ls.set("satsang.q",qq);return}
     QS[m]={m,qs,i:-1,first:0,wrong:[]};
   }
@@ -379,12 +386,12 @@ function hideQuiz(){quizEl.hidden=true;feed.inert=false;quizEl.innerHTML=""}
 const short=d=>d.page?d.title:(d.q.length>90?d.q.slice(0,88).replace(/\s\S*$/,"")+"…":d.q);
 function drawQuiz(){
   const S=QS[mode];if(!S)return;const N=S.qs.length;let h="";
-  if(S.i<0)h=`<h2 class="big">You've read 10 reels. What stayed with you?</h2><p>${N} questions${S.qs.some(x=>x.old)?", including some you missed last time":" from what you just read"}. If you get one wrong, you'll see the right answer and tap it to go on.</p><button class="qn" data-q="go">Start the test</button>`;
+  if(S.i<0)h=`<h2 class="big">You've read 10 reels. What stayed with you?</h2><p>${N} questions, some to recall and some to use in real life${S.qs.some(x=>x.old)?". A few are ones you missed last time":""}. If you get one wrong, you'll see the right answer and tap it to go on.</p><button class="qn" data-q="go">Start the test</button>`;
   else if(S.i<N){const x=S.qs[S.i],d=item(x.k),done=x.st===2;
-    h=`<div class="qbar" aria-hidden="true">${S.qs.map((_,j)=>`<i class="${j<=S.i?"on":""}"></i>`).join("")}</div><p class="n">Question ${S.i+1} of ${N}${x.old?" · missed last time":""}</p>${x.say?`<blockquote>${esc(x.say)}</blockquote>`:""}<h2>${esc(x.q)}</h2>
+    h=`<div class="qbar" aria-hidden="true">${S.qs.map((_,j)=>`<i class="${j<=S.i?"on":""}"></i>`).join("")}</div><p class="n">Question ${S.i+1} of ${N}${x.sc?" · Real-life situation":""}${x.old?" · missed last time":""}</p>${x.say?`<blockquote>${esc(x.say)}</blockquote>`:""}<h2 class="${x.sc?"sit":""}">${esc(x.q)}</h2>
     <div class="qo">${x.o.map((o,j)=>{const isR=o===x.right,c=x.st?(isR?(done?"r":"hint"):(o===x.bad?"x":"")):"",mk=x.st&&isR?"✓":x.st&&o===x.bad?"✗":"ABCD"[j];return `<button data-a="${j}" class="${c}" ${done||(x.st===1&&!isR)?"disabled":""}><b>${mk}</b><span>${esc(o)}</span></button>`}).join("")}</div>
     <p class="qm" role="status">${x.st===1?"✗ Not this time. The right answer is marked ✓. Tap it to continue.":done?(x.bad?"✓ That's the one. It will come back in a later test.":"✓ Correct."):""}</p>
-    ${done?`<button class="qn" data-q="next">${S.i+1<N?"Next question":"See my result"}</button><details><summary>Read it again</summary>${d.page?`<p><b>${esc(d.title)}</b>, ${esc(d.who)}</p>`+d.body.map(b=>`<p>${esc(b)}</p>`).join(""):`${d.orig?`<p>${esc(d.orig)}</p>`:""}<p>${esc(d.q)}</p><p>${esc(d.who)}${d.ctx?", "+esc(d.ctx):""}</p><p><b>Carry into today:</b> ${esc(d.take||"")}</p>`}</details>`:""}`}
+    ${done?`<div class="src"><p class="n">This came from the reel</p>${d.page?`<p class="st">${esc(d.title)}</p>`:`<p class="st">${esc(d.q)}</p>`}<p>${esc(d.who)}${d.page?", "+esc(d.book):d.ctx?", "+esc(d.ctx):""}</p>${d.take?`<p><b>${d.kind==="Idea of the day"?"Next step":"Carry into today"}:</b> ${esc(d.take)}</p>`:""}${d.page?`<details><summary>Read the reel again</summary>${d.body.map(b=>`<p>${esc(b)}</p>`).join("")}</details>`:""}</div><button class="qn stk" data-q="next">${S.i+1<N?"Next question":"See my result"}</button>`:""}`}
   else h=`<h2 class="big">${S.first} of ${N} right first time</h2><p>${S.first===N?"All of it stayed. Well read.":S.first*2>=N?"Good. The ones below need one more look.":"Go a little slower on the next ten. One reel, one pause."}</p>${S.wrong.length?`<p><b>These will come back in your next test:</b></p><ul class="ql2">${S.wrong.map(k=>{const d=item(k);return `<li>${esc(short(d))} <span style="opacity:.75">(${esc(d.who)})</span></li>`}).join("")}</ul>`:""}<button class="qn" data-q="end">Continue to the next reels</button>`;
   quizEl.innerHTML=`<div class="qz${S.i<0||S.i>=N?" mid":""}">${h}</div>`;
 }
@@ -397,7 +404,7 @@ quizEl.addEventListener("click",e=>{
     if(o===x.right){if(!x.st){S.first++;miss[S.m]=miss[S.m].filter(k=>k!==x.k)}x.st=2}
     else if(!x.st){x.st=1;x.bad=o;S.wrong.push(x.k);miss[S.m]=[x.k,...miss[S.m].filter(k=>k!==x.k)].slice(0,60)}
     else return;
-    ls.set("satsang.miss",miss);drawQuiz();const n=quizEl.querySelector(x.st===2?".qn":".qo .hint");if(n){n.focus({preventScroll:true});n.scrollIntoView({block:"nearest"})}}
+    ls.set("satsang.miss",miss);drawQuiz();const n=quizEl.querySelector(x.st===2?".qn":".qo .hint");if(n){n.focus({preventScroll:true});if(x.st!==2)n.scrollIntoView({block:"nearest"})}}
 });
 function open(m){mode=m;render();app.hidden=false;home.classList.add("gone");feed.focus({preventScroll:true})}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>open(b.dataset.go));
