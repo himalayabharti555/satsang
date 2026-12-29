@@ -174,7 +174,7 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
 .qm{font-weight:700}
 .qz details{border-top:1px solid var(--ql);padding-top:12px}.qz summary{cursor:pointer;font-weight:700;font-size:15px}.qz details p{margin-top:10px;font-size:16px}
 .src{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--ql);padding-top:14px}.src .st{font-size:19px;font-weight:700;line-height:1.35}.m-s .src .st{font-family:Fraunces,serif}.src details{border-top:0;padding-top:4px}
-.qz h2.sit{font-size:21px;line-height:1.36}
+.src .who{scroll-margin-bottom:112px}.qz h2.sit{font-size:21px;line-height:1.36}
 .qn.stk{position:sticky;bottom:0;box-shadow:0 0 0 14px var(--qbg),0 34px 0 14px var(--qbg),0 60px 0 14px var(--qbg)}.m-b #quiz{--qbg:#0f0f0e}.m-s #quiz{--qbg:#2a0d05}
 .qn{align-self:stretch;font-family:inherit;font-size:17px;font-weight:800;line-height:1;background:var(--qa);color:var(--qi);border:0;border-radius:12px;padding:17px;cursor:pointer}
 .ql2{margin:0;padding-left:20px;font-size:16px;line-height:1.5}.ql2 li{margin-bottom:8px}
@@ -391,7 +391,7 @@ function drawQuiz(){
     h=`<div class="qbar" aria-hidden="true">${S.qs.map((_,j)=>`<i class="${j<=S.i?"on":""}"></i>`).join("")}</div><p class="n">Question ${S.i+1} of ${N}${x.sc?" · Real-life situation":""}${x.old?" · missed last time":""}</p>${x.say?`<blockquote>${esc(x.say)}</blockquote>`:""}<h2 class="${x.sc?"sit":""}">${esc(x.q)}</h2>
     <div class="qo">${x.o.map((o,j)=>{const isR=o===x.right,c=x.st?(isR?(done?"r":"hint"):(o===x.bad?"x":"")):"",mk=x.st&&isR?"✓":x.st&&o===x.bad?"✗":"ABCD"[j];return `<button data-a="${j}" class="${c}" ${done||(x.st===1&&!isR)?"disabled":""}><b>${mk}</b><span>${esc(o)}</span></button>`}).join("")}</div>
     <p class="qm" role="status">${x.st===1?"✗ Not this time. The right answer is marked ✓. Tap it to continue.":done?(x.bad?"✓ That's the one. It will come back in a later test.":"✓ Correct."):""}</p>
-    ${done?`<div class="src"><p class="n">This came from the reel</p>${d.page?`<p class="st">${esc(d.title)}</p>`:`<p class="st">${esc(d.q)}</p>`}<p>${esc(d.who)}${d.page?", "+esc(d.book):d.ctx?", "+esc(d.ctx):""}</p>${d.take?`<p><b>${d.kind==="Idea of the day"?"Next step":"Carry into today"}:</b> ${esc(d.take)}</p>`:""}${d.page?`<details><summary>Read the reel again</summary>${d.body.map(b=>`<p>${esc(b)}</p>`).join("")}</details>`:""}</div><button class="qn stk" data-q="next">${S.i+1<N?"Next question":"See my result"}</button>`:""}`}
+    ${done?`<div class="src"><p class="n">This came from the reel</p>${d.page?`<p class="st">${esc(d.title)}</p>`:`<p class="st">${esc(d.q)}</p>`}<p class="who">${esc(d.who)}${d.page?", "+esc(d.book):d.ctx?", "+esc(d.ctx):""}</p>${d.take?`<p><b>${d.kind==="Idea of the day"?"Next step":"Carry into today"}:</b> ${esc(d.take)}</p>`:""}${d.page?`<details><summary>Read the reel again</summary>${d.body.map(b=>`<p>${esc(b)}</p>`).join("")}</details>`:""}</div><button class="qn stk" data-q="next">${S.i+1<N?"Next question":"See my result"}</button>`:""}`}
   else h=`<h2 class="big">${S.first} of ${N} right first time</h2><p>${S.first===N?"All of it stayed. Well read.":S.first*2>=N?"Good. The ones below need one more look.":"Go a little slower on the next ten. One reel, one pause."}</p>${S.wrong.length?`<p><b>These will come back in your next test:</b></p><ul class="ql2">${S.wrong.map(k=>{const d=item(k);return `<li>${esc(short(d))} <span style="opacity:.75">(${esc(d.who)})</span></li>`}).join("")}</ul>`:""}<button class="qn" data-q="end">Continue to the next reels</button>`;
   quizEl.innerHTML=`<div class="qz${S.i<0||S.i>=N?" mid":""}">${h}</div>`;
 }
@@ -404,7 +404,7 @@ quizEl.addEventListener("click",e=>{
     if(o===x.right){if(!x.st){S.first++;miss[S.m]=miss[S.m].filter(k=>k!==x.k)}x.st=2}
     else if(!x.st){x.st=1;x.bad=o;S.wrong.push(x.k);miss[S.m]=[x.k,...miss[S.m].filter(k=>k!==x.k)].slice(0,60)}
     else return;
-    ls.set("satsang.miss",miss);drawQuiz();const n=quizEl.querySelector(x.st===2?".qn":".qo .hint");if(n){n.focus({preventScroll:true});if(x.st!==2)n.scrollIntoView({block:"nearest"})}}
+    ls.set("satsang.miss",miss);drawQuiz();const n=quizEl.querySelector(x.st===2?".qn":".qo .hint");if(n){n.focus({preventScroll:true});if(x.st!==2)n.scrollIntoView({block:"nearest"});else{const w=quizEl.querySelector(".src .who");if(w)w.scrollIntoView({block:"nearest"})}}}
 });
 function open(m){mode=m;render();app.hidden=false;home.classList.add("gone");feed.focus({preventScroll:true})}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>open(b.dataset.go));
