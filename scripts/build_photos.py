@@ -6,8 +6,10 @@ PICKS = {
  "b-road":"1 3 4 5 8 9","b-sky":"1 3 4 5","b-steel":"4 8","b-chart":"1 2 3 5 9 10","b-laptop":"1 3 7 8",
  "b-mumbai":"1 2 6 7 8 9","b-rocket":"1 2 4 5 6 7 9","b-store":"5 7 8 10","b-track":"4 6 7 8",
  "s-banyan":"2 4 5 7 10","s-buddha":"1 4 5 8 10","s-church":"1 2 3 6 9 10","s-sunrise":"1 2 3 4 5 6 7 8 9 10","s-temple":"1 2 5 7 9 10",
- "s-desert":"3 4 5 6 8 9 10","s-himalaya":"2 3 4 5 6 7 8 9 10","s-lamp":"1","s-lotus":"2 9","s-monastery":"5 6 7",
- "s-mosque":"1 4 5 8 9 10","s-ocean":"1 2 3 4 5 6 7 10","s-stars":"4 5","s-zen":"1 2 3 6 9 10",
+ "s-desert":"3 4 5 6 8 9 10","s-himalaya":"2 3 4 5 6 7 8 9 10","s-lamp":"1 11 15 16 19 21","s-lotus":"2 9 12","s-monastery":"5 6 7 11 14 16",
+ "b-bridge":"11 13 17 18 20","s-candle":"11 16 18 21 22","s-flower":"13 14 15 19 20 21 22","s-forest":"11 13 14 18 19 20 21 22",
+ "s-lake":"13 14 15 16 17 18 19 20 22","s-moon":"13 15 17 19 22","s-river":"12 13 14 16 17 18 19 21 22","s-waterfall":"11 12 13 19",
+ "s-mosque":"1 4 5 8 9 10","s-ocean":"1 2 3 4 5 6 7 10","s-stars":"4 5 11 12 14 16 17 18 20 21","s-zen":"1 2 3 6 9 10",
 }
 os.makedirs("img", exist_ok=True)
 C = json.load(open("img/credits.json")) if os.path.exists("img/credits.json") else {}
