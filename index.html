@@ -276,7 +276,7 @@ function acts(k,on){return `<div class="acts"><button class="sv" aria-pressed="$
   <button class="cp" aria-label="Copy">⧉</button><small>Copy</small></div>`}
 function pageCard(d,k,on,n,total){
   return `<article class="card pg" data-k="${k}" data-bg="${photoFor(...k.split(":").map((x,j)=>j?+x:x))}"><div class="in"><div class="sheet">
-  <p class="tagl">${esc(d.tag)}${d.series&&d.of>1?` · Part ${d.part} of ${d.of}`:d.series?"":" · From the book"}</p><h2>${esc(d.title)}</h2><p class="src">${nm(d.who)} — ${esc(d.book)}</p>
+  <p class="tagl">${esc(d.tag)}${d.series&&d.of>1?` · Part ${d.part} of ${d.of}`:d.series?"":""}</p><h2>${esc(d.title)}</h2><p class="src">${nm(d.who)} — ${esc(d.book)}</p>
   <div class="bd">${d.body.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${d.quote?`<blockquote>“${esc(d.quote)}”</blockquote>`:""}
   <p class="note">${d.series&&d.of>1&&d.part<d.of?"Continues in the next reel ↓ · ":""}${d.series?"Retold in our own words":"Key idea in brief, in our own words"}</p></div>
   <p class="take"><b>Carry into today</b>${esc(d.take)}</p></div>${acts(k,on)}
