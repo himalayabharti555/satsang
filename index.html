@@ -146,7 +146,7 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 .ic{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.17);box-shadow:var(--edge);transition:transform .35s var(--spring),background .3s,color .3s}
 .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ic:active{transform:scale(.88)}
-.sv[aria-pressed=true]{background:var(--acc);color:#1d1d1f}.sv[aria-pressed=true] svg{fill:currentColor}
+.sv[aria-pressed=true],.lk[aria-pressed=true]{background:var(--acc);color:#1d1d1f}.sv[aria-pressed=true] svg,.lk[aria-pressed=true] svg{fill:currentColor}
 .ic.bump svg{animation:bump .5s var(--pop)}
 @keyframes bump{0%{transform:scale(.5)}45%{transform:scale(1.18)}100%{transform:none}}
 .end .in{justify-content:center;align-items:center;text-align:center;gap:14px}
@@ -156,6 +156,7 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 .gbtn:active{transform:scale(.96)}
 .toast{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));z-index:40;padding:11px 20px;border-radius:99px;font-size:15px;font-weight:600;opacity:0;transform:translate(-50%,-22px) scale(.92);transition:opacity .3s ease,transform .5s var(--spring);pointer-events:none}
 .toast.glassy{background:rgba(30,30,32,.74)}
+.toast{white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- Practice test: a page in the feed. Until it is finished, nothing after it shows ---------- */
@@ -280,7 +281,9 @@ const TODAY=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+S
 const MONTHNAME=now.toLocaleString("en-IN",{month:"long"});
 const NEXTMONTH=new Date(now.getFullYear(),now.getMonth()+1,1).toLocaleString("en-IN",{day:"numeric",month:"long"});
 let saved=ls.get("satsang.saved",[]);
+let liked=ls.get("satsang.liked",[]);if(!Array.isArray(liked))liked=[];
 let seen=ls.get("satsang.seen",{m:"",k:[]});
+let ever=new Set(ls.get("satsang.ever",[]));for(const k of seen.k||[])ever.add(k);ls.set("satsang.ever",[...ever]);
 if(seen.m!==MONTH)seen={m:MONTH,k:[]};
 const seenSet=new Set(seen.k);
 /* No-repeat rotation that survives a lost memory: every reel has a fixed day this month (same on every device).
@@ -334,17 +337,17 @@ function bgOff(c){if(c._bg){c._bg.remove();c._bg=null}}
 let mode="b",feed=FE.b,io=null,bgio=null;
 
 const left=m=>pool(m).length;
-let sT=0;const seenNow=()=>{clearTimeout(sT);sT=0;seen.k=[...seenSet];ls.set("satsang.seen",seen);doors()};
+let sT=0;const seenNow=()=>{clearTimeout(sT);sT=0;seen.k=[...seenSet];ls.set("satsang.seen",seen);for(const k of seen.k)ever.add(k);ls.set("satsang.ever",[...ever]);doors()};
 const seenSoon=()=>{clearTimeout(sT);sT=setTimeout(seenNow,900)};
 addEventListener("pagehide",()=>{if(sT)seenNow()});document.addEventListener("visibilitychange",()=>{if(document.hidden&&sT)seenNow()});
 function doors(){
   document.getElementById("nb").textContent=`${left("b")} new this month`;
   document.getElementById("ns").textContent=`${left("s")} new this month`;
 }
-const I={star:'<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.600 9.700l5.800-.8z"/></svg>',copy:'<svg viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="3"/><path d="M15.500 5.200A2.700 2.700 0 0 0 13 3.500H6.500a3 3 0 0 0-3 3V13a2.700 2.700 0 0 0 1.700 2.500"/></svg>'};
+const I={heart:'<svg viewBox="0 0 24 24"><path d="M12 20.300s-7.800-4.700-7.800-10.500A4.400 4.400 0 0 1 12 7.100a4.400 4.400 0 0 1 7.800 2.700c0 5.800-7.800 10.500-7.800 10.500z"/></svg>',star:'<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.600 9.700l5.800-.8z"/></svg>',copy:'<svg viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="3"/><path d="M15.500 5.200A2.700 2.700 0 0 0 13 3.500H6.500a3 3 0 0 0-3 3V13a2.700 2.700 0 0 0 1.700 2.500"/></svg>'};
 const FR='<i class="fr"></i>';
 const foot=(k,on,n,total)=>`<div class="ft"><span class="count">${n} / ${total} · <a href="credits.html">Photo credits</a></span>
-  <button class="ic cp" aria-label="Copy">${I.copy}</button><button class="ic sv" aria-pressed="${on}" aria-label="Save">${I.star}</button></div>`;
+  <button class="ic cp" aria-label="Copy">${I.copy}</button><button class="ic lk" aria-pressed="${liked.includes(k)}" aria-label="Like">${I.heart}</button><button class="ic sv" aria-pressed="${on}" aria-label="Save">${I.star}</button></div>`;
 const takeOf=(d,l)=>`<p class="take pane">${FR}<b>${l||"Carry into today"}</b><span>${esc(d.take)}</span></p>`;
 const shell=(cls,k,d,inner,on,n,total)=>{const[m,i]=k.split(":"),s=m==="s"||d.feed==="s";return `<article class="card ${s?"s":"b"} ${cls}" data-k="${k}" data-bg="${photoFor(m,+i)}"><div class="in">${inner}</div>${foot(k,on,n,total)}</article>`};
 function pageCard(d,k,on,n,total){
@@ -389,6 +392,68 @@ function mixCases(order,info){
     out.push(g);n+=len;c+=cs}
   return out;
 }
+/* ===== His taste. Liked and saved counts most, then saved, then liked; a reel he only swiped past counts slightly against its kind.
+   Each reel is compared by who, by form (letter, interview, quote...) and by what it is about. All of it stays on this device. */
+const worth=k=>{const l=liked.includes(k),s=saved.includes(k);return l&&s?5:s?3:l?2:0};
+const sideOf=k=>k[0]==="d"?(item(k)||{}).feed:k[0];
+const STOP=new Set("about after again against all also always and any anyone are because been before being but can cannot come could did does doing done down each even ever every everyone everything first for from get gets getting give given goes going good had has have having her here him his how into its itself just know let like long made make makes many may mean men more most much must need never new next not nothing now off often old one only other others our out over own people person put said same say says see she should some someone something still such take takes tell than that the their them then there these they thing things think this those through time too two under until upon use used very want wants was way well went were what when where which while who whole whom why will with without word words work would year years you your yourself day days man life told asked later came brief".split(" "));
+const words=d=>((d.title||"")+" "+(d.title||"")+" "+(d.q||"")+" "+(d.body||[]).join(" ")+" "+(d.take||"")).toLowerCase().match(/[a-z]{3,}/g)||[];
+const stem=w=>w.length>4?w.replace(/(ies|ing|ed|es|s)$/,""):w;
+const VEC={},TASTE={b:null,s:null};let tasteOld={b:true,s:true};
+function vecs(m){
+  if(VEC[m])return VEC[m];
+  const ks=[...DATA[m].keys()].map(i=>m+":"+i).concat(DATA.d.map((d,i)=>d.feed===m?"d:"+i:"").filter(Boolean)),df={},raw={};
+  for(const k of ks){const c={};for(const w of words(item(k)))if(!STOP.has(w)){const s=stem(w);c[s]=(c[s]||0)+1}raw[k]=c;for(const w in c)df[w]=(df[w]||0)+1}
+  const o={};for(const k of ks){const d=item(k),v={};let n=0;for(const w in raw[k])if(df[w]>1&&df[w]<ks.length*.2){const x=Math.sqrt(raw[k][w])*Math.log(ks.length/df[w]);v[w]=x;n+=x*x}
+    n=Math.sqrt(n)||1;for(const w in v)v[w]*=.75/n;v["@"+d.who]=.3;v["#"+(d.kind||d.tag||(d.orig?"verse":"quote"))]=.45;o[k]=v}
+  return VEC[m]=o;
+}
+function learn(m){
+  tasteOld[m]=false;const good=[...new Set([...liked,...saved])].filter(k=>item(k)&&sideOf(k)===m),sum=good.reduce((a,k)=>a+worth(k),0);
+  if(!sum){TASTE[m]=null;return}
+  const V=vecs(m),P={},add=(k,x)=>{for(const w in V[k])P[w]=(P[w]||0)+V[k][w]*x},pass=[...ever].filter(k=>item(k)&&sideOf(k)===m&&!worth(k));
+  for(const k of good)add(k,worth(k)/sum);for(const k of pass)add(k,-.35/Math.max(pass.length,12));
+  const sc={};for(const k in V){let s=0;for(const w in V[k])if(P[w])s+=P[w]*V[k][w];sc[k]=s}
+  /* The more he has marked, the bigger the share chosen by taste: at most 7 in 10. The other 3 stay open for new things. */
+  TASTE[m]={sc,share:.7*Math.min(1,sum/24)};
+}
+function arrange(rest,m){
+  const rank=x=>h32(MONTH+"#"+key(x[0],x[1])),groups={},order=[];
+  for(const x of rest){const d=DATA[x[0]][x[1]];const g=d.series?x[0]+":s:"+d.series:x[0]+":"+x[1];if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push(x)}
+  const gslot=g=>slotOf(groups[g][0][0],groups[g][0][1]),band=sl=>sl===DAY?0:sl<DAY?2:3;
+  /* Today's reels first, then what arrived in the last week, then the rest. */
+  const gb=g=>{const b=band(gslot(g));return b&&fresh(groups[g][0][0],groups[g][0][1])?1:b};
+  const B0={};for(const g of order)B0[g]=[gb(g),gslot(g),rank(groups[g][0])];
+  order.sort((a,b)=>B0[a][0]-B0[b][0]||(B0[a][0]===3?B0[a][1]-B0[b][1]:0)||B0[a][2]-B0[b][2]);
+  if(tasteOld[m])learn(m);
+  const gk=g=>groups[g].map(x=>key(x[0],x[1])),T=TASTE[m],read=g=>gk(g).every(k=>ever.has(k));
+  /* Reels from an earlier month come after the ones he has never read. Only his very best (liked and saved) return sooner, about one in ten. */
+  const neu=order.filter(g=>!read(g)),alt=order.filter(read),top=alt.filter(g=>gk(g).some(k=>worth(k)===5)),old=alt.filter(g=>!top.includes(g));
+  let out=[];
+  if(T){
+    const sc={};for(const g of neu)sc[g]=Math.max(...gk(g).map(k=>T.sc[k]||0));
+    const fav=[...neu].sort((a,b)=>sc[b]-sc[a]),base=[...neu],used=new Set(),who=g=>DATA[groups[g][0][0]][groups[g][0][1]].who;let n=0,f=0,last=[];
+    /* Never the same person twice running, and at most 3 reels of one person in any 10, however much he likes him. */
+    const fits=g=>{const w=who(g),c=last.filter(x=>x===w).length;return last[last.length-1]!==w&&(!c||c+groups[g].length<=3)};
+    /* ...and enough reels with a test case: about six in ten, as before. */
+    const cs=g=>groups[g].filter(x=>CS[key(x[0],x[1])]).length;let c6=0;
+    const next=(q,need)=>{let any,fit,z=0;for(const g of q){if(used.has(g))continue;any=any||g;if(fits(g)){fit=fit||g;if(need===cs(g)>0)return g}if(fit&&++z>60)return fit}return fit||any};
+    while(used.size<neu.length){const byTaste=f<T.share*(n+1),g=next(byTaste?fav:base,c6<.65*(n+1)),L=groups[g].length;used.add(g);out.push(g);n+=L;c6+=cs(g);if(byTaste)f+=L;for(let z=0;z<L;z++)last.push(who(g));last=last.slice(-9)}
+  }else out=[...neu];
+  top.forEach((g,i)=>out.splice(Math.min(out.length,9+i*10),0,g));out=out.concat(old);
+  if(!T)out=mixCases(out,g=>[groups[g].length,groups[g].filter(x=>CS[key(x[0],x[1])]).length]);
+  return out.flatMap(g=>groups[g].sort((p,q)=>(DATA[p[0]][p[1]].part||0)-(DATA[q[0]][q[1]].part||0))).map(x=>[x[0],x[1]]);
+}
+/* While he takes the test, the reels waiting behind it are put in a new order from what he has just liked and saved. */
+function retune(m){
+  const c=mode;use(m);const g=feed.querySelector(".qcard.gate"),pv=g&&g.previousElementSibling;
+  if(g&&tasteOld[m]&&pv&&pv.dataset.k){
+    const i=cards.findIndex(x=>key(x[0],x[1])===pv.dataset.k)+1,ld=item(pv.dataset.k),rest=cards.slice(i),same=x=>ld.series&&DATA[x[0]][x[1]].series===ld.series&&x[0]===pv.dataset.k[0];
+    cards=[...cards.slice(0,i),...rest.filter(same),...arrange(rest.filter(x=>!same(x)),m)];shown=i;
+    while(g.nextElementSibling){const x=g.nextElementSibling;io.unobserve(x);bgio.unobserve(x);x.remove()}more();
+  }
+  use(c);
+}
 let cards=[],shown=0,back=0,adding=false;const pos={},ST={};
 /* Switch which side the feed functions work on. */
 function use(m){ST[mode]={cards,shown,back,adding,io,bgio,recent,covered,built:ST[mode]&&ST[mode].built};
@@ -407,17 +472,10 @@ function render(){
   let list;
   if(mode==="saved") list=saved.map(k=>{const[m,i]=k.split(":");return[m,+i]}).filter(([m,i])=>DATA[m]?.[i]).reduce((a,x,_,all)=>{const sr=DATA[x[0]][x[1]].series;if(!sr)a.push(x);else if(!a.some(y=>y[0]===x[0]&&DATA[y[0]][y[1]].series===sr))a.push(...all.filter(y=>y[0]===x[0]&&DATA[y[0]][y[1]].series===sr).sort((p,q)=>DATA[p[0]][p[1]].part-DATA[q[0]][q[1]].part));return a},[]);
   else{
-    const P=pool(mode),rank=x=>h32(MONTH+"#"+key(x[0],x[1]));
+    const P=pool(mode);
     const todayDaily=P.filter(x=>x[0]==="d"&&DATA.d[x[1]].date===TODAY);
     const rest=P.filter(x=>!todayDaily.includes(x));
-    const groups={},order=[];
-    for(const x of rest){const d=DATA[x[0]][x[1]];const g=d.series?x[0]+":s:"+d.series:x[0]+":"+x[1];if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push(x)}
-    const gslot=g=>groups[g][0][2],band=sl=>sl===DAY?0:sl<DAY?2:3;
-    /* Today's reels first, then what arrived in the last week, then the rest. */
-    const gb=g=>{const b=band(gslot(g));return b&&fresh(groups[g][0][0],groups[g][0][1])?1:b};
-    order.sort((a,b)=>gb(a)-gb(b)||(gb(a)===3?gslot(a)-gslot(b):0)||rank(groups[a][0])-rank(groups[b][0]));
-    const mixed=mixCases(order,g=>[groups[g].length,groups[g].filter(x=>CS[key(x[0],x[1])]).length]);
-    list=todayDaily.concat(mixed.flatMap(g=>groups[g].sort((p,q)=>(DATA[p[0]][p[1]].part||0)-(DATA[q[0]][q[1]].part||0)))).map(x=>[x[0],x[1]]);
+    list=todayDaily.map(x=>[x[0],x[1]]).concat(arrange(rest,mode));
   }
   /* The reels read since the last test stay above, so he can always scroll back to them. */
   back=0;
@@ -511,7 +569,7 @@ function quizTap(el,e){
   const S=el._S,box=el.firstElementChild,b=e.target.closest("[data-q]"),a=e.target.closest("[data-a]");
   if(b){const t=b.dataset.q;
     if(t==="end"){feed.focus({preventScroll:true});const nx=el.nextElementSibling;if(nx)nx.scrollIntoView({block:"start",behavior:"smooth"});return}
-    S.i++;
+    S.i++;if(t==="go"){const M=S.m;idle(()=>retune(M))}
     if(S.i>=S.qs.length){qq[S.m]=qq[S.m].slice(QN);ls.set("satsang.q",qq);QS[S.m]=null;tests[S.m]++;ls.set("satsang.tests",tests);el.classList.remove("gate")}keepTest();
     drawQuiz(el);box.scrollTop=0;box.focus({preventScroll:true});return}
   if(a){const x=S.qs[S.i],o=x.o[+a.dataset.a];if(x.st===2)return;
@@ -572,11 +630,16 @@ pager.addEventListener("click",async e=>{
   const g=e.target.closest("[data-tab-go]");if(g){show(g.dataset.tabGo,"tap");return}
   const c=e.target.closest(".card[data-k]");if(!c)return;
   const k=c.dataset.k,[m,i]=k.split(":"),d=DATA[m][+i];
+  if(e.target.closest(".lk")){
+    liked=liked.includes(k)?liked.filter(x=>x!==k):[k,...liked];ls.set("satsang.liked",liked);tasteOld[sideOf(k)]=true;
+    const on=liked.includes(k);haptic();for(const f of Object.values(FE)){const x=f.querySelector(`.card[data-k="${k}"] .lk`);if(x)x.setAttribute("aria-pressed",on)}
+    const b=c.querySelector(".lk");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");toast(!on?"Like removed":saved.includes(k)?"One of your best":"Liked. More like this");
+  }
   if(e.target.closest(".sv")){
     saved=saved.includes(k)?saved.filter(x=>x!==k):[k,...saved];ls.set("satsang.saved",saved);
     const on=saved.includes(k);haptic();dirty=true;if(mode!=="saved")freshSaved();
     for(const f of Object.values(FE)){const x=f.querySelector(`.card[data-k="${k}"] .sv`);if(x)x.setAttribute("aria-pressed",on)}
-    const b=c.querySelector(".sv");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");toast(on?"Saved":"Removed from Saved");
+    const b=c.querySelector(".sv");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");tasteOld[sideOf(k)]=true;toast(!on?"Removed from Saved":liked.includes(k)?"One of your best":"Saved");
   }
   if(e.target.closest(".cp")){
     try{await navigator.clipboard.writeText(d.page?`${d.title}\n\n${d.body.join("\n\n")}\n— ${d.who}, ${d.book}`:`${d.orig?d.orig+"\n\n":""}${d.q}\n— ${d.who}`);haptic();toast("Copied")}catch{toast("Can't copy")}
@@ -591,7 +654,7 @@ document.addEventListener("keydown",e=>{
   if(qs&&(e.key==="ArrowDown"?qs.scrollTop+qs.clientHeight<qs.scrollHeight-2:e.key==="ArrowUp"&&qs.scrollTop>0))return;
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();feed.scrollBy({top:(e.key==="ArrowDown"?1:-1)*feed.clientHeight,behavior:"smooth"})}
 });
-doors();
+doors();idle(()=>{for(const m of ["b","s"])if(tasteOld[m])learn(m)});
 const h=location.hash.slice(1);
 if(h==="billionaire")enter("b");else if(h==="spiritual")enter("s");else if(h==="saved")enter("saved");
 }
