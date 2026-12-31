@@ -1,0 +1,57 @@
+name: Voice
+# Records every new reel in one natural voice, free, right after the reels are published.
+on:
+  push:
+    branches: [main]
+    paths: [data.js, daily.js, say.js, "tools/voice.*", ".github/workflows/voice.yml"]
+  workflow_dispatch:
+concurrency:
+  group: voice
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { shards: "${{ steps.p.outputs.shards }}", n: "${{ steps.p.outputs.n }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          node tools/voice.js > todo.json
+          node -e 'const n=JSON.parse(require("fs").readFileSync("todo.json")).length,k=n?Math.min(12,Math.ceil(n/60)):0;console.log("n="+k+"\nshards="+JSON.stringify([...Array(k).keys()]))' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: todo, path: todo.json }
+  record:
+    needs: plan
+    if: needs.plan.outputs.n != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { shard: "${{ fromJSON(needs.plan.outputs.shards) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { name: todo }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "kokoro>=0.9.4" soundfile
+      - run: python -u tools/voice.py todo.json ${{ matrix.shard }} ${{ needs.plan.outputs.n }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "out-${{ matrix.shard }}", path: out, compression-level: 0 }
+  save:
+    needs: [plan, record]
+    if: always() && needs.plan.outputs.n != '0'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "out-*", path: out, merge-multiple: true }
+      - run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          cp out/*.mp3 voice/ && node tools/voice.js list && rm -rf out
+          git add voice && git commit -qm "Voice: new recordings" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 8; done; exit 1
