@@ -15,14 +15,14 @@ function local(){
   for(const n of ["q","test"]){const s=JSON.stringify(get(n,null)),o=m["_"+n];if(!o||o[0]!==s)m["_"+n]=[s,s==="null"||(!o&&n==="q"&&s==='{"b":[],"s":[]}')?0:t]}
   put("meta",m);
   const seen=get("seen",{m:"",k:[]});
-  return{liked:m.liked,saved:m.saved,mb:m.mb,ms:m.ms,ever:get("ever",[]),seen,hist:get("hist",{}),asked:get("asked",[]),tests:get("tests",{b:0,s:0}),q:m._q,test:m._test,mem:get("memstart",{m:"",d:1})};
+  return{liked:m.liked,saved:m.saved,mb:m.mb,ms:m.ms,ever:get("ever",[]),seen,hist:get("hist",{}),asked:get("asked",[]),tests:get("tests",{b:0,s:0}),q:m._q,test:m._test,mem:get("memstart",{m:"",d:1}),metals:localStorage.getItem(P+"metals")==="1"};
 }
 const uni=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
 const mon=m=>{const[y,n]=String(m||"0-0").split("-").map(Number);return y*12+n};
 function merge(a,b){
   if(!a)return b;if(!b)return a;const o={};
   for(const n in LISTS){o[n]={...(a[n]||{})};for(const k in b[n]||{})if(!(Math.abs(o[n][k]||0)>=Math.abs(b[n][k])))o[n][k]=b[n][k]}
-  o.ever=uni(a.ever,b.ever);o.asked=uni(a.asked,b.asked);
+  o.metals=!!(a.metals||b.metals);o.ever=uni(a.ever,b.ever);o.asked=uni(a.asked,b.asked);
   const d=mon(a.seen&&a.seen.m)-mon(b.seen&&b.seen.m);
   o.seen=d>0?a.seen:d<0?b.seen:{m:a.seen.m,k:uni(a.seen.k,b.seen.k)};
   const e=mon(a.mem&&a.mem.m)-mon(b.mem&&b.mem.m);o.mem=e>0?a.mem:e<0?b.mem:{m:a.mem.m,d:Math.min(a.mem.d,b.mem.d)};
@@ -33,14 +33,14 @@ function merge(a,b){
 }
 function write(s){
   const on=L=>Object.keys(L||{}).filter(k=>L[k]>0).sort((x,y)=>L[y]-L[x]);
-  put("liked",on(s.liked));put("saved",on(s.saved));put("miss",{b:on(s.mb),s:on(s.ms)});put("ever",uni(s.ever,s.seen.k));put("seen",s.seen);put("hist",s.hist);put("asked",s.asked);put("tests",s.tests);put("memstart",s.mem);
+  put("liked",on(s.liked));put("saved",on(s.saved));put("miss",{b:on(s.mb),s:on(s.ms)});put("ever",uni(s.ever,s.seen.k));put("seen",s.seen);put("hist",s.hist);put("asked",s.asked);put("tests",s.tests);put("memstart",s.mem);try{localStorage.setItem(P+"metals",s.metals?"1":"0")}catch{}
   for(const n of ["q","test"])if(s[n]&&s[n][0]&&s[n][0]!=="null")try{localStorage.setItem(P+n,s[n][0])}catch{}
   put("meta",{liked:s.liked,saved:s.saved,mb:s.mb,ms:s.ms,_q:s.q,_test:s.test});
 }
 const same=(a,b)=>JSON.stringify(norm(a))===JSON.stringify(norm(b));
 const norm=s=>{if(!s)return null;const so=x=>Array.isArray(x)?x.slice().sort():x&&typeof x==="object"?Object.fromEntries(Object.keys(x).sort().map(k=>[k,so(x[k])])):x;return so(s)};
 /* Everything of the last person leaves the phone when they sign out, also the birthday highlights. */
-function wipe(){for(const k of [...KEYS,"meta","me","uid"])try{localStorage.removeItem(P+k)}catch{}}
+function wipe(){for(const k of [...KEYS,"meta","me","uid","metals"])try{localStorage.removeItem(P+k)}catch{}}
 
 /* ---------- Talking to the account ---------- */
 let auth=null,db=null,user=null,busy=null,timer=0,off=null,pending=false,state="";
