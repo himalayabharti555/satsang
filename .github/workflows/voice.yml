@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: voice
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -42,8 +43,8 @@ jobs:
           {
             set -e
             sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
-            pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-            pip install -q "kokoro>=0.9.4" soundfile
+            pip install -q "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
+            pip install -q "kokoro==0.9.4" "transformers<4.54" soundfile
             python -u tools/voice.py todo.json ${{ matrix.shard }} ${{ needs.plan.outputs.n }}
           } 2>&1 | tee log.txt || {
             # say why, where it can be read without signing in
@@ -52,7 +53,7 @@ jobs:
         with: { name: "out-${{ matrix.shard }}", path: out, compression-level: 0 }
   save:
     needs: [plan, record]
-    if: always() && needs.plan.outputs.n != '0'
+    if: ${{ !cancelled() && needs.plan.outputs.n != '0' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

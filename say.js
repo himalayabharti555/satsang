@@ -17,19 +17,18 @@ const SAY=(()=>{
     const j=[];for(const s of out){const p=j.length-1;if(p>=0&&(s.trim().length<24||j[p].trim().length<24))j[p]+=s;else j.push(s)}
     return j;
   }
-  /* role = the part of the card, n = which one of them, show = as it stands on the screen (empty: the whole part lights up). */
+  /* Only the reel itself is read: its title and text, or the saying. The name, the source, the figures and the takeaway are left for the eyes.
+     role = the part of the card, n = which one of them, show = as it stands on the screen (empty: the whole part lights up). */
   function lines(d){
     const L=[],en=(role,n,t)=>{if(t)L.push({role,n,show:"",t:say(t),lang:"en-IN"})},text=(role,n,t)=>{if(t)for(const s of split(t))L.push({role,n,show:s,t:say(s),lang:"en-IN"})};
     const dot=t=>/[.!?]$/.test(t)?t:t+".";
     if(d.page){
-      en("h2",0,dot(d.title));en("src",0,dot(d.who+". "+d.book));
+      en("h2",0,dot(d.title));
       d.body.forEach((x,i)=>text("bd",i,x));text("quote",0,d.quote);
-      (d.facts||[]).forEach((f,i)=>en("fact",i,f[0]+": "+dot(String(f[1]))));
     }else{
       if(d.orig){const s=SCRIPT.find(x=>x[0].test(d.orig));if(s)L.push({role:"orig",n:0,show:"",t:d.orig.replace(/\s*[।॥|]+\s*/g,". ").replace(/\s+/g," ").trim(),lang:s[1]})}
-      text("q",0,d.q);en("id",0,dot(d.who+(d.ctx?". "+d.ctx:"")));
+      text("q",0,d.q);
     }
-    if(d.take){en("lead",0,(d.daily&&/idea of the day$/i.test(d.kind)?"Next step":"Carry into today")+".");text("take",0,d.take)}
     return L.filter(x=>/[^\s.,;:!?]/.test(x.t));
   }
   /* The name of a recording comes from its words: if the text changes, a new recording is made. Raise V to record everything again. */

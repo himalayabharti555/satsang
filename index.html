@@ -148,12 +148,12 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 .ic:active{transform:scale(.88)}
 .sv[aria-pressed=true],.lk[aria-pressed=true]{background:var(--acc);color:#1d1d1f}.sv[aria-pressed=true] svg,.lk[aria-pressed=true] svg{fill:currentColor}
 .ls .i2{display:none}.ls[aria-pressed=true]{background:var(--acc);color:#1d1d1f}.ls[aria-pressed=true] .i1{display:none}.ls[aria-pressed=true] .i2{display:block;fill:currentColor}
-.tell :is(h2,.src,.facts tr,.orig,.q,.id,.take>b,.bd p,blockquote){transition:opacity .4s}
-.tell :is(h2,.src,.facts tr,.orig,.id,.take>b,.bd p,blockquote):not(.now){opacity:.62}
+.tell :is(h2,.orig,.bd p,blockquote){transition:opacity .4s}
+.tell :is(h2,.orig,.bd p,blockquote):not(.now){opacity:.62}
 .tell .now{opacity:1}
 .tell .ln{border-radius:7px;padding:.1em .2em;margin:0 -.2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .35s}
-.tell .ln.now,.tell .orig.now,.tell .facts tr.now td{background-color:color-mix(in srgb,var(--acc) 30%,transparent)}
-.tell :is(h2,.src,.take>b).now{text-shadow:0 0 18px color-mix(in srgb,var(--acc) 70%,transparent)}
+.tell .ln.now,.tell .orig.now{background-color:color-mix(in srgb,var(--acc) 30%,transparent)}
+.tell h2.now{text-shadow:0 0 18px color-mix(in srgb,var(--acc) 70%,transparent)}
 .tell .orig.now{border-radius:9px}
 @media(max-width:400px){.ft{gap:7px}.ft .ic{width:44px;height:44px}}
 @media(max-width:350px){.ft{gap:5px}.ft .count{font-size:12px;margin-left:2px}}
@@ -270,7 +270,7 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 <script src="photos.js?v=5"></script>
 <script src="quiz.js?v=5"></script>
 <script src="quiz2.js?v=1"></script>
-<script src="say.js?v=1"></script>
+<script src="say.js?v=2"></script>
 <script src="voice/list.js?v=1"></script>
 <script>
 {
@@ -432,7 +432,7 @@ function voiceFor(lang){
   const pts=v=>{const l=v.lang.replace("_","-");return (SHE.test(v.name)?10:0)-(HE.test(v.name)?20:0)+(/enhanced|premium|natural|neural/i.test(v.name)?6:0)+(l===lang?3:/en-(GB|US)/.test(l)?2:0)};
   return voices().filter(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2))).sort((x,y)=>pts(y)-pts(x))[0]||null;
 }
-const PART={h2:"h2",src:".src",bd:".bd p",quote:"blockquote",fact:".facts tr",orig:".orig",q:".q",id:".id",lead:".take b",take:".take>span"};
+const PART={h2:"h2",src:".src",bd:".bd p",quote:"blockquote",orig:".orig",q:".q"};
 /* Puts every spoken line of the card into its own <span>, without changing a letter of it. */
 function dress(c,L){
   const by=new Map();
