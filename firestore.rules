@@ -1,13 +1,28 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each person can read and change only their own Satsang. Everything else is closed.
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+    function founder() { return request.auth != null && request.auth.uid == 'ePMTOxq1xBdi6MlYgNRnuUdkdoo2'; }
+    // Each person can read and change only their own Satsang.
     match /users/{uid}/satsang/state {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
         && request.resource.data.keys().hasOnly(['s', 't'])
         && request.resource.data.s is string && request.resource.data.s.size() < 600000
         && request.resource.data.t is number;
+    }
+    // One small record per customer. The founder can read all of them; everyone else only their own. Everything else is closed.
+    match /people/{uid} {
+      allow get: if me(uid) || founder();
+      allow list: if founder();
+      allow delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.topics is list && request.resource.data.topics.size() <= 20
+        && request.resource.data.keys().size() < 60
+        && request.resource.data.get('stop', '').size() <= 160
+        && request.resource.data.get('marks', []).size() <= 20;
     }
   }
 }

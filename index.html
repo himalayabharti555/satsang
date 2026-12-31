@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Satsang</title>
 <meta name="claude:search" content="Satsang is a personal reels-style app with two moods: a Billionaires feed of sayings from self-made billionaires and great builders and investors, and a Yogis feed of verses and teachings from the Gita, Upanishads, saints and sages. You pick a mood and swipe through full-screen cards, each with the saying, who said it and one line to carry into the day; a reel seen once is not shown again in the same month. Cards can be saved to a personal collection. Like a quote reels feed or a daily wisdom app.">
+<meta name="description" content="Swap ten minutes of reels for better company: great builders, investors and yogis, one short reel at a time.">
+<meta property="og:type" content="website"><meta property="og:title" content="Satsang: reels that make you better"><meta property="og:description" content="Great builders, investors and yogis, one short reel at a time. Read it, or let it be read to you.">
+<meta property="og:url" content="https://himalayabharti555.github.io/satsang/"><meta property="og:image" content="https://himalayabharti555.github.io/satsang/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="circle-180.png">
 <link rel="icon" href="circle-64.png">
@@ -183,6 +186,9 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 .acct input::placeholder{color:rgba(245,245,247,.62)}
 .acct input:focus{outline:2px solid #ffd60a;outline-offset:1px}
 .acct .tx{min-height:44px;font-size:15px;color:var(--ink2)}
+.acct .sm{font-size:13px;line-height:1.4}.acct .sm a{color:inherit;text-decoration:underline}
+.tps{display:flex;flex-wrap:wrap;gap:8px}.tp{min-height:46px;padding:0 16px;border-radius:23px;font-size:16px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.1);box-shadow:var(--edge)}.tp small{margin-left:7px;font-size:12px;font-weight:500;color:var(--ink2)}.tp[aria-pressed=true]{background:#ffd60a;color:#1d1d1f}.tp[aria-pressed=true] small{color:#1d1d1f}.tp[aria-pressed=true]::before{content:"✓ "}
+.skp{align-self:center;min-height:48px;padding:0 22px;font-size:16px;font-weight:600;color:var(--ink2)}
 .acct .er{min-height:21px;font-size:15px;font-weight:600;text-align:center}
 
 /* ---------- Practice test: a page in the feed. Until it is finished, nothing after it shows ---------- */
@@ -275,7 +281,7 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 <script>
 {
 /* Mulank tags show only on Himalaya's own devices: open the app once with #me to turn them on (#notme to turn off). */
-let PERSONAL=false;try{if(location.hash==="#me")localStorage.setItem("satsang.me","1");if(location.hash==="#notme")localStorage.removeItem("satsang.me");PERSONAL=localStorage.getItem("satsang.me")==="1"}catch{}
+let PERSONAL=false;try{if(location.hash==="#notme")localStorage.removeItem("satsang.me");PERSONAL=localStorage.getItem("satsang.me")==="1"}catch{}
 /* Metals ideas are written for one reader. They show only on a phone that used Satsang before other people came in, or in personal mode. */
 let METALS=false;try{let v=localStorage.getItem("satsang.metals");if(v===null){v=localStorage.getItem("satsang.seen")?"1":"0";localStorage.setItem("satsang.metals",v)}METALS=v==="1"}catch{}
 const metalsIdea=d=>d.kind==="Metals idea of the day"||(d.kind==="Idea of the day"&&d.date<"2027-01-01");
@@ -464,7 +470,7 @@ function listen(c){
   const same=ear&&ear.c===c;hush();if(same)return;
   const d=item(c.dataset.k),L=SAY.lines(d),at=VO[SAY.id(L)];if(!L.length||(!at&&!VOICE))return;
   dress(c,L);const e=ear={c,L,i:-1};c.classList.add("tell");
-  const b=c.querySelector(".ls");b.setAttribute("aria-pressed","true");b.setAttribute("aria-label","Stop listening");
+  const b=c.querySelector(".ls");b.setAttribute("aria-pressed","true");b.setAttribute("aria-label","Stop listening");window.PULSE&&PULSE("listens");
   if(at)recorded(e,at,d);else spoken(e);
   /* Swiping to another reel, to the other side or home stops the voice. */
   e.iv=setInterval(()=>{if(ear===e&&(!home.classList.contains("gone")||here()!==c))hush()},250);
@@ -627,6 +633,7 @@ function reach(k){
   if(k&&shown<cards.length&&!adding&&cards.findIndex(x=>key(x[0],x[1])===k)>shown-20){adding=true;const M=mode,f=()=>{const c=mode;use(M);adding=false;more();use(c)};window.requestIdleCallback?requestIdleCallback(f,{timeout:600}):setTimeout(f,60)}
   if(!k)return;
   pos[mode]=k;
+  if(window.PULSE){const d=k!=="quiz"&&item(k);PULSE("at",{m:mode,on:d?"reel":"test",s:d?short(d)+" ("+d.who+")":"Practice test"})}
   if(k==="quiz"){const s=feed.querySelector(".qcard.gate .qscroll");if(s&&document.activeElement===feed)s.focus({preventScroll:true});return}
   if(mode==="saved")return;
   if(!seenSet.has(k)){seenSet.add(k);if(!qq[mode].includes(k)){qq[mode].push(k);ls.set("satsang.q",qq)}seenSoon()}
@@ -660,22 +667,26 @@ function startQuiz(m){
 const short=d=>d.page?d.title:(d.q.length>90?d.q.slice(0,88).replace(/\s\S*$/,"")+"…":d.q);
 function drawQuiz(el){
   const S=el._S,N=S.qs.length;let h="";
-  if(S.i<0)h=`<h2 class="big">You've read 10 reels. Now use them.</h2><p>${N===1?"One real-life case":N+" real-life cases"}. In each one all four answers sound sensible, but only one fits this person. Read the details, they decide it${S.qs.some(x=>x.old)?". Some bring back a lesson you missed earlier, in a new situation":""}.</p><p>Want to reread them first? Scroll back up. The test waits here.</p><button class="qn" data-q="go">Start the test</button>`;
+  if(S.skip)h=`<h2 class="big">Skipped</h2><p>No problem. The next test comes after 10 more reels.</p><button class="qn" data-q="end">Continue to the next reels</button>`;
+  else if(S.i<0)h=`<h2 class="big">You've read 10 reels. Now use them.</h2><p>${N===1?"One real-life case":N+" real-life cases"}. In each one all four answers sound sensible, but only one fits this person. Read the details, they decide it${S.qs.some(x=>x.old)?". Some bring back a lesson you missed earlier, in a new situation":""}.</p><p>Want to reread them first? Scroll back up. The test waits here.</p><button class="qn" data-q="go">Start the test</button><button class="skp" data-q="skip">Skip for now</button>`;
   else if(S.i<N){const x=S.qs[S.i],d=item(x.k),done=x.st===2;
     h=`<div class="qbar" aria-hidden="true">${S.qs.map((_,j)=>`<i class="${j<=S.i?"on":""}${j===S.i&&!x.st?" now":""}"></i>`).join("")}</div><p class="n">Question ${S.i+1} of ${N}${x.old?" · a lesson you missed earlier, in a new situation":x.far?" · from an earlier reel":""}</p><h2 class="sit">${esc(x.q)}</h2><p class="n">Which answer fits best?</p>
     <div class="qo">${x.o.map((o,j)=>{const isR=o===x.right,c=x.st?(isR?(done?"r":"hint"):(o===x.bad?"x":"")):"",mk=x.st&&isR?"✓":x.st&&o===x.bad?"✗":"ABCD"[j];return `<button data-a="${j}" class="${c}" ${done||(x.st===1&&!isR)?"disabled":""}><b>${mk}</b><span>${esc(o)}</span></button>`}).join("")}</div>
     <p class="qm" role="status">${x.st===1?"✗ Not this time. The right answer is marked ✓. Tap it to continue.":done?(x.bad?"✓ That's the one. This lesson will come back later, in a new situation.":"✓ Correct."):""}</p>
     ${done&&x.why?`<p class="why"><b>Why:</b> ${esc(x.why)}</p>`:""}
-    ${done?`<div class="src"><p class="n">This came from the reel</p>${d.page?`<p class="st">${esc(d.title)}</p>`:`<p class="st">${esc(d.q)}</p>`}<p class="who">${esc(d.who)}${d.page?", "+esc(d.book):d.ctx?", "+esc(d.ctx):""}</p>${d.take?`<p><b>${/idea of the day$/i.test(d.kind||"")?"Next step":"Carry into today"}:</b> ${esc(d.take)}</p>`:""}${d.page?`<details><summary>Read the reel again</summary>${d.body.map(b=>`<p>${esc(b)}</p>`).join("")}</details>`:""}</div><div class="stk"><button class="qn" data-q="next">${S.i+1<N?"Next question":"See my result"}</button></div>`:""}`}
+    ${done?`<div class="src"><p class="n">This came from the reel</p>${d.page?`<p class="st">${esc(d.title)}</p>`:`<p class="st">${esc(d.q)}</p>`}<p class="who">${esc(d.who)}${d.page?", "+esc(d.book):d.ctx?", "+esc(d.ctx):""}</p>${d.take?`<p><b>${/idea of the day$/i.test(d.kind||"")?"Next step":"Carry into today"}:</b> ${esc(d.take)}</p>`:""}${d.page?`<details><summary>Read the reel again</summary>${d.body.map(b=>`<p>${esc(b)}</p>`).join("")}</details>`:""}</div><div class="stk"><button class="qn" data-q="next">${S.i+1<N?"Next question":"See my result"}</button></div>`:""}${done?"":`<button class="skp" data-q="skip">Skip the rest</button>`}`}
   else h=`<div class="ring" style="--len:${(2*Math.PI*58).toFixed(1)};--p:${S.first/N}" role="img" aria-label="${S.first} of ${N}"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="58"/>${S.first?`<circle class="v" cx="66" cy="66" r="58"/>`:""}</svg><b>${S.first}/${N}</b></div><h2 class="big">${S.first===N?"All right first time":S.first+" right first time"}</h2><p>${S.first===N?"You read the details, not just the reels.":S.first*2>=N?"Good. The ones below need one more look.":"These are meant to be hard. Go a little slower on the next ten."}</p>${S.wrong.length?`<p><b>These lessons will come back later, in new situations:</b></p><ul class="ql2">${S.wrong.map(k=>{const d=item(k);return `<li>${esc(short(d))} <span style="opacity:.8">(${esc(d.who)})</span></li>`}).join("")}</ul>`:""}<button class="qn" data-q="end">Continue to the next reels</button>`;
-  el.firstElementChild.innerHTML=`<div class="qz${S.i<0||S.i>=N?" mid":""}${S.i<0||S.i>=N||!S.qs[S.i].st?" new":S.qs[S.i].st===2?" told":""}">${h}</div>`;
+  el.firstElementChild.innerHTML=`<div class="qz${S.skip||S.i<0||S.i>=N?" mid":""}${S.skip||S.i<0||S.i>=N||!S.qs[S.i].st?" new":S.qs[S.i].st===2?" told":""}">${h}</div>`;
 }
 function quizTap(el,e){
   const S=el._S,box=el.firstElementChild,b=e.target.closest("[data-q]"),a=e.target.closest("[data-a]");
   if(b){const t=b.dataset.q;
     if(t==="end"){feed.focus({preventScroll:true});const nx=el.nextElementSibling;if(nx)nx.scrollIntoView({block:"start",behavior:"smooth"});return}
+    if(t==="skip"){
+      const n=S.qs.filter(x=>x.st).length;S.skip=true;qq[S.m]=qq[S.m].slice(QN);ls.set("satsang.q",qq);QS[S.m]=null;el.classList.remove("gate");keepTest();window.PULSE&&PULSE("test",{m:S.m,n,first:S.first,skip:1});
+      drawQuiz(el);box.scrollTop=0;const nx=el.nextElementSibling;if(nx)nx.scrollIntoView({block:"start",behavior:"smooth"});return}
     S.i++;if(t==="go"){const M=S.m;idle(()=>retune(M))}
-    if(S.i>=S.qs.length){qq[S.m]=qq[S.m].slice(QN);ls.set("satsang.q",qq);QS[S.m]=null;tests[S.m]++;ls.set("satsang.tests",tests);el.classList.remove("gate")}keepTest();
+    if(S.i>=S.qs.length){qq[S.m]=qq[S.m].slice(QN);ls.set("satsang.q",qq);QS[S.m]=null;tests[S.m]++;ls.set("satsang.tests",tests);window.PULSE&&PULSE("test",{m:S.m,n:S.qs.length,first:S.first});el.classList.remove("gate")}keepTest();
     drawQuiz(el);box.scrollTop=0;box.focus({preventScroll:true});return}
   if(a){const x=S.qs[S.i],o=x.o[+a.dataset.a];if(x.st===2)return;
     if(o===x.right){if(!x.st){S.first++;miss[S.m]=miss[S.m].filter(k=>k!==x.k)}x.st=2}
@@ -727,6 +738,7 @@ let taps=[];
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast glassy";document.body.appendChild(el)}el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),1800)}
 document.getElementById("toHome").onclick=()=>{
   const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);
+  if(taps.length>=5&&!(window.SatsangSync&&SatsangSync.founder()))taps=[t];
   if(taps.length>=5){taps=[];PERSONAL=!PERSONAL;try{PERSONAL?localStorage.setItem("satsang.me","1"):localStorage.removeItem("satsang.me")}catch{}ORDER.forEach(m=>{if(ST[m]&&ST[m].built)prep(m,true)});show(mode);toast(PERSONAL?"Personal mode on":"Personal mode off");return}
   if(taps.length>1)return;
   setTimeout(()=>{if(taps.length===1){doors();home.classList.remove("gone","play");void home.offsetWidth;home.classList.add("play");try{history.replaceState(null,"","#")}catch{}}},350);
@@ -765,7 +777,7 @@ const h=location.hash.slice(1);
 if(h==="billionaire")enter("b");else if(h==="spiritual")enter("s");else if(h==="saved")enter("saved");
 }
 </script>
-<script src="sync.js?v=1"></script>
+<script src="sync.js?v=2"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__rl&&!document.getElementById('home').classList.contains('gone')){window.__rl=1;location.reload()}});</script>
 </body>
 </html>

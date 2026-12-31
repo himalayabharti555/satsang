@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Satsang · Founder dashboard</title><meta name="robots" content="noindex"><link rel="icon" href="circle-64.png"><meta name="theme-color" content="#000000">
+<style>
+:root{color-scheme:dark;--sf:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;--ink:#f5f5f7;--ink2:#b4b4ba;--card:#1c1c1e;--line:rgba(255,255,255,.12);--acc:#ffd60a}
+*{box-sizing:border-box}body{margin:0;background:#000;color:var(--ink);font:400 16px/1.45 var(--sf);-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:18px}h1{font-size:28px;line-height:1.1;letter-spacing:-.025em;margin:0;flex:1 1 220px}
+h2{font-size:20px;letter-spacing:-.015em;margin:0 0 12px}h3{font-size:15px;font-weight:600;margin:22px 0 10px}
+button,input,select{font:inherit;color:inherit}button,.b{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:rgba(255,255,255,.14);font-weight:600;cursor:pointer;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.dl h2:focus{outline:0}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:22px;padding:18px 6px;margin-bottom:16px}
+.top div{padding:0 14px;border-left:1px solid var(--line)}.top div:first-child{border:0}.top b,.nums b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.03em}.top span,.nums span{color:var(--ink2);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}section{background:var(--card);border-radius:22px;padding:20px 18px}.full{grid-column:1/-1}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:16px 14px}.nums b{font-size:25px}
+.bars{display:grid;gap:9px}.bar{display:grid;grid-template-columns:minmax(96px,34%) 1fr auto;gap:10px;align-items:center;font-size:15px}.bar i{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden}.bar i::before{content:"";display:block;height:100%;width:var(--w);min-width:var(--min,0);background:var(--acc);border-radius:6px}.bar span:last-child{color:var(--ink2);min-width:64px;text-align:right}
+.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;height:170px;align-items:end}.days div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:var(--ink2);min-width:0}.days b{font-weight:600;color:var(--ink)}.days i{display:block;height:var(--h);min-height:2px;background:var(--acc);border-radius:5px 5px 0 0;margin:4px 0}
+.note{color:var(--ink2);font-size:14px;margin:12px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}.tools input{flex:1 1 200px}input,select{min-height:46px;border:0;border-radius:14px;background:rgba(255,255,255,.1);padding:0 14px;min-width:0}
+.row{display:grid;grid-template-columns:minmax(0,2.2fr) .6fr 1.1fr .9fr 1fr minmax(0,2fr);gap:12px;width:100%;min-height:60px;border-radius:0;background:none;border-bottom:1px solid var(--line);padding:9px 4px;text-align:left;font-weight:400;font-size:15px;align-items:center}
+.row b,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row small{color:var(--ink2);font-size:13px}.row.hd{min-height:36px;color:var(--ink2);font-size:13px;cursor:default}div.row{display:grid}.mb{display:none!important}
+.row:not(.hd):hover{background:rgba(255,255,255,.05)}
+dialog{border:0;padding:0;background:#1c1c1e;color:var(--ink);border-radius:26px;width:min(600px,calc(100% - 24px));max-height:88dvh}dialog::backdrop{background:rgba(0,0,0,.65)}.dl{padding:22px 20px}.dl h2{font-size:24px;overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;margin:14px 0 18px}.kv dt{color:var(--ink2)}.kv dd{margin:0;overflow-wrap:anywhere}
+.msg{padding:60px 20px;text-align:center;color:var(--ink2)}.msg h1{color:var(--ink)}
+.days em{font-style:normal}
+@media(max-width:760px){.days em{display:none}.days div{font-size:11px}.grid{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:1fr 1fr;gap:18px 0}.top div:nth-child(3){border:0}.row{grid-template-columns:minmax(0,1fr) auto}.row>:nth-child(2),.row>:nth-child(5),.row>:nth-child(6){display:none}.row>:nth-child(3){text-align:right}.row>:nth-child(4){display:none}.row.hd{display:none}.row .mb{display:block!important}}
+</style>
+</head>
+<body><div class="wrap" id="app"><div class="msg">Opening…</div></div><dialog id="dlg" aria-label="Customer"></dialog>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {getFirestore,collection,query,where,orderBy,limit,startAfter,getDocs,getAggregateFromServer,count,sum} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBUuQ_knu8rIdMz_ONbw9MB99t5bfnhrWg",authDomain:"satsang-18c65.firebaseapp.com",projectId:"satsang-18c65",appId:"1:932337739165:web:e5ac24817f375ad728fb74"});
+const auth=getAuth(app),db=getFirestore(app),P=collection(db,"people"),$=s=>document.querySelector(s),root=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),N=n=>Number(n||0).toLocaleString("en-IN"),pc=(a,b)=>b?Math.round(100*a/b)+"%":"–";
+const key=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const dur=s=>{s=Math.max(0,s||0);return s<60?s?"under 1 min":"0 min":s<3600?Math.round(s/60)+" min":(s/3600).toFixed(s<36000?1:0)+" h"};
+const when=t=>{if(!t)return"–";if(typeof t==="string")return t.slice(6)+"/"+t.slice(4,6)+"/"+t.slice(0,4);const m=(Date.now()-t)/6e4;return m<5?"now":m<60?Math.round(m)+" min ago":m<1440?Math.round(m/60)+" h ago":m<2880?"yesterday":Math.round(m/1440)+" days ago"};
+const YEAR=new Date().getFullYear(),age=d=>d.born?YEAR-d.born:null;
+const TOPIC={b:"Billionaires",s:"Yogis",astro:"Astrology",motiv:"Motivation",health:"Health",style:"Beauty and fashion"};
+/* Every number is counted by the database itself, so this stays quick with ten customers or a million. */
+const how=async(...w)=>(await getAggregateFromServer(query(P,...w),{n:count()})).data().n;
+const add=async f=>(await getAggregateFromServer(P,{n:sum(f)})).data().n||0;
+const bars=(L,all)=>{const top=Math.max(1,...L.map(x=>x[1]));return `<div class="bars">${L.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="--w:${100*v/top}%;--min:${v?"4px":"0"}"></i><span>${N(v)}${all?" · "+pc(v,all):""}</span></div>`).join("")}</div>`};
+const nums=L=>`<div class="nums">${L.map(([n,v])=>`<div><b>${v}</b><span>${n}</span></div>`).join("")}</div>`;
+let people=[],last=null,more=false,sort="last",find="";
+const SORT={last:["last","desc","Seen most recently"],quiet:["last","asc","Gone quiet the longest"],time:["sec","desc","Most time in the app"],score:["score","desc","Highest test score"],tests:["tests","desc","Most tests taken"],skips:["skips","desc","Most tests skipped"],reels:["reels","desc","Most reels read"],joined:["joined","desc","Newest"]};
+async function load(fresh){
+  if(fresh){people=[];last=null}
+  if(find){const f=find,F=f[0].toUpperCase()+f.slice(1),q=(k,x)=>getDocs(query(P,where(k,">=",x),where(k,"<",x+"\uf8ff"),limit(50))),r=await Promise.all([q("email",f.toLowerCase()),q("name",f),q("name",F)]),m=new Map();r.forEach(s=>s.docs.forEach(d=>m.set(d.id,d.data())));people=[...m.values()];more=false;return}
+  const[k,dir]=SORT[sort],r=await getDocs(query(P,orderBy(k,dir),...(last?[startAfter(last)]:[]),limit(50)));
+  people.push(...r.docs.map(d=>d.data()));last=r.docs[r.docs.length-1]||last;more=r.docs.length===50;
+}
+const score=d=>d.kid?"not kept":d.score>=0?d.score+"%":"no test yet";
+function list(){
+  $("#list").innerHTML=`<div class="row hd"><span>Customer</span><span>Age</span><span>Last seen</span><span>Time</span><span>Test score</span><span>Stopped at</span></div>`+
+  (people.length?people.map((d,i)=>`<button class="row" data-i="${i}"><span><b>${esc(d.name||d.email||"No name")}</b><small>${esc(d.name?d.email:"")}</small></span><span>${age(d)??"–"}</span><span>${d.kid?"not kept":when(d.last)}<small class="mb">${d.kid?"":dur(d.sec)}</small></span><span>${d.kid?"not kept":dur(d.sec)}</span><span>${score(d)}</span><span><b style="font-weight:400">${esc(d.stop||"–")}</b></span></button>`).join(""):`<p class="note">${find?"Nobody found. Search by the start of a name or email.":"No customers here yet."}</p>`)+(more?`<p><button data-more>Show 50 more</button></p>`:"");
+}
+function one(d){
+  const day=d.day||{},D=[...Array(14)].map((_,i)=>ago(13-i)),top=Math.max(60,...D.map(x=>day[key(x)]||0)),mk=d.marks||[];
+  const kv=(L)=>`<dl class="kv">${L.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+  $("#dlg").innerHTML=`<div class="dl"><h2 tabindex="-1" autofocus>${esc(d.name||"No name given")}</h2>${kv([["Email",esc(d.email)],["Age",age(d)??"not given"],["Joined",when(d.joined)],["Came from",esc(d.src||"–")],["Phone",esc(d.plat||"–")+(d.app?", on the Home Screen":"")],["Wants",(d.topics||[]).map(t=>esc(TOPIC[t]||t)).join(", ")||"not chosen"]])}
+  ${d.kid?`<p class="note">Under 18, so Satsang keeps no activity for this customer.</p>`:`<h3>Use</h3>${kv([["Last seen",when(d.last)],["Stopped at",esc(d.stop||"–")+(d.stopFeed?" · "+esc(d.stopFeed==="saved"?"Saved":TOPIC[d.stopFeed]||""):"")],["Time",dur(d.sec)+` (Billionaires ${dur(d.sec_b)}, Yogis ${dur(d.sec_s)}, listening ${dur(d.sec_ear)})`],["Days used",N(d.nd)],["Opened",N(d.opens)+" times"],["Reels read",N(d.reels)+` (Billionaires ${N(d.reels_b)}, Yogis ${N(d.reels_s)})`],["Liked, saved",N(d.likes)+", "+N(d.saves)],["Listened to",N(d.listens)+" reels"]])}
+  <h3>Minutes a day, last 14 days</h3><div class="days">${D.map(x=>{const v=day[key(x)]||0;return `<div>${v?`<b>${Math.max(1,Math.round(v/60))}</b>`:""}<i style="--h:${72*v/top}%"></i>${x.getDate()}</div>`}).join("")}</div>
+  <h3>Tests</h3>${kv([["Taken",N(d.tests)],["Skipped",N(d.skips)],["Right first time",d.asked?`${N(d.right)} of ${N(d.asked)} (${pc(d.right,d.asked)})`:"no test yet"],["Billionaires",d.asked_b?pc(d.right_b||0,d.asked_b):"–"],["Yogis",d.asked_s?pc(d.right_s||0,d.asked_s):"–"],["Last tests",mk.length?mk.slice(-10).map(x=>x+"%").join(" → "):"–"]])}`}
+  <button data-close>Close</button></div>`;$("#dlg").showModal();$("#dlg").scrollTop=0;
+}
+async function board(){
+  const D=[...Array(14)].map((_,i)=>ago(13-i)),t0=key(new Date()),wk=key(ago(6)),mo=key(ago(29)),band=(a,b)=>how(where("born",">=",YEAR-b),where("born","<=",YEAR-a));
+  const J=Object.entries({
+    all:how(),on:how(where("last",">",Date.now()-3e5)),today:how(where("lastDay","==",t0)),wk:how(where("lastDay",">=",wk)),mo:how(where("lastDay",">=",mo)),nt:how(where("joined","==",t0)),nw:how(where("joined",">=",wk)),nm:how(where("joined",">=",mo)),
+    days:Promise.all(D.map(d=>how(where("day."+key(d),">",0)))),
+    sec:add("sec"),sb:add("sec_b"),ss:add("sec_s"),se:add("sec_ear"),reels:add("reels"),likes:add("likes"),saves:add("saves"),listens:add("listens"),tests:add("tests"),skips:add("skips"),asked:add("asked"),right:add("right"),ab:add("asked_b"),rb:add("right_b"),as:add("asked_s"),rs:add("right_s"),
+    d2:how(where("nd",">=",2)),d7:how(where("nd",">=",7)),d30:how(where("nd",">=",30)),
+    b80:how(where("score",">=",80)),b60:how(where("score",">=",60),where("score","<",80)),b40:how(where("score",">=",40),where("score","<",60)),b0:how(where("score",">=",0),where("score","<",40)),
+    st:how(where("stopOn","==","test")),sr:how(where("stopOn","==","reel")),
+    ages:Promise.all([band(5,17),band(18,24),band(25,34),band(35,44),band(45,59),band(60,110),how(where("born","==",0))]),
+    tops:Promise.all(Object.keys(TOPIC).map(k=>how(where("topics","array-contains",k)))),
+    src:Promise.all(["instagram","facebook","whatsapp","friend","direct"].map(k=>how(where("src","==",k)))),
+    plat:Promise.all(["iPhone","Android","Computer"].map(k=>how(where("plat","==",k)))),
+    list:load(true)});
+  const V=Object.fromEntries(await Promise.all(J.map(async([k,p])=>[k,await p]))),top=Math.max(1,...V.days),oth=V.all-V.src.reduce((a,b)=>a+b,0);
+  root.innerHTML=`<header><h1>Founder dashboard</h1><button data-again>Refresh</button><a class="b" href="./">Back to Satsang</a></header>
+  <div class="top"><div><b>${N(V.all)}</b><span>customers</span></div><div><b>${N(V.on)}</b><span>here now</span></div><div><b>${N(V.today)}</b><span>active today</span></div><div><b>${N(V.nt)}</b><span>new today</span></div></div>
+  <div class="grid">
+  <section class="full"><h2>Customers active each day</h2><div class="days">${D.map((d,i)=>`<div><b>${N(V.days[i])}</b><i style="--h:${72*V.days[i]/top}%"></i><span>${d.getDate()}<em>/${d.getMonth()+1}</em></span></div>`).join("")}</div><p class="note">Last 7 days: ${N(V.wk)} active, ${N(V.nw)} new. Last 30 days: ${N(V.mo)} active, ${N(V.nm)} new.</p></section>
+  <section><h2>How much they use it</h2>${nums([["time in all",dur(V.sec)],["time per customer",V.all?dur(V.sec/V.all):"–"],["reels read",N(V.reels)],["reels listened to",N(V.listens)],["likes",N(V.likes)],["saves",N(V.saves)]])}<h3>Where the time goes</h3>${bars([["Billionaires",Math.round(V.sb/60)],["Yogis",Math.round(V.ss/60)]].map(([a,b])=>[a+", min",b]))}<p class="note">${dur(V.se)} of it was listening.</p></section>
+  <section><h2>Do they come back?</h2>${bars([["Used 1 day only",Math.max(0,V.all-V.d2)],["2 days or more",V.d2],["7 days or more",V.d7],["30 days or more",V.d30]],V.all)}<h3>Where they stopped last</h3>${bars([["On a reel",V.sr],["At a test",V.st]],V.sr+V.st)}<p class="note">If many stop at a test, make it shorter or later.</p></section>
+  <section><h2>Tests</h2>${nums([["taken",N(V.tests)],["skipped",N(V.skips)],["skip rate",pc(V.skips,V.tests+V.skips)],["right first time",pc(V.right,V.asked)],["in Billionaires",pc(V.rb,V.ab)],["in Yogis",pc(V.rs,V.as)]])}<h3>Customers by score</h3>${bars([["80 to 100%",V.b80],["60 to 79%",V.b60],["40 to 59%",V.b40],["Under 40%",V.b0]])}</section>
+  <section><h2>What they want</h2>${bars(Object.values(TOPIC).map((n,i)=>[n,V.tops[i]]).sort((a,b)=>b[1]-a[1]),V.all)}<p class="note">Chosen when they join. The highest one not in the app yet is what to add next.</p></section>
+  <section><h2>Age</h2>${bars([["Under 18",0],["18 to 24",1],["25 to 34",2],["35 to 44",3],["45 to 59",4],["60 and over",5],["Not given",6]].map(([n,i])=>[n,V.ages[i]]),V.all)}</section>
+  <section><h2>Where they come from</h2>${bars([["Instagram",V.src[0]],["Facebook",V.src[1]],["WhatsApp",V.src[2]],["Invited by a friend",V.src[3]],["Direct link",V.src[4]],["Other",Math.max(0,oth)]],V.all)}<h3>Phone</h3>${bars([["iPhone",V.plat[0]],["Android",V.plat[1]],["Computer",V.plat[2]]],V.all)}</section>
+  <section class="full"><h2>Every customer</h2><div class="tools"><input id="q" type="search" placeholder="Name or email" aria-label="Search by name or email" value="${esc(find)}"><select id="s" aria-label="Sort by">${Object.entries(SORT).map(([k,v])=>`<option value="${k}"${k===sort?" selected":""}>${v[2]}</option>`).join("")}</select><button data-csv>Download list</button></div><div id="list"></div></section></div>`;
+  list();
+}
+const oops=e=>{console.error(e);root.innerHTML=`<div class="msg"><h1>${e.code==="permission-denied"?"Only the founder can open this page":"That didn't load"}</h1><p>${e.code==="permission-denied"?"Sign in to Satsang with the founder's account first.":e.code==="resource-exhausted"?"Today's free limit is used up. It starts again tomorrow afternoon.":"Check the internet and try again."}</p><p><a class="b" href="./">Back to Satsang</a> <button data-again>Try again</button></p></div>`};
+const go=()=>board().catch(oops);
+document.addEventListener("click",async e=>{const t=e.target,r=t.closest("[data-i]");
+  if(r)one(people[+r.dataset.i]);if(t.closest("[data-close]")||t===$("#dlg"))$("#dlg").close();
+  const g=t.closest("[data-again]");if(g){g.textContent="Loading…";go()}
+  if(t.closest("[data-more]"))load().then(list).catch(oops);
+  if(t.closest("[data-csv]")){const K=["name","email","born","joined","lastDay","src","plat","topics","sec","sec_b","sec_s","nd","opens","reels","likes","saves","listens","tests","skips","asked","right","score","stop"],c=v=>{v=Array.isArray(v)?v.join(" "):String(v??"");if(/^[=+\-@]/.test(v)&&!/^-?\d+$/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+K.join(",")+"\n"+people.map(d=>K.map(k=>c(d[k])).join(",")).join("\n")],{type:"text/csv"}));a.download="satsang-customers.csv";a.click()}
+});
+let wait=0;
+document.addEventListener("input",e=>{if(e.target.id!=="q")return;clearTimeout(wait);wait=setTimeout(()=>{find=e.target.value.trim();load(true).then(list).catch(oops)},450)});
+document.addEventListener("change",e=>{if(e.target.id==="s"){sort=e.target.value;find="";$("#q").value="";load(true).then(list).catch(oops)}});
+onAuthStateChanged(auth,u=>u?go():oops({code:"permission-denied"}));
+</script></body></html>
