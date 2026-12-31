@@ -248,6 +248,9 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 {
 /* Mulank tags show only on Himalaya's own devices: open the app once with #me to turn them on (#notme to turn off). */
 let PERSONAL=false;try{if(location.hash==="#me")localStorage.setItem("satsang.me","1");if(location.hash==="#notme")localStorage.removeItem("satsang.me");PERSONAL=localStorage.getItem("satsang.me")==="1"}catch{}
+/* Metals ideas are written for one reader. They show only on a phone that used Satsang before other people came in, or in personal mode. */
+let METALS=false;try{let v=localStorage.getItem("satsang.metals");if(v===null){v=localStorage.getItem("satsang.seen")?"1":"0";localStorage.setItem("satsang.metals",v)}METALS=v==="1"}catch{}
+const metalsIdea=d=>d.kind==="Metals idea of the day"||(d.kind==="Idea of the day"&&d.date<"2027-01-01");
 const isM4=w=>PERSONAL&&!!(P[w]&&P[w].m4);
 const nm=w=>isM4(w)?`<mark class="hl">${esc(w)}</mark>`:esc(w);
 const PH=(typeof PHOTOS!=="undefined"?PHOTOS:{});
@@ -303,7 +306,7 @@ function pool(m){
   /* A story in parts stays whole, from part 1, until every part has been seen. */
   const open=new Set();DATA[m].forEach((d,i)=>{if(d.series&&!seenSet.has(key(m,i)))open.add(d.series)});
   const out=[];const add=(mm,i)=>{const k=key(mm,i),sr=DATA[mm][i].series;if(SKIP.has(k)||(sr?!open.has(sr):seenSet.has(k)))return;const sl=slotOf(mm,i);if(sl<DAY&&sl<mem.d)return;out.push([mm,i,sl])};
-  DATA[m].forEach((_,i)=>add(m,i));DATA.d.forEach((x,i)=>{if(x.feed===m)add("d",i)});return out;
+  DATA[m].forEach((_,i)=>add(m,i));DATA.d.forEach((x,i)=>{if(x.feed===m&&(METALS||PERSONAL||!metalsIdea(x)))add("d",i)});return out;
 }
 const key=(m,i)=>m+":"+i;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -364,7 +367,7 @@ function dailyCard(d,k,on,n,total){
   <p class="tagl">${esc(d.kind)} · ${today?"Today":esc(fmtDay(d.date))}</p><h2>${esc(d.title)}</h2><p class="src">${nm(d.who)} — ${esc(d.book)}</p>
   <div class="bd">${d.body.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
   ${d.facts.length?`<table class="facts">${d.facts.map(f=>`<tr><td>${esc(f[0])}</td><td><b>${esc(f[1])}</b><small>${esc(f[2])} ${conf(f[3]||"")}</small></td></tr>`).join("")}</table>`:""}
-  ${d.sources.length?`<p class="note">Sources: ${d.sources.map(x=>`<a href="${esc(safe(x[1]))}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ")}</p>`:""}</div></div>${takeOf(d,d.kind==="Idea of the day"?"Next step":"")}`,on,n,total);
+  ${d.sources.length?`<p class="note">Sources: ${d.sources.map(x=>`<a href="${esc(safe(x[1]))}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ")}</p>`:""}</div></div>${takeOf(d,/idea of the day$/i.test(d.kind)?"Next step":"")}`,on,n,total);
 }
 function card(m,i,n,total){
   const d=DATA[m][i],k=key(m,i),on=saved.includes(k),p=P[d.who]||{};
@@ -561,7 +564,7 @@ function drawQuiz(el){
     <div class="qo">${x.o.map((o,j)=>{const isR=o===x.right,c=x.st?(isR?(done?"r":"hint"):(o===x.bad?"x":"")):"",mk=x.st&&isR?"✓":x.st&&o===x.bad?"✗":"ABCD"[j];return `<button data-a="${j}" class="${c}" ${done||(x.st===1&&!isR)?"disabled":""}><b>${mk}</b><span>${esc(o)}</span></button>`}).join("")}</div>
     <p class="qm" role="status">${x.st===1?"✗ Not this time. The right answer is marked ✓. Tap it to continue.":done?(x.bad?"✓ That's the one. This lesson will come back later, in a new situation.":"✓ Correct."):""}</p>
     ${done&&x.why?`<p class="why"><b>Why:</b> ${esc(x.why)}</p>`:""}
-    ${done?`<div class="src"><p class="n">This came from the reel</p>${d.page?`<p class="st">${esc(d.title)}</p>`:`<p class="st">${esc(d.q)}</p>`}<p class="who">${esc(d.who)}${d.page?", "+esc(d.book):d.ctx?", "+esc(d.ctx):""}</p>${d.take?`<p><b>${d.kind==="Idea of the day"?"Next step":"Carry into today"}:</b> ${esc(d.take)}</p>`:""}${d.page?`<details><summary>Read the reel again</summary>${d.body.map(b=>`<p>${esc(b)}</p>`).join("")}</details>`:""}</div><div class="stk"><button class="qn" data-q="next">${S.i+1<N?"Next question":"See my result"}</button></div>`:""}`}
+    ${done?`<div class="src"><p class="n">This came from the reel</p>${d.page?`<p class="st">${esc(d.title)}</p>`:`<p class="st">${esc(d.q)}</p>`}<p class="who">${esc(d.who)}${d.page?", "+esc(d.book):d.ctx?", "+esc(d.ctx):""}</p>${d.take?`<p><b>${/idea of the day$/i.test(d.kind||"")?"Next step":"Carry into today"}:</b> ${esc(d.take)}</p>`:""}${d.page?`<details><summary>Read the reel again</summary>${d.body.map(b=>`<p>${esc(b)}</p>`).join("")}</details>`:""}</div><div class="stk"><button class="qn" data-q="next">${S.i+1<N?"Next question":"See my result"}</button></div>`:""}`}
   else h=`<div class="ring" style="--len:${(2*Math.PI*58).toFixed(1)};--p:${S.first/N}" role="img" aria-label="${S.first} of ${N}"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="58"/>${S.first?`<circle class="v" cx="66" cy="66" r="58"/>`:""}</svg><b>${S.first}/${N}</b></div><h2 class="big">${S.first===N?"All right first time":S.first+" right first time"}</h2><p>${S.first===N?"You read the details, not just the reels.":S.first*2>=N?"Good. The ones below need one more look.":"These are meant to be hard. Go a little slower on the next ten."}</p>${S.wrong.length?`<p><b>These lessons will come back later, in new situations:</b></p><ul class="ql2">${S.wrong.map(k=>{const d=item(k);return `<li>${esc(short(d))} <span style="opacity:.8">(${esc(d.who)})</span></li>`}).join("")}</ul>`:""}<button class="qn" data-q="end">Continue to the next reels</button>`;
   el.firstElementChild.innerHTML=`<div class="qz${S.i<0||S.i>=N?" mid":""}${S.i<0||S.i>=N||!S.qs[S.i].st?" new":S.qs[S.i].st===2?" told":""}">${h}</div>`;
 }

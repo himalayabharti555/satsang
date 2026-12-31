@@ -1,4 +1,4 @@
-/* Daily cards: Startup of the day + Idea of the day (Billionaire), Awakening story (Spiritual). Append new days just above the END marker; never reorder. */
+/* Daily cards: Startup of the day + Idea of the day + Metals idea of the day (Billionaires; the metals idea shows only on its one reader's phone), Awakening story (Spiritual). Append new days just above the END marker; never reorder. */
 const D=(date,feed,kind,who,book,title,body,facts,take,sources)=>({page:1,daily:1,date,feed,kind,tag:kind,who,book,title,body,facts:facts||[],take,sources:sources||[]});
 const DAILY=[
 D("2026-12-16","b","Startup of the day","Mukund and Madhav Jha","Emergent — founded 2024, Bengaluru and San Francisco","Emergent: $100M run-rate in eight months",
