@@ -242,6 +242,7 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 <script src="daily.js?v=3"></script>
 <script src="photos.js?v=5"></script>
 <script src="quiz.js?v=5"></script>
+<script src="quiz2.js?v=1"></script>
 <script>
 {
 /* Mulank tags show only on Himalaya's own devices: open the app once with #me to turn them on (#notme to turn off). */
@@ -268,7 +269,9 @@ function photoFor(m,i){const d=DATA[m][i],side=(m==="d"?d.feed:m),cv=COVER[d.who
   if(recent.includes(f)){const n=NEUTRAL[side].flatMap(t=>PH[t]||[]);for(let j=0;j<n.length&&recent.includes(f);j++)f=n[((h>>>8)+j)%n.length]}
   recent.push(f);if(recent.length>12)recent.shift();return "img/"+f}
 const srcOf=w=>SRC[w]||(w.includes("Upanishad")?"उपनिषद्":w.includes("Mahabharata")?"भारत":"ॐ");
-const CS=(typeof CASE!=="undefined"?CASE:{});
+const CS=(typeof CASE!=="undefined"?CASE:{}),CS2=(typeof CASE2!=="undefined"?CASE2:{});
+/* All versions of a case: the first one, then the same lesson in other situations. */
+const vers=k=>CS[k]?[CS[k],...(CS2[k]||[])]:[];
 const DATA={b:B,s:S,d:(typeof DAILY!=="undefined"?DAILY:[])};
 const fmtDay=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -444,7 +447,17 @@ const QN=10,QASK=6;
 let qq=ls.get("satsang.q",null);if(!qq||!Array.isArray(qq.b)||!Array.isArray(qq.s))qq={b:[],s:[]};
 let miss=ls.get("satsang.miss",null);if(!miss||!Array.isArray(miss.b)||!Array.isArray(miss.s))miss={b:[],s:[]};
 let asked=ls.get("satsang.asked",null);if(!Array.isArray(asked))asked=[];
+/* What he was asked, in which version (v) and in which test (at). A missed lesson waits two tests and returns only in a version he hasn't just seen. */
+const WAIT=3,FAR=8;
+let hist=ls.get("satsang.hist",null);if(!hist||typeof hist!=="object"||Array.isArray(hist))hist={};
+let tests=ls.get("satsang.tests",null);if(!tests||typeof tests!=="object")tests={b:0,s:0};
+const nextV=(k,m)=>{const n=vers(k).length,h=hist[k];if(!h)return miss[m].includes(k)||asked.includes(k)?(n>1?1:-1):0;
+  if(h.v+1<n)return h.v+1;return n>1&&tests[m]-h.at>=FAR?0:-1};
+const ripe=(k,m)=>{const h=hist[k];return (!h||tests[m]-h.at>=WAIT)&&nextV(k,m)>=0};
+/* A half-finished test is kept, so closing the app never starts it again. */
 const QS={b:null,s:null};
+try{const o=ls.get("satsang.test",null)||{};for(const m of ["b","s"]){const S=o[m];if(S&&Array.isArray(S.qs)&&S.qs.length&&S.i<S.qs.length&&S.qs.every(x=>DATA[x.k.split(":")[0]]?.[+x.k.split(":")[1]]&&Array.isArray(x.o)&&x.o.includes(x.right)))QS[m]=S}}catch{}
+const keepTest=()=>ls.set("satsang.test",QS);
 const item=k=>{const[m,i]=k.split(":");return DATA[m]&&DATA[m][+i]};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function reach(k){
@@ -467,31 +480,31 @@ function placeQuiz(m){
 }
 function startQuiz(m){
   if(!QS[m]){
-    const has=k=>item(k)&&CS[k],ten=qq[m].slice(0,QN).filter(has);
-    const old=shuf(miss[m].filter(k=>has(k)&&!ten.includes(k))).slice(0,2);
-    const pick=[...shuf(ten).sort((a,b)=>asked.includes(a)-asked.includes(b)).slice(0,QASK-old.length)];
-    /* Fewer than six cases in these ten: fill up from reels read earlier, those not asked yet first. */
-    if(pick.length+old.length<QASK){
-      const f=shuf([...seenSet].filter(k=>has(k)&&(k[0]==="d"?item(k).feed===m:k[0]===m)&&!pick.includes(k)&&!old.includes(k)&&!qq[m].includes(k)));
-      f.sort((a,b)=>asked.includes(a)-asked.includes(b));pick.push(...f.slice(0,QASK-old.length-pick.length))}
-    const mk=(k,o)=>{const c=CS[k],a=c.slice(1,5);return{k,q:c[0],why:c[5]||"",old:o,right:a[0],o:shuf(a),st:0,bad:null}};
+    const has=k=>item(k)&&CS[k],ten=qq[m].slice(0,QN).filter(has),at=k=>hist[k]?hist[k].at:-1;
+    /* Up to two missed lessons, the longest-waiting first, each in a new situation. */
+    const old=shuf(miss[m].filter(k=>has(k)&&!ten.includes(k)&&ripe(k,m))).sort((a,b)=>at(a)-at(b)).slice(0,2);
+    const pick=shuf(ten).sort((a,b)=>asked.includes(a)-asked.includes(b)).slice(0,QASK-old.length);
+    /* Fewer than six cases in these ten: fill up only with earlier reels he was never asked about. */
+    if(pick.length+old.length<QASK)
+      pick.push(...shuf([...seenSet].filter(k=>has(k)&&(k[0]==="d"?item(k).feed===m:k[0]===m)&&!asked.includes(k)&&!pick.includes(k)&&!qq[m].includes(k))).slice(0,QASK-old.length-pick.length));
+    const mk=(k,o)=>{const v=Math.max(0,nextV(k,m)),c=vers(k)[v],a=c.slice(1,5);return{k,v,q:c[0],why:c[5]||"",old:o,far:!o&&!ten.includes(k),right:a[0],o:shuf(a),st:0,bad:null}};
     const qs=shuf([...pick.map(k=>mk(k,false)),...old.map(k=>mk(k,true))]);
     if(!qs.length){qq[m]=qq[m].slice(QN);ls.set("satsang.q",qq);return false}
-    QS[m]={m,qs,i:-1,first:0,wrong:[]};
+    QS[m]={m,qs,i:-1,first:0,wrong:[]};keepTest();
   }
   return true;
 }
 const short=d=>d.page?d.title:(d.q.length>90?d.q.slice(0,88).replace(/\s\S*$/,"")+"…":d.q);
 function drawQuiz(el){
   const S=el._S,N=S.qs.length;let h="";
-  if(S.i<0)h=`<h2 class="big">You've read 10 reels. Now use them.</h2><p>${N===1?"One real-life case":N+" real-life cases"}. In each one all four answers sound sensible, but only one fits this person. Read the details, they decide it${S.qs.some(x=>x.old)?". Some are cases you missed before":""}.</p><p>Want to reread them first? Scroll back up. The test waits here.</p><button class="qn" data-q="go">Start the test</button>`;
+  if(S.i<0)h=`<h2 class="big">You've read 10 reels. Now use them.</h2><p>${N===1?"One real-life case":N+" real-life cases"}. In each one all four answers sound sensible, but only one fits this person. Read the details, they decide it${S.qs.some(x=>x.old)?". Some bring back a lesson you missed earlier, in a new situation":""}.</p><p>Want to reread them first? Scroll back up. The test waits here.</p><button class="qn" data-q="go">Start the test</button>`;
   else if(S.i<N){const x=S.qs[S.i],d=item(x.k),done=x.st===2;
-    h=`<div class="qbar" aria-hidden="true">${S.qs.map((_,j)=>`<i class="${j<=S.i?"on":""}${j===S.i&&!x.st?" now":""}"></i>`).join("")}</div><p class="n">Question ${S.i+1} of ${N}${x.old?" · missed last time":""}</p><h2 class="sit">${esc(x.q)}</h2><p class="n">Which answer fits best?</p>
+    h=`<div class="qbar" aria-hidden="true">${S.qs.map((_,j)=>`<i class="${j<=S.i?"on":""}${j===S.i&&!x.st?" now":""}"></i>`).join("")}</div><p class="n">Question ${S.i+1} of ${N}${x.old?" · a lesson you missed earlier, in a new situation":x.far?" · from an earlier reel":""}</p><h2 class="sit">${esc(x.q)}</h2><p class="n">Which answer fits best?</p>
     <div class="qo">${x.o.map((o,j)=>{const isR=o===x.right,c=x.st?(isR?(done?"r":"hint"):(o===x.bad?"x":"")):"",mk=x.st&&isR?"✓":x.st&&o===x.bad?"✗":"ABCD"[j];return `<button data-a="${j}" class="${c}" ${done||(x.st===1&&!isR)?"disabled":""}><b>${mk}</b><span>${esc(o)}</span></button>`}).join("")}</div>
-    <p class="qm" role="status">${x.st===1?"✗ Not this time. The right answer is marked ✓. Tap it to continue.":done?(x.bad?"✓ That's the one. It will come back in a later test.":"✓ Correct."):""}</p>
+    <p class="qm" role="status">${x.st===1?"✗ Not this time. The right answer is marked ✓. Tap it to continue.":done?(x.bad?"✓ That's the one. This lesson will come back later, in a new situation.":"✓ Correct."):""}</p>
     ${done&&x.why?`<p class="why"><b>Why:</b> ${esc(x.why)}</p>`:""}
     ${done?`<div class="src"><p class="n">This came from the reel</p>${d.page?`<p class="st">${esc(d.title)}</p>`:`<p class="st">${esc(d.q)}</p>`}<p class="who">${esc(d.who)}${d.page?", "+esc(d.book):d.ctx?", "+esc(d.ctx):""}</p>${d.take?`<p><b>${d.kind==="Idea of the day"?"Next step":"Carry into today"}:</b> ${esc(d.take)}</p>`:""}${d.page?`<details><summary>Read the reel again</summary>${d.body.map(b=>`<p>${esc(b)}</p>`).join("")}</details>`:""}</div><div class="stk"><button class="qn" data-q="next">${S.i+1<N?"Next question":"See my result"}</button></div>`:""}`}
-  else h=`<div class="ring" style="--len:${(2*Math.PI*58).toFixed(1)};--p:${S.first/N}" role="img" aria-label="${S.first} of ${N}"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="58"/>${S.first?`<circle class="v" cx="66" cy="66" r="58"/>`:""}</svg><b>${S.first}/${N}</b></div><h2 class="big">${S.first===N?"All right first time":S.first+" right first time"}</h2><p>${S.first===N?"You read the details, not just the reels.":S.first*2>=N?"Good. The ones below need one more look.":"These are meant to be hard. Go a little slower on the next ten."}</p>${S.wrong.length?`<p><b>These will come back in your next test:</b></p><ul class="ql2">${S.wrong.map(k=>{const d=item(k);return `<li>${esc(short(d))} <span style="opacity:.8">(${esc(d.who)})</span></li>`}).join("")}</ul>`:""}<button class="qn" data-q="end">Continue to the next reels</button>`;
+  else h=`<div class="ring" style="--len:${(2*Math.PI*58).toFixed(1)};--p:${S.first/N}" role="img" aria-label="${S.first} of ${N}"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="58"/>${S.first?`<circle class="v" cx="66" cy="66" r="58"/>`:""}</svg><b>${S.first}/${N}</b></div><h2 class="big">${S.first===N?"All right first time":S.first+" right first time"}</h2><p>${S.first===N?"You read the details, not just the reels.":S.first*2>=N?"Good. The ones below need one more look.":"These are meant to be hard. Go a little slower on the next ten."}</p>${S.wrong.length?`<p><b>These lessons will come back later, in new situations:</b></p><ul class="ql2">${S.wrong.map(k=>{const d=item(k);return `<li>${esc(short(d))} <span style="opacity:.8">(${esc(d.who)})</span></li>`}).join("")}</ul>`:""}<button class="qn" data-q="end">Continue to the next reels</button>`;
   el.firstElementChild.innerHTML=`<div class="qz${S.i<0||S.i>=N?" mid":""}${S.i<0||S.i>=N||!S.qs[S.i].st?" new":S.qs[S.i].st===2?" told":""}">${h}</div>`;
 }
 function quizTap(el,e){
@@ -499,13 +512,13 @@ function quizTap(el,e){
   if(b){const t=b.dataset.q;
     if(t==="end"){feed.focus({preventScroll:true});const nx=el.nextElementSibling;if(nx)nx.scrollIntoView({block:"start",behavior:"smooth"});return}
     S.i++;
-    if(S.i>=S.qs.length){qq[S.m]=qq[S.m].slice(QN);ls.set("satsang.q",qq);QS[S.m]=null;el.classList.remove("gate")}
+    if(S.i>=S.qs.length){qq[S.m]=qq[S.m].slice(QN);ls.set("satsang.q",qq);QS[S.m]=null;tests[S.m]++;ls.set("satsang.tests",tests);el.classList.remove("gate")}keepTest();
     drawQuiz(el);box.scrollTop=0;box.focus({preventScroll:true});return}
   if(a){const x=S.qs[S.i],o=x.o[+a.dataset.a];if(x.st===2)return;
     if(o===x.right){if(!x.st){S.first++;miss[S.m]=miss[S.m].filter(k=>k!==x.k)}x.st=2}
     else if(!x.st){x.st=1;x.bad=o;S.wrong.push(x.k);miss[S.m]=[x.k,...miss[S.m].filter(k=>k!==x.k)].slice(0,60)}
     else return;
-    haptic();
+    hist[x.k]={v:x.v||0,at:tests[S.m]};ls.set("satsang.hist",hist);keepTest();haptic();
     asked=[...asked.filter(k=>k!==x.k),x.k].slice(-600);ls.set("satsang.asked",asked);ls.set("satsang.miss",miss);drawQuiz(el);const n=box.querySelector(x.st===2?".qn":".qo .hint");if(n){n.focus({preventScroll:true});if(x.st!==2)n.scrollIntoView({block:"nearest"});else{const w=box.querySelector(".src .who");if(w)w.scrollIntoView({block:"nearest"})}}}
 }
 /* The three pages are one native sideways scroller. The phone itself moves them, so a swipe runs at the screen's full rate (120 Hz) and never waits for this code. */
