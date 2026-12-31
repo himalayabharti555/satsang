@@ -1,6 +1,6 @@
-/* Accounts: one login, the same Satsang on every phone. Off until FB holds the project's web settings (these are public, not a password). */
+/* Accounts: one login, the same Satsang on every phone. FB holds the project's web settings (these are public, not a password; firestore.rules keeps each person's data private). */
 {
-const FB=null; /*__FB__*/
+const FB={apiKey:"AIzaSyBUuQ_knu8rIdMz_ONbw9MB99t5bfnhrWg",authDomain:"satsang-18c65.firebaseapp.com",projectId:"satsang-18c65",appId:"1:932337739165:web:e5ac24817f375ad728fb74"}; /*__FB__*/
 const FBV="https://www.gstatic.com/firebasejs/10.12.5/";
 const KEYS=["liked","saved","miss","ever","seen","hist","asked","tests","q","test","memstart"],P="satsang.";
 const get=(k,d)=>{try{const v=localStorage.getItem(P+k);return v===null?d:JSON.parse(v)??d}catch{return d}};
