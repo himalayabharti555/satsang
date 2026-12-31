@@ -106,7 +106,8 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
 .m-s .card:nth-child(3n+3) .acts button{background:rgba(255,243,226,.15)}
 @keyframes inL{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes inR{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}
 #feed.sl{animation:inL .25s ease-out}#feed.sr{animation:inR .25s ease-out}
-#feed{touch-action:pan-y}
+html,body,#feed{overscroll-behavior:none}
+#feed,.sheet,.qscroll{touch-action:pan-y}
 
 .card.ph{background:#111!important;color:#fbf7ef!important}
 .card{contain:layout paint style}
@@ -149,16 +150,18 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
 .sheet .note a{color:inherit}
 .card.dly{justify-content:flex-start}
 .dly .sheet{max-height:calc(100vh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
-#quiz{position:absolute;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain;padding:calc(84px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
-#quiz[hidden]{display:none}
-.m-b #quiz{background:#0f0f0e;color:#f4f4f1;--qa:#ffe600;--qi:#0f0f0e;--ql:rgba(244,244,241,.26);--qf:rgba(244,244,241,.07)}
-.m-s #quiz{background:#2a0d05;color:#fff3e2;--qa:#f0964a;--qi:#2a0d05;--ql:rgba(255,243,226,.28);--qf:rgba(255,243,226,.08)}
+/* The test is a page in the feed: scroll up to the reels, swipe sideways, come back. Until it is finished, nothing after it shows. */
+.qcard.gate~*{display:none}
+.card.qcard{padding:calc(68px + env(safe-area-inset-top)) 0 0;justify-content:flex-start}
+.qscroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:12px 22px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;outline:0}
+.qscroll::-webkit-scrollbar{display:none}
+.m-b .card.qcard{background:#0f0f0e;color:#f4f4f1;--qa:#ffe600;--qi:#0f0f0e;--ql:rgba(244,244,241,.26);--qf:rgba(244,244,241,.07);--qbg:#0f0f0e}
+.m-s .card.qcard{background:#2a0d05;color:#fff3e2;--qa:#f0964a;--qi:#2a0d05;--ql:rgba(255,243,226,.28);--qf:rgba(255,243,226,.08);--qbg:#2a0d05}
 .qz.mid{margin:auto}
 .qz{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .qz .n{font-size:14px;font-weight:700;opacity:.8;margin:0}
 .qz h2{font-size:24px;font-weight:700;line-height:1.28;margin:0;text-wrap:pretty}
 .m-s .qz h2,.m-s .qz blockquote{font-family:Fraunces,serif}
-.m-b:has(#quiz:not([hidden])) .bar{background:#0f0f0e}.m-s:has(#quiz:not([hidden])) .bar{background:#2a0d05}
 .qz .big{font-size:34px;line-height:1.12}
 .qz p{margin:0;font-size:16.5px;line-height:1.5}
 .qz blockquote{margin:0;padding:2px 0 2px 14px;border-left:4px solid var(--qa);font-size:18px;line-height:1.45}
@@ -175,10 +178,10 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
 .qz details{border-top:1px solid var(--ql);padding-top:12px}.qz summary{cursor:pointer;font-weight:700;font-size:15px}.qz details p{margin-top:10px;font-size:16px}
 .src{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--ql);padding-top:14px}.src .st{font-size:19px;font-weight:700;line-height:1.35}.m-s .src .st{font-family:Fraunces,serif}.src details{border-top:0;padding-top:4px}
 .src .who{scroll-margin-bottom:112px}.qz h2.sit{font-size:19px;line-height:1.42;font-weight:600}.qz .why{line-height:1.5}
-.qn.stk{position:sticky;bottom:0;box-shadow:0 0 0 14px var(--qbg),0 34px 0 14px var(--qbg),0 60px 0 14px var(--qbg)}.m-b #quiz{--qbg:#0f0f0e}.m-s #quiz{--qbg:#2a0d05}
+.qn.stk{position:sticky;bottom:0;box-shadow:0 0 0 14px var(--qbg),0 34px 0 14px var(--qbg),0 60px 0 14px var(--qbg)}
 .qn{align-self:stretch;font-family:inherit;font-size:17px;font-weight:800;line-height:1;background:var(--qa);color:var(--qi);border:0;border-radius:12px;padding:17px;cursor:pointer}
 .ql2{margin:0;padding-left:20px;font-size:16px;line-height:1.5}.ql2 li{margin-bottom:8px}
-#quiz button:focus-visible,#quiz summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.qcard button:focus-visible,.qcard summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 #app .bar{z-index:30}
 </style>
 <main id="app" class="m-b" hidden>
@@ -189,7 +192,6 @@ mark.hl{background:#ffe600;color:#0f0f0e;padding:0 .25em;border-radius:3px;box-d
     <button class="tab" data-tab="saved" aria-pressed="false"><span>Saved</span></button>
   </div>
   <div id="feed" tabindex="0" aria-label="Reels"></div>
-  <section id="quiz" hidden aria-label="Memory test" tabindex="-1"></section>
 </main>
 
 <script src="data.js?v=5"></script>
@@ -325,16 +327,16 @@ function mixCases(order,info){
     out.push(g);n+=len;c+=cs}
   return out;
 }
-let cards=[],shown=0,adding=false;const STEP=60;
+let cards=[],shown=0,back=0,adding=false;const pos={};
+const cardOf=k=>feed.querySelector(`.card[data-k="${k}"]`);const STEP=60;
 function more(){
   if(shown>=cards.length)return;
   const from=shown,part=cards.slice(from,from+STEP);shown+=part.length;
-  const h=part.map(([m,i],n)=>card(m,i,from+n+1,cards.length)).join("")+(shown>=cards.length&&mode!=="saved"?endCard():"");
+  const h=part.map(([m,i],n)=>card(m,i,from+n+1-back,cards.length-back)).join("")+(shown>=cards.length&&mode!=="saved"?endCard():"");
   const last=feed.lastElementChild;feed.insertAdjacentHTML("beforeend",h);
-  for(let c=last?last.nextElementSibling:feed.firstElementChild;c;c=c.nextElementSibling){if(c.dataset.bg)bgio.observe(c);if(c.dataset.k&&io)io.observe(c)}
+  for(let c=last?last.nextElementSibling:feed.firstElementChild,j=from;c;c=c.nextElementSibling,j++){if(j<back){const n=c.querySelector(".count");if(n)n.firstChild.data="Already read · "}if(c.dataset.bg)bgio.observe(c);if(c.dataset.k&&io)io.observe(c)}
 }
 function render(){
-  hideQuiz();
   const first=saved[0]||"";const theme=mode==="saved"?(first[0]==="s"||(first[0]==="d"&&DATA.d[+first.split(":")[1]]?.feed==="s")?"s":"b"):mode;
   app.className="m-"+theme;
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed",t.dataset.tab===mode));
@@ -353,18 +355,30 @@ function render(){
     const mixed=mixCases(order,g=>[groups[g].length,groups[g].filter(x=>CS[key(x[0],x[1])]).length]);
     list=todayDaily.concat(mixed.flatMap(g=>groups[g].sort((p,q)=>(DATA[p[0]][p[1]].part||0)-(DATA[q[0]][q[1]].part||0)))).map(x=>[x[0],x[1]]);
   }
+  /* The reels read since the last test stay above, so he can always scroll back to them. */
+  back=0;
+  if(mode!=="saved"){
+    const done=qq[mode].filter(k=>item(k)),last=done.length&&done[done.length-1].split(":"),ld=last&&DATA[last[0]][+last[1]];
+    list=list.filter(x=>!done.includes(key(x[0],x[1])));
+    if(ld&&ld.series){const same=x=>x[0]===last[0]&&DATA[x[0]][x[1]].series===ld.series,nx=list.filter(x=>same(x)&&DATA[x[0]][x[1]].part>ld.part);list=[...nx,...list.filter(x=>!same(x))]}
+    list=done.map(k=>{const[m,i]=k.split(":");return[m,+i]}).concat(list);back=done.length;
+  }
   recent=[];covered.clear();feed.innerHTML="";cards=list;shown=0;
   if(bgio)bgio.disconnect();
   bgio=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?bgOn(e.target):bgOff(e.target)},{root:feed,rootMargin:"250% 0px"});
   if(io)io.disconnect();
-  io=mode==="saved"?null:new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)reach(e.target.dataset.k)}},{root:feed,threshold:.6});
-  if(list.length)more();
+  io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)reach(e.target.dataset.k||"quiz")}},{root:feed,threshold:.6});
+  if(list.length){more();const at=pos[mode]&&pos[mode]!=="quiz"?list.findIndex(x=>key(x[0],x[1])===pos[mode]):-1;while(shown<=at)more()}
   else feed.innerHTML=mode==="saved"?`<div class="empty"><p>Nothing saved yet.<br>Tap ☆ on any reel to keep it here.</p></div>`:endCard();
-  feed.scrollTop=0;
+  if(list.length&&shown>=list.length&&back===list.length&&!feed.querySelector(".end"))feed.insertAdjacentHTML("beforeend",endCard());
+  if(mode!=="saved"&&qq[mode].length>=QN)placeQuiz(mode);
+  /* Come back to where he was; on a fresh start, open the first new reel (or the waiting test). */
+  const q=feed.querySelector(".qcard"),to=(pos[mode]&&(pos[mode]==="quiz"?q:cardOf(pos[mode])))||q||feed.children[back]||feed.lastElementChild;
+  feed.scrollTop=to&&to!==feed.firstElementChild?to.getBoundingClientRect().top-feed.getBoundingClientRect().top+feed.scrollTop:0;
   try{history.replaceState(null,"","#"+(mode==="b"?"billionaire":mode==="s"?"spiritual":"saved"))}catch{}
 }
 /* Practice test: after every 10 new reels in a feed, 6 real-life cases built on reels he has read. Each feed counts on its own. */
-const QN=10,QASK=6,quizEl=document.getElementById("quiz");
+const QN=10,QASK=6;
 let qq=ls.get("satsang.q",null);if(!qq||!Array.isArray(qq.b)||!Array.isArray(qq.s))qq={b:[],s:[]};
 let miss=ls.get("satsang.miss",null);if(!miss||!Array.isArray(miss.b)||!Array.isArray(miss.s))miss={b:[],s:[]};
 let asked=ls.get("satsang.asked",null);if(!Array.isArray(asked))asked=[];
@@ -373,11 +387,23 @@ const item=k=>{const[m,i]=k.split(":");return DATA[m]&&DATA[m][+i]};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function reach(k){
   if(k&&shown<cards.length&&!adding&&cards.findIndex(x=>key(x[0],x[1])===k)>shown-20){adding=true;const f=()=>{adding=false;more()};window.requestIdleCallback?requestIdleCallback(f,{timeout:600}):setTimeout(f,60)}
-  if(!k||mode==="saved")return;
-  if(qq[mode].length>=QN&&!qq[mode].includes(k)){startQuiz(mode,k);return}
+  if(!k)return;
+  pos[mode]=k;
+  if(k==="quiz"){const s=feed.querySelector(".qcard.gate .qscroll");if(s&&document.activeElement===feed)s.focus({preventScroll:true});return}
+  if(mode==="saved")return;
   if(!seenSet.has(k)){seenSet.add(k);if(!qq[mode].includes(k)){qq[mode].push(k);ls.set("satsang.q",qq)}seenSoon()}
+  if(qq[mode].length>=QN&&!feed.querySelector(".qcard.gate"))placeQuiz(mode);
 }
-function startQuiz(m,next){
+/* Put the waiting test right after the last reel he has read. */
+function placeQuiz(m){
+  if(!startQuiz(m))return;
+  const read=[...feed.querySelectorAll(".card[data-k]")].filter(c=>qq[m].includes(c.dataset.k)),after=read[read.length-1];
+  const el=document.createElement("section");el.className="card qcard gate";el.setAttribute("aria-label","Practice test");el.innerHTML='<div class="qscroll" tabindex="-1"></div>';
+  after?after.after(el):feed.prepend(el);
+  el._S=QS[m];drawQuiz(el);el.addEventListener("click",e=>quizTap(el,e));io.observe(el);
+  const nx=el.nextElementSibling;if(nx&&nx.dataset.bg)new Image().src=nx.dataset.bg;
+}
+function startQuiz(m){
   if(!QS[m]){
     const has=k=>item(k)&&CS[k],ten=qq[m].slice(0,QN).filter(has);
     const old=shuf(miss[m].filter(k=>has(k)&&!ten.includes(k))).slice(0,2);
@@ -388,16 +414,15 @@ function startQuiz(m,next){
       f.sort((a,b)=>asked.includes(a)-asked.includes(b));pick.push(...f.slice(0,QASK-old.length-pick.length))}
     const mk=(k,o)=>{const c=CS[k],a=c.slice(1,5);return{k,q:c[0],why:c[5]||"",old:o,right:a[0],o:shuf(a),st:0,bad:null}};
     const qs=shuf([...pick.map(k=>mk(k,false)),...old.map(k=>mk(k,true))]);
-    if(!qs.length){qq[m]=qq[m].slice(QN);ls.set("satsang.q",qq);return}
+    if(!qs.length){qq[m]=qq[m].slice(QN);ls.set("satsang.q",qq);return false}
     QS[m]={m,qs,i:-1,first:0,wrong:[]};
   }
-  QS[m].next=next;quizEl.hidden=false;feed.inert=true;drawQuiz();
+  return true;
 }
-function hideQuiz(){quizEl.hidden=true;feed.inert=false;quizEl.innerHTML=""}
 const short=d=>d.page?d.title:(d.q.length>90?d.q.slice(0,88).replace(/\s\S*$/,"")+"…":d.q);
-function drawQuiz(){
-  const S=QS[mode];if(!S)return;const N=S.qs.length;let h="";
-  if(S.i<0)h=`<h2 class="big">You've read 10 reels. Now use them.</h2><p>${N===1?"One real-life case":N+" real-life cases"}. In each one all four answers sound sensible, but only one fits this person. Read the details, they decide it${S.qs.some(x=>x.old)?". Some are cases you missed before":""}.</p><button class="qn" data-q="go">Start the test</button>`;
+function drawQuiz(el){
+  const S=el._S,N=S.qs.length;let h="";
+  if(S.i<0)h=`<h2 class="big">You've read 10 reels. Now use them.</h2><p>${N===1?"One real-life case":N+" real-life cases"}. In each one all four answers sound sensible, but only one fits this person. Read the details, they decide it${S.qs.some(x=>x.old)?". Some are cases you missed before":""}.</p><p>Want to reread them first? Scroll back up. The test waits here.</p><button class="qn" data-q="go">Start the test</button>`;
   else if(S.i<N){const x=S.qs[S.i],d=item(x.k),done=x.st===2;
     h=`<div class="qbar" aria-hidden="true">${S.qs.map((_,j)=>`<i class="${j<=S.i?"on":""}"></i>`).join("")}</div><p class="n">Question ${S.i+1} of ${N}${x.old?" · missed last time":""}</p><h2 class="sit">${esc(x.q)}</h2><p class="n">Which answer fits best?</p>
     <div class="qo">${x.o.map((o,j)=>{const isR=o===x.right,c=x.st?(isR?(done?"r":"hint"):(o===x.bad?"x":"")):"",mk=x.st&&isR?"✓":x.st&&o===x.bad?"✗":"ABCD"[j];return `<button data-a="${j}" class="${c}" ${done||(x.st===1&&!isR)?"disabled":""}><b>${mk}</b><span>${esc(o)}</span></button>`}).join("")}</div>
@@ -405,19 +430,21 @@ function drawQuiz(){
     ${done&&x.why?`<p class="why"><b>Why:</b> ${esc(x.why)}</p>`:""}
     ${done?`<div class="src"><p class="n">This came from the reel</p>${d.page?`<p class="st">${esc(d.title)}</p>`:`<p class="st">${esc(d.q)}</p>`}<p class="who">${esc(d.who)}${d.page?", "+esc(d.book):d.ctx?", "+esc(d.ctx):""}</p>${d.take?`<p><b>${d.kind==="Idea of the day"?"Next step":"Carry into today"}:</b> ${esc(d.take)}</p>`:""}${d.page?`<details><summary>Read the reel again</summary>${d.body.map(b=>`<p>${esc(b)}</p>`).join("")}</details>`:""}</div><button class="qn stk" data-q="next">${S.i+1<N?"Next question":"See my result"}</button>`:""}`}
   else h=`<h2 class="big">${S.first} of ${N} right first time</h2><p>${S.first===N?"You read the details, not just the reels.":S.first*2>=N?"Good. The ones below need one more look.":"These are meant to be hard. Go a little slower on the next ten."}</p>${S.wrong.length?`<p><b>These will come back in your next test:</b></p><ul class="ql2">${S.wrong.map(k=>{const d=item(k);return `<li>${esc(short(d))} <span style="opacity:.75">(${esc(d.who)})</span></li>`}).join("")}</ul>`:""}<button class="qn" data-q="end">Continue to the next reels</button>`;
-  quizEl.innerHTML=`<div class="qz${S.i<0||S.i>=N?" mid":""}">${h}</div>`;
+  el.firstElementChild.innerHTML=`<div class="qz${S.i<0||S.i>=N?" mid":""}">${h}</div>`;
 }
-quizEl.addEventListener("click",e=>{
-  const S=QS[mode];if(!S)return;const b=e.target.closest("[data-q]"),a=e.target.closest("[data-a]");
+function quizTap(el,e){
+  const S=el._S,box=el.firstElementChild,b=e.target.closest("[data-q]"),a=e.target.closest("[data-a]");
   if(b){const t=b.dataset.q;
-    if(t==="end"){qq[S.m]=qq[S.m].slice(QN);ls.set("satsang.q",qq);const nx=S.next;QS[S.m]=null;hideQuiz();feed.focus({preventScroll:true});reach(nx);return}
-    S.i++;drawQuiz();quizEl.scrollTop=0;quizEl.focus({preventScroll:true});return}
+    if(t==="end"){feed.focus({preventScroll:true});const nx=el.nextElementSibling;if(nx)nx.scrollIntoView({block:"start",behavior:"smooth"});return}
+    S.i++;
+    if(S.i>=S.qs.length){qq[S.m]=qq[S.m].slice(QN);ls.set("satsang.q",qq);QS[S.m]=null;el.classList.remove("gate")}
+    drawQuiz(el);box.scrollTop=0;box.focus({preventScroll:true});return}
   if(a){const x=S.qs[S.i],o=x.o[+a.dataset.a];if(x.st===2)return;
     if(o===x.right){if(!x.st){S.first++;miss[S.m]=miss[S.m].filter(k=>k!==x.k)}x.st=2}
     else if(!x.st){x.st=1;x.bad=o;S.wrong.push(x.k);miss[S.m]=[x.k,...miss[S.m].filter(k=>k!==x.k)].slice(0,60)}
     else return;
-    asked=[...asked.filter(k=>k!==x.k),x.k].slice(-600);ls.set("satsang.asked",asked);ls.set("satsang.miss",miss);drawQuiz();const n=quizEl.querySelector(x.st===2?".qn":".qo .hint");if(n){n.focus({preventScroll:true});if(x.st!==2)n.scrollIntoView({block:"nearest"});else{const w=quizEl.querySelector(".src .who");if(w)w.scrollIntoView({block:"nearest"})}}}
-});
+    asked=[...asked.filter(k=>k!==x.k),x.k].slice(-600);ls.set("satsang.asked",asked);ls.set("satsang.miss",miss);drawQuiz(el);const n=box.querySelector(x.st===2?".qn":".qo .hint");if(n){n.focus({preventScroll:true});if(x.st!==2)n.scrollIntoView({block:"nearest"});else{const w=box.querySelector(".src .who");if(w)w.scrollIntoView({block:"nearest"})}}}
+}
 function open(m){mode=m;render();app.hidden=false;home.classList.add("gone");feed.focus({preventScroll:true})}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>open(b.dataset.go));
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{mode=t.dataset.tab;render()});
@@ -452,7 +479,8 @@ feed.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-tx
 document.addEventListener("keydown",e=>{
   if(app.hidden||!home.classList.contains("gone"))return;
   if(e.key==="ArrowRight"){go(1);return}if(e.key==="ArrowLeft"){go(-1);return}
-  if(!quizEl.hidden)return;
+  const qs=document.activeElement&&document.activeElement.closest(".qscroll");
+  if(qs&&(e.key==="ArrowDown"?qs.scrollTop+qs.clientHeight<qs.scrollHeight-2:e.key==="ArrowUp"&&qs.scrollTop>0))return;
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();feed.scrollBy({top:(e.key==="ArrowDown"?1:-1)*feed.clientHeight,behavior:"smooth"})}
 });
 doors();
