@@ -35,11 +35,19 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/download-artifact@v4
         with: { name: todo }
-      - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "kokoro>=0.9.4" soundfile
-      - run: python -u tools/voice.py todo.json ${{ matrix.shard }} ${{ needs.plan.outputs.n }}
+      - name: Record
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            set -e
+            sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+            pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+            pip install -q "kokoro>=0.9.4" soundfile
+            python -u tools/voice.py todo.json ${{ matrix.shard }} ${{ needs.plan.outputs.n }}
+          } 2>&1 | tee log.txt || {
+            # say why, where it can be read without signing in
+            m=$( (grep -m3 "^skip" log.txt; tail -n 25 log.txt) | tail -c 3500 ); m="${m//'%'/%25}"; m="${m//$'\r'/}"; m="${m//$'\n'/%0A}"; echo "::error title=Voice::$m"; exit 1; }
       - uses: actions/upload-artifact@v4
         with: { name: "out-${{ matrix.shard }}", path: out, compression-level: 0 }
   save:
