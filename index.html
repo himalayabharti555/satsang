@@ -122,7 +122,7 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 .fr::after{content:"";position:absolute;inset:0;background:rgba(18,18,20,.62)}
 .card:not(.pg) .fr::after{background:rgba(14,14,16,.7)}
 .take{flex:none;margin:4px 0 0;padding:13px 16px 14px;font-size:16px;line-height:1.42;border-radius:22px}
-.take b,.take span{position:relative;z-index:1;display:block}
+.take b,.take>span{position:relative;z-index:1;display:block}
 .take b{font-size:13px;font-weight:600;color:var(--acc);margin-bottom:2px}
 .sheet{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
 .sc{position:relative;z-index:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:20px 20px 18px}
@@ -148,8 +148,13 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 .ic:active{transform:scale(.88)}
 .sv[aria-pressed=true],.lk[aria-pressed=true]{background:var(--acc);color:#1d1d1f}.sv[aria-pressed=true] svg,.lk[aria-pressed=true] svg{fill:currentColor}
 .ls .i2{display:none}.ls[aria-pressed=true]{background:var(--acc);color:#1d1d1f}.ls[aria-pressed=true] .i1{display:none}.ls[aria-pressed=true] .i2{display:block;fill:currentColor}
-.tell :is(h2,.src,.bd p,blockquote,.facts tr,.orig,.q,.id,.take b,.take span){opacity:.5;transition:opacity .35s}
-.tell .now:is(h2,.src,p,blockquote,tr,.id,.take),.tell .now.take :is(b,span){opacity:1}
+.tell :is(h2,.src,.facts tr,.orig,.q,.id,.take>b,.bd p,blockquote){transition:opacity .4s}
+.tell :is(h2,.src,.facts tr,.orig,.id,.take>b,.bd p,blockquote):not(.now){opacity:.62}
+.tell .now{opacity:1}
+.tell .ln{border-radius:7px;padding:.1em .2em;margin:0 -.2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .35s}
+.tell .ln.now,.tell .orig.now,.tell .facts tr.now td{background-color:color-mix(in srgb,var(--acc) 30%,transparent)}
+.tell :is(h2,.src,.take>b).now{text-shadow:0 0 18px color-mix(in srgb,var(--acc) 70%,transparent)}
+.tell .orig.now{border-radius:9px}
 @media(max-width:400px){.ft{gap:7px}.ft .ic{width:44px;height:44px}}
 @media(max-width:350px){.ft{gap:5px}.ft .count{font-size:12px;margin-left:2px}}
 .ic.bump svg{animation:bump .5s var(--pop)}
@@ -265,6 +270,8 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 <script src="photos.js?v=5"></script>
 <script src="quiz.js?v=5"></script>
 <script src="quiz2.js?v=1"></script>
+<script src="say.js?v=1"></script>
+<script src="voice/list.js?v=1"></script>
 <script>
 {
 /* Mulank tags show only on Himalaya's own devices: open the app once with #me to turn them on (#notme to turn off). */
@@ -371,7 +378,7 @@ function doors(){
 }
 const I={ear:'<svg class="i1" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400"/></svg><svg class="i2" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',heart:'<svg viewBox="0 0 24 24"><path d="M12 20.300s-7.800-4.700-7.800-10.500A4.400 4.400 0 0 1 12 7.100a4.400 4.400 0 0 1 7.800 2.700c0 5.800-7.800 10.500-7.800 10.500z"/></svg>',star:'<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.600 9.700l5.800-.8z"/></svg>',copy:'<svg viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="3"/><path d="M15.500 5.200A2.700 2.700 0 0 0 13 3.500H6.500a3 3 0 0 0-3 3V13a2.700 2.700 0 0 0 1.700 2.500"/></svg>'};
 const FR='<i class="fr"></i>';
-const foot=(k,on,n,total)=>`<div class="ft"><span class="count">${n} / ${total} · <a href="credits.html">Photo credits</a></span>${VOICE?`<button class="ic ls" aria-pressed="false" aria-label="Listen to this reel">${I.ear}</button>`:""}
+const foot=(k,on,n,total)=>`<div class="ft"><span class="count">${n} / ${total} · <a href="credits.html">Photo credits</a></span>${VOICE||typeof VOX!=="undefined"?`<button class="ic ls" aria-pressed="false" aria-label="Listen to this reel">${I.ear}</button>`:""}
   <button class="ic cp" aria-label="Copy">${I.copy}</button><button class="ic lk" aria-pressed="${liked.includes(k)}" aria-label="Like">${I.heart}</button><button class="ic sv" aria-pressed="${on}" aria-label="Save">${I.star}</button></div>`;
 const takeOf=(d,l)=>`<p class="take pane">${FR}<b>${l||"Carry into today"}</b><span>${esc(d.take)}</span></p>`;
 const shell=(cls,k,d,inner,on,n,total)=>{const[m,i]=k.split(":"),s=m==="s"||d.feed==="s";return `<article class="card ${s?"s":"b"} ${cls}" data-k="${k}" data-bg="${photoFor(m,+i)}"><div class="in">${inner}</div>${foot(k,on,n,total)}</article>`};
@@ -417,68 +424,78 @@ function mixCases(order,info){
     out.push(g);n+=len;c+=cs}
   return out;
 }
-/* ===== Listen: the phone's own voice reads the whole reel aloud. Works without internet and costs nothing. */
-const UNIT={K:"thousand",M:"million",B:"billion"};
-const cash=name=>(_,n,to,u)=>n+(to?" to "+to:"")+(u?" "+(UNIT[u]||u):"")+" "+name;
-const say=t=>String(t)
-  .replace(/₹\s?(\d[\d,]*(?:\.\d+)?)(?:\s?[–-]\s?₹?(\d[\d,]*(?:\.\d+)?))?(?:\s?(lakh crore|lakh|crore|trillion|billion|million|[KMB])\b)?/g,cash("rupees"))
-  .replace(/\$\s?(\d[\d,]*(?:\.\d+)?)(?:\s?[–-]\s?\$?(\d[\d,]*(?:\.\d+)?))?(?:\s?(trillion|billion|million|[KMB])\b)?/g,cash("dollars"))
-  .replace(/(\d[\d,.]*)\+/g,"more than $1").replace(/~\s?/g,"about ").replace(/\s?→\s?/g," to ").replace(/\s?×\s?/g," times ").replace(/\s?÷\s?/g," divided by ").replace(/\s?≈\s?/g," is about ").replace(/\s=\s/g," equals ").replace(/\s−\s/g," minus ").replace(/−(\d)/g,"minus $1").replace(/\s\+\s/g," plus ").replace(/\s@\s/g," at ")
-  .replace(/(\d)\s?[–-]\s?(\d)/g,"$1 to $2").replace(/\s[—–]\s/g,", ").replace(/ · /g,", ").replace(/\bMT\b/g,"metric tonnes").replace(/[“”"↓✓]/g,"").replace(/\s+/g," ").replace(/([.!?])\.+/g,"$1").trim();
-const SCRIPT=[[/[\u0900-\u097F]/,"hi-IN"],[/[\u0A00-\u0A7F]/,"pa-IN"],[/[\u0B80-\u0BFF]/,"ta-IN"],[/[\u0980-\u09FF]/,"bn-IN"],[/[\u0A80-\u0AFF]/,"gu-IN"],[/[\u0C80-\u0CFF]/,"kn-IN"],[/[\u0C00-\u0C7F]/,"te-IN"],[/[\u0600-\u06FF]/,"ar-SA"],[/[\u0590-\u05FF]/,"he-IL"],[/[\u4E00-\u9FFF]/,"zh-CN"]];
+/* ===== Listen: a natural recorded voice reads the reel; the line she is on lights up. New reels without a recording yet use the phone's own voice. */
+const VO=typeof VOX!=="undefined"?VOX:{};
+const SHE=/samantha|ava\b|allison|zoe|susan|karen|moira|tessa|serena|kate|fiona|martha|catherine|nicky|veena|isha|sangeeta|heera|neerja|aria|jenny|sonia|libby|lekha|swara|kalpana|kiyara|female|google (us|uk) english$|google हिन्दी/i,HE=/rishi|daniel|aaron|fred|ravi|prabhat|alex|arthur|oliver|gordon|tom\b|guy|ryan|hemant|madhur|\bmale|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|ralph|junior|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
 const voices=()=>{try{return speechSynthesis.getVoices()}catch{return[]}};if(VOICE)voices();
 function voiceFor(lang){
-  const L=lang.slice(0,2),want=voices().filter(v=>v.lang.replace("_","-").toLowerCase().startsWith(L));
-  const pts=v=>{const l=v.lang.replace("_","-");return (l===lang?6:l==="en-GB"?3:0)+(/enhanced|premium|natural|neural|siri/i.test(v.name)?3:0)+(/google/i.test(v.name)?1:0)+(v.localService?1:0)+(v.default?1:0)};
-  return want.sort((a,b)=>pts(b)-pts(a))[0]||null;
+  const pts=v=>{const l=v.lang.replace("_","-");return (SHE.test(v.name)?10:0)-(HE.test(v.name)?20:0)+(/enhanced|premium|natural|neural/i.test(v.name)?6:0)+(l===lang?3:/en-(GB|US)/.test(l)?2:0)};
+  return voices().filter(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2))).sort((x,y)=>pts(y)-pts(x))[0]||null;
 }
-/* What is read, in the order it stands on the card, with the part of the card it belongs to. */
-function script(c){
-  const d=item(c.dataset.k),out=[],q=s=>c.querySelector(s),add=(t,el,lang)=>{if(t&&el)out.push({t:lang?t:say(t),el,lang:lang||"en-IN"})};
-  if(d.page){
-    add(d.title+".",q("h2"));add(d.who+". "+d.book+".",q(".src"));
-    c.querySelectorAll(".bd p").forEach((p,i)=>add(d.body[i],p));add(d.quote,q("blockquote"));
-    if(d.facts)c.querySelectorAll(".facts tr").forEach((r,i)=>add(d.facts[i][0]+": "+d.facts[i][1]+".",r));
-  }else{
-    if(d.orig){const s=SCRIPT.find(x=>x[0].test(d.orig));if(s&&voiceFor(s[1]))add(d.orig.replace(/[।॥|]+/g,". "),q(".orig"),s[1])}
-    add(d.q,q(".q"));add(d.who+(d.ctx?". "+d.ctx:"")+".",q(".id"));
+const PART={h2:"h2",src:".src",bd:".bd p",quote:"blockquote",fact:".facts tr",orig:".orig",q:".q",id:".id",lead:".take b",take:".take>span"};
+/* Puts every spoken line of the card into its own <span>, without changing a letter of it. */
+function dress(c,L){
+  const by=new Map();
+  for(const x of L){const box=c.querySelectorAll(PART[x.role])[x.n];x.el=box;if(x.show&&box){if(!by.has(box))by.set(box,[]);by.get(box).push(x)}}
+  for(const[box,xs]of by){
+    const all=box.textContent,txt=xs.map(x=>x.show).join(""),i=all.indexOf(txt);if(i<0)continue;
+    box.textContent=all.slice(0,i);
+    for(const x of xs){const s=document.createElement("span"),end=x.show.length-x.show.trimEnd().length;s.className="ln";s.textContent=x.show.trimEnd();x.el=s;box.append(s,x.show.slice(x.show.length-end||x.show.length))}
+    box.append(all.slice(i+txt.length));
   }
-  const tk=q(".take");if(tk)add(tk.querySelector("b").textContent+": "+d.take,tk);
-  /* Short pieces: phones stop in the middle of long ones. */
-  return out.flatMap(x=>(x.t.match(/[^.!?;:]+[.!?;:]*["')]*\s*/g)||[x.t]).reduce((a,s)=>{if(a.length&&(a[a.length-1]+s).length<170)a[a.length-1]+=s;else a.push(s);return a},[]).filter(s=>/[^\s.,;:!?]/.test(s)).map(t=>({t:t.trim(),el:x.el,lang:x.lang})));
 }
-let ear=null,wake=null;
+let ear=null,wake=null,tape=null;
 function hush(){
-  if(!ear)return;const e=ear;ear=null;clearInterval(e.iv);clearTimeout(e.to);try{speechSynthesis.cancel()}catch{}
+  if(!ear)return;const e=ear;ear=null;clearInterval(e.iv);clearTimeout(e.to);cancelAnimationFrame(e.raf);
+  if(e.rec){tape.pause();tape.onended=tape.onerror=null}else try{speechSynthesis.cancel()}catch{}
   e.c.classList.remove("tell");e.c.querySelectorAll(".now").forEach(x=>x.classList.remove("now"));
   const b=e.c.querySelector(".ls");if(b){b.setAttribute("aria-pressed","false");b.setAttribute("aria-label","Listen to this reel")}
   if(wake){wake.release().catch(()=>{});wake=null}
+  if(navigator.mediaSession)try{navigator.mediaSession.playbackState="none";navigator.mediaSession.metadata=null}catch{}
+}
+function glowOn(e,i){
+  if(e.i===i)return;e.i=i;const x=e.L[i];e.c.querySelectorAll(".now").forEach(y=>y.classList.remove("now"));if(!x||!x.el)return;
+  x.el.classList.add("now");const box=x.el.closest(".bd p,blockquote");if(box)box.classList.add("now");
+  const sc=x.el.closest(".sc");if(!sc||sc.scrollHeight<=sc.clientHeight+4)return;
+  const r=x.el.getBoundingClientRect(),s=sc.getBoundingClientRect();
+  if(r.top<s.top+16||r.bottom>s.bottom-60)sc.scrollTo({top:sc.scrollTop+r.top-s.top-s.height*.28,behavior:calm.matches?"auto":"smooth"});
 }
 function listen(c){
   const same=ear&&ear.c===c;hush();if(same)return;
-  const L=script(c);if(!L.length)return;const e=ear={c,i:-1};c.classList.add("tell");
+  const d=item(c.dataset.k),L=SAY.lines(d),at=VO[SAY.id(L)];if(!L.length||(!at&&!VOICE))return;
+  dress(c,L);const e=ear={c,L,i:-1};c.classList.add("tell");
   const b=c.querySelector(".ls");b.setAttribute("aria-pressed","true");b.setAttribute("aria-label","Stop listening");
-  const step=i=>{
-    if(ear!==e)return;clearTimeout(e.to);if(i>=L.length){hush();return}
-    e.i=i;const x=L[i],u=new SpeechSynthesisUtterance(x.t),v=voiceFor(x.lang);u.lang=v?v.lang.replace("_","-"):x.lang;if(v)u.voice=v;u.rate=x.lang==="en-IN"?.96:.85;
-    let done=false;const go=()=>{if(!done){done=true;step(i+1)}};
-    e.go=go;e.on=false;e.still=0;u.onstart=()=>{e.on=true};
-    u.onend=go;u.onerror=ev=>{if(ear!==e)return;if(ev.error==="not-allowed"){hush();toast("Tap once more to listen")}else go()};
-    if(!x.el.classList.contains("now")){
-      c.querySelectorAll(".now").forEach(y=>y.classList.remove("now"));x.el.classList.add("now");
-      const sc=x.el.closest(".sc");if(sc){const top=x.el.getBoundingClientRect().top-sc.getBoundingClientRect().top;if(top<8||top+Math.min(x.el.offsetHeight,sc.clientHeight*.6)>sc.clientHeight-50)sc.scrollTo({top:sc.scrollTop+top-20,behavior:calm.matches?"auto":"smooth"})}
-    }
-    e.u=u;speechSynthesis.speak(u);
-    /* Some phones forget to say that they have finished. */
-    const late=()=>{if(ear!==e||done)return;if(!speechSynthesis.speaking&&!speechSynthesis.pending)go();else e.to=setTimeout(late,1500)};e.to=setTimeout(late,2500+x.t.length*90);
-  };
-  step(0);
+  if(at)recorded(e,at,d);else spoken(e);
   /* Swiping to another reel, to the other side or home stops the voice. */
-  e.iv=setInterval(()=>{if(!home.classList.contains("gone")||here()!==c){hush();return}
-    if(e.on&&!speechSynthesis.speaking&&!speechSynthesis.pending){if(++e.still>3)e.go()}else e.still=0},250);
+  e.iv=setInterval(()=>{if(ear===e&&(!home.classList.contains("gone")||here()!==c))hush()},250);
   if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{if(ear===e)wake=w;else w.release()}).catch(()=>{});
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ear)try{speechSynthesis.resume()}catch{}});
+function recorded(e,at,d){
+  e.rec=true;tape=tape||new Audio();tape.preload="auto";tape.src="voice/"+SAY.id(e.L)+".mp3";
+  const lost=()=>{if(ear!==e)return;tape.onended=tape.onerror=null;if(!VOICE){hush();toast("No internet for the voice right now");return}e.rec=false;e.i=-1;spoken(e)};
+  tape.onended=()=>{if(ear===e)hush()};tape.onerror=lost;
+  tape.play().catch(x=>{if(ear!==e||x.name==="AbortError")return;if(x.name==="NotAllowedError"){hush();toast("Tap once more to listen")}else lost()});
+  const tick=()=>{if(ear!==e||!e.rec)return;let i=-1;if(tape.currentTime>0)while(i+1<at.length&&at[i+1]<=tape.currentTime+.08)i++;if(i>=0)glowOn(e,i);e.raf=requestAnimationFrame(tick)};tick();
+  if(navigator.mediaSession)try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:d.title||d.who,artist:d.title?d.who:"Satsang",album:"Satsang",artwork:[{src:"circle-512.png",sizes:"512x512",type:"image/png"}]});
+    navigator.mediaSession.playbackState="playing";
+    navigator.mediaSession.setActionHandler("pause",()=>tape.pause());navigator.mediaSession.setActionHandler("play",()=>{if(ear&&ear.rec)tape.play()});
+  }catch{}
+}
+function spoken(e){
+  const L=e.L,step=i=>{
+    if(ear!==e)return;clearTimeout(e.to);if(i>=L.length){hush();return}
+    const x=L[i],v=voiceFor(x.lang);if(!x.lang.startsWith("en")&&!v){step(i+1);return}
+    const u=new SpeechSynthesisUtterance(x.t);u.lang=v?v.lang.replace("_","-"):x.lang;if(v)u.voice=v;u.rate=x.lang==="en-IN"?.95:.85;
+    let done=false;const go=()=>{if(!done){done=true;step(i+1)}};glowOn(e,i);
+    u.onend=go;u.onerror=ev=>{if(ear!==e)return;if(ev.error==="not-allowed"){hush();toast("Tap once more to listen")}else go()};
+    e.u=u;let on=false;u.onstart=()=>{on=true};speechSynthesis.speak(u);
+    /* Some phones forget to say that they have finished. */
+    let still=0,n=0;const late=()=>{if(ear!==e||done)return;const idle=!speechSynthesis.speaking&&!speechSynthesis.pending;n++;still=idle&&(on||n>24)?still+1:0;if(still>3)go();else e.to=setTimeout(late,250)};e.to=setTimeout(late,250);
+  };
+  step(0);
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ear&&!ear.rec)try{speechSynthesis.resume()}catch{}});
 addEventListener("pagehide",hush);
 /* ===== His taste. Liked and saved counts most, then saved, then liked; a reel he only swiped past counts slightly against its kind.
    Each reel is compared by who, by form (letter, interview, quote...) and by what it is about. All of it stays on this device. */
