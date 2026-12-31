@@ -147,6 +147,11 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ic:active{transform:scale(.88)}
 .sv[aria-pressed=true],.lk[aria-pressed=true]{background:var(--acc);color:#1d1d1f}.sv[aria-pressed=true] svg,.lk[aria-pressed=true] svg{fill:currentColor}
+.ls .i2{display:none}.ls[aria-pressed=true]{background:var(--acc);color:#1d1d1f}.ls[aria-pressed=true] .i1{display:none}.ls[aria-pressed=true] .i2{display:block;fill:currentColor}
+.tell :is(h2,.src,.bd p,blockquote,.facts tr,.orig,.q,.id,.take b,.take span){opacity:.5;transition:opacity .35s}
+.tell .now:is(h2,.src,p,blockquote,tr,.id,.take),.tell .now.take :is(b,span){opacity:1}
+@media(max-width:400px){.ft{gap:7px}.ft .ic{width:44px;height:44px}}
+@media(max-width:350px){.ft{gap:5px}.ft .count{font-size:12px;margin-left:2px}}
 .ic.bump svg{animation:bump .5s var(--pop)}
 @keyframes bump{0%{transform:scale(.5)}45%{transform:scale(1.18)}100%{transform:none}}
 .end .in{justify-content:center;align-items:center;text-align:center;gap:14px}
@@ -276,6 +281,7 @@ const srcOf=w=>SRC[w]||(w.includes("Upanishad")?"उपनिषद्":w.includ
 const CS=(typeof CASE!=="undefined"?CASE:{}),CS2=(typeof CASE2!=="undefined"?CASE2:{});
 /* All versions of a case: the first one, then the same lesson in other situations. */
 const vers=k=>CS[k]?[CS[k],...(CS2[k]||[])]:[];
+const VOICE="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
 const DATA={b:B,s:S,d:(typeof DAILY!=="undefined"?DAILY:[])};
 const fmtDay=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -347,9 +353,9 @@ function doors(){
   document.getElementById("nb").textContent=`${left("b")} new this month`;
   document.getElementById("ns").textContent=`${left("s")} new this month`;
 }
-const I={heart:'<svg viewBox="0 0 24 24"><path d="M12 20.300s-7.800-4.700-7.800-10.500A4.400 4.400 0 0 1 12 7.100a4.400 4.400 0 0 1 7.800 2.700c0 5.800-7.800 10.500-7.800 10.500z"/></svg>',star:'<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.600 9.700l5.800-.8z"/></svg>',copy:'<svg viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="3"/><path d="M15.500 5.200A2.700 2.700 0 0 0 13 3.500H6.500a3 3 0 0 0-3 3V13a2.700 2.700 0 0 0 1.700 2.500"/></svg>'};
+const I={ear:'<svg class="i1" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400"/></svg><svg class="i2" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',heart:'<svg viewBox="0 0 24 24"><path d="M12 20.300s-7.800-4.700-7.800-10.500A4.400 4.400 0 0 1 12 7.100a4.400 4.400 0 0 1 7.800 2.700c0 5.800-7.800 10.500-7.800 10.500z"/></svg>',star:'<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.600 9.700l5.800-.8z"/></svg>',copy:'<svg viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="3"/><path d="M15.500 5.200A2.700 2.700 0 0 0 13 3.500H6.500a3 3 0 0 0-3 3V13a2.700 2.700 0 0 0 1.700 2.500"/></svg>'};
 const FR='<i class="fr"></i>';
-const foot=(k,on,n,total)=>`<div class="ft"><span class="count">${n} / ${total} · <a href="credits.html">Photo credits</a></span>
+const foot=(k,on,n,total)=>`<div class="ft"><span class="count">${n} / ${total} · <a href="credits.html">Photo credits</a></span>${VOICE?`<button class="ic ls" aria-pressed="false" aria-label="Listen to this reel">${I.ear}</button>`:""}
   <button class="ic cp" aria-label="Copy">${I.copy}</button><button class="ic lk" aria-pressed="${liked.includes(k)}" aria-label="Like">${I.heart}</button><button class="ic sv" aria-pressed="${on}" aria-label="Save">${I.star}</button></div>`;
 const takeOf=(d,l)=>`<p class="take pane">${FR}<b>${l||"Carry into today"}</b><span>${esc(d.take)}</span></p>`;
 const shell=(cls,k,d,inner,on,n,total)=>{const[m,i]=k.split(":"),s=m==="s"||d.feed==="s";return `<article class="card ${s?"s":"b"} ${cls}" data-k="${k}" data-bg="${photoFor(m,+i)}"><div class="in">${inner}</div>${foot(k,on,n,total)}</article>`};
@@ -395,6 +401,69 @@ function mixCases(order,info){
     out.push(g);n+=len;c+=cs}
   return out;
 }
+/* ===== Listen: the phone's own voice reads the whole reel aloud. Works without internet and costs nothing. */
+const UNIT={K:"thousand",M:"million",B:"billion"};
+const cash=name=>(_,n,to,u)=>n+(to?" to "+to:"")+(u?" "+(UNIT[u]||u):"")+" "+name;
+const say=t=>String(t)
+  .replace(/₹\s?(\d[\d,]*(?:\.\d+)?)(?:\s?[–-]\s?₹?(\d[\d,]*(?:\.\d+)?))?(?:\s?(lakh crore|lakh|crore|trillion|billion|million|[KMB])\b)?/g,cash("rupees"))
+  .replace(/\$\s?(\d[\d,]*(?:\.\d+)?)(?:\s?[–-]\s?\$?(\d[\d,]*(?:\.\d+)?))?(?:\s?(trillion|billion|million|[KMB])\b)?/g,cash("dollars"))
+  .replace(/(\d[\d,.]*)\+/g,"more than $1").replace(/~\s?/g,"about ").replace(/\s?→\s?/g," to ").replace(/\s?×\s?/g," times ").replace(/\s?÷\s?/g," divided by ").replace(/\s?≈\s?/g," is about ").replace(/\s=\s/g," equals ").replace(/\s−\s/g," minus ").replace(/−(\d)/g,"minus $1").replace(/\s\+\s/g," plus ").replace(/\s@\s/g," at ")
+  .replace(/(\d)\s?[–-]\s?(\d)/g,"$1 to $2").replace(/\s[—–]\s/g,", ").replace(/ · /g,", ").replace(/\bMT\b/g,"metric tonnes").replace(/[“”"↓✓]/g,"").replace(/\s+/g," ").replace(/([.!?])\.+/g,"$1").trim();
+const SCRIPT=[[/[\u0900-\u097F]/,"hi-IN"],[/[\u0A00-\u0A7F]/,"pa-IN"],[/[\u0B80-\u0BFF]/,"ta-IN"],[/[\u0980-\u09FF]/,"bn-IN"],[/[\u0A80-\u0AFF]/,"gu-IN"],[/[\u0C80-\u0CFF]/,"kn-IN"],[/[\u0C00-\u0C7F]/,"te-IN"],[/[\u0600-\u06FF]/,"ar-SA"],[/[\u0590-\u05FF]/,"he-IL"],[/[\u4E00-\u9FFF]/,"zh-CN"]];
+const voices=()=>{try{return speechSynthesis.getVoices()}catch{return[]}};if(VOICE)voices();
+function voiceFor(lang){
+  const L=lang.slice(0,2),want=voices().filter(v=>v.lang.replace("_","-").toLowerCase().startsWith(L));
+  const pts=v=>{const l=v.lang.replace("_","-");return (l===lang?6:l==="en-GB"?3:0)+(/enhanced|premium|natural|neural|siri/i.test(v.name)?3:0)+(/google/i.test(v.name)?1:0)+(v.localService?1:0)+(v.default?1:0)};
+  return want.sort((a,b)=>pts(b)-pts(a))[0]||null;
+}
+/* What is read, in the order it stands on the card, with the part of the card it belongs to. */
+function script(c){
+  const d=item(c.dataset.k),out=[],q=s=>c.querySelector(s),add=(t,el,lang)=>{if(t&&el)out.push({t:lang?t:say(t),el,lang:lang||"en-IN"})};
+  if(d.page){
+    add(d.title+".",q("h2"));add(d.who+". "+d.book+".",q(".src"));
+    c.querySelectorAll(".bd p").forEach((p,i)=>add(d.body[i],p));add(d.quote,q("blockquote"));
+    if(d.facts)c.querySelectorAll(".facts tr").forEach((r,i)=>add(d.facts[i][0]+": "+d.facts[i][1]+".",r));
+  }else{
+    if(d.orig){const s=SCRIPT.find(x=>x[0].test(d.orig));if(s&&voiceFor(s[1]))add(d.orig.replace(/[।॥|]+/g,". "),q(".orig"),s[1])}
+    add(d.q,q(".q"));add(d.who+(d.ctx?". "+d.ctx:"")+".",q(".id"));
+  }
+  const tk=q(".take");if(tk)add(tk.querySelector("b").textContent+": "+d.take,tk);
+  /* Short pieces: phones stop in the middle of long ones. */
+  return out.flatMap(x=>(x.t.match(/[^.!?;:]+[.!?;:]*["')]*\s*/g)||[x.t]).reduce((a,s)=>{if(a.length&&(a[a.length-1]+s).length<170)a[a.length-1]+=s;else a.push(s);return a},[]).filter(s=>/[^\s.,;:!?]/.test(s)).map(t=>({t:t.trim(),el:x.el,lang:x.lang})));
+}
+let ear=null,wake=null;
+function hush(){
+  if(!ear)return;const e=ear;ear=null;clearInterval(e.iv);clearTimeout(e.to);try{speechSynthesis.cancel()}catch{}
+  e.c.classList.remove("tell");e.c.querySelectorAll(".now").forEach(x=>x.classList.remove("now"));
+  const b=e.c.querySelector(".ls");if(b){b.setAttribute("aria-pressed","false");b.setAttribute("aria-label","Listen to this reel")}
+  if(wake){wake.release().catch(()=>{});wake=null}
+}
+function listen(c){
+  const same=ear&&ear.c===c;hush();if(same)return;
+  const L=script(c);if(!L.length)return;const e=ear={c,i:-1};c.classList.add("tell");
+  const b=c.querySelector(".ls");b.setAttribute("aria-pressed","true");b.setAttribute("aria-label","Stop listening");
+  const step=i=>{
+    if(ear!==e)return;clearTimeout(e.to);if(i>=L.length){hush();return}
+    e.i=i;const x=L[i],u=new SpeechSynthesisUtterance(x.t),v=voiceFor(x.lang);u.lang=v?v.lang.replace("_","-"):x.lang;if(v)u.voice=v;u.rate=x.lang==="en-IN"?.96:.85;
+    let done=false;const go=()=>{if(!done){done=true;step(i+1)}};
+    e.go=go;e.on=false;e.still=0;u.onstart=()=>{e.on=true};
+    u.onend=go;u.onerror=ev=>{if(ear!==e)return;if(ev.error==="not-allowed"){hush();toast("Tap once more to listen")}else go()};
+    if(!x.el.classList.contains("now")){
+      c.querySelectorAll(".now").forEach(y=>y.classList.remove("now"));x.el.classList.add("now");
+      const sc=x.el.closest(".sc");if(sc){const top=x.el.getBoundingClientRect().top-sc.getBoundingClientRect().top;if(top<8||top+Math.min(x.el.offsetHeight,sc.clientHeight*.6)>sc.clientHeight-50)sc.scrollTo({top:sc.scrollTop+top-20,behavior:calm.matches?"auto":"smooth"})}
+    }
+    e.u=u;speechSynthesis.speak(u);
+    /* Some phones forget to say that they have finished. */
+    const late=()=>{if(ear!==e||done)return;if(!speechSynthesis.speaking&&!speechSynthesis.pending)go();else e.to=setTimeout(late,1500)};e.to=setTimeout(late,2500+x.t.length*90);
+  };
+  step(0);
+  /* Swiping to another reel, to the other side or home stops the voice. */
+  e.iv=setInterval(()=>{if(!home.classList.contains("gone")||here()!==c){hush();return}
+    if(e.on&&!speechSynthesis.speaking&&!speechSynthesis.pending){if(++e.still>3)e.go()}else e.still=0},250);
+  if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{if(ear===e)wake=w;else w.release()}).catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ear)try{speechSynthesis.resume()}catch{}});
+addEventListener("pagehide",hush);
 /* ===== His taste. Liked and saved counts most, then saved, then liked; a reel he only swiped past counts slightly against its kind.
    Each reel is compared by who, by form (letter, interview, quote...) and by what it is about. All of it stays on this device. */
 const worth=k=>{const l=liked.includes(k),s=saved.includes(k);return l&&s?5:s?3:l?2:0};
@@ -633,6 +702,7 @@ pager.addEventListener("click",async e=>{
   const g=e.target.closest("[data-tab-go]");if(g){show(g.dataset.tabGo,"tap");return}
   const c=e.target.closest(".card[data-k]");if(!c)return;
   const k=c.dataset.k,[m,i]=k.split(":"),d=DATA[m][+i];
+  if(e.target.closest(".ls")){haptic();listen(c);return}
   if(e.target.closest(".lk")){
     liked=liked.includes(k)?liked.filter(x=>x!==k):[k,...liked];ls.set("satsang.liked",liked);tasteOld[sideOf(k)]=true;
     const on=liked.includes(k);haptic();for(const f of Object.values(FE)){const x=f.querySelector(`.card[data-k="${k}"] .lk`);if(x)x.setAttribute("aria-pressed",on)}
