@@ -40,7 +40,7 @@ function write(s){
 const same=(a,b)=>JSON.stringify(norm(a))===JSON.stringify(norm(b));
 const norm=s=>{if(!s)return null;const so=x=>Array.isArray(x)?x.slice().sort():x&&typeof x==="object"?Object.fromEntries(Object.keys(x).sort().map(k=>[k,so(x[k])])):x;return so(s)};
 /* Everything of the last person leaves the phone when they sign out, also the birthday highlights. */
-function wipe(){for(const k of [...KEYS,"meta","me","uid","asklogin"])try{localStorage.removeItem(P+k)}catch{}}
+function wipe(){for(const k of [...KEYS,"meta","me","uid"])try{localStorage.removeItem(P+k)}catch{}}
 
 /* ---------- Talking to the account ---------- */
 let auth=null,db=null,user=null,busy=null,timer=0,off=null,pending=false,state="";
@@ -75,7 +75,7 @@ const ERR=c=>/invalid-credential|wrong-password|user-not-found/.test(c)?"Email o
 function draw(){
   pill.textContent=user?(user.email||"?")[0].toUpperCase():"Sign in";pill.setAttribute("aria-label",user?"Your account":"Sign in");pill.classList.toggle("own",!!user);
   el.innerHTML=user?`<div class="box"><h2>Your account</h2><p class="em"></p><p class="st"></p><p class="nt">Sign in with this email on any phone and your likes, saves and tests are there.</p><button class="qn" data-x="close">Done</button><button class="tx" data-x="out">Sign out</button><button class="tx" data-x="del">Delete my account and data</button><p class="er" role="status"></p></div>`
-  :`<div class="box"><h2>Your Satsang, on every phone</h2><p class="nt">Sign in once. Your likes, saves, reading and tests are kept in your own account, and the reels follow your own taste.</p><form><input type="email" name="e" autocomplete="username" placeholder="Email" aria-label="Email" required><input type="password" name="p" autocomplete="current-password" placeholder="Password (6 characters or more)" aria-label="Password" minlength="6" required><button class="qn" type="submit">Sign in</button></form><button class="gbtn" data-x="new">Create an account</button><button class="tx" data-x="forgot">Forgot password</button><button class="tx" data-x="later">Not now</button><p class="er" role="status"></p></div>`;
+  :`<div class="box"><h2>Welcome to Satsang</h2><p class="nt">Sign in once and stay signed in. Your likes, saves and tests are kept in your own account, and the reels follow your own taste, on any phone.</p><form><input type="email" name="e" autocomplete="username" placeholder="Email" aria-label="Email" required><input type="password" name="p" autocomplete="current-password" placeholder="Password (6 characters or more)" aria-label="Password" minlength="6" required><button class="qn" type="submit">Sign in</button></form><button class="gbtn" data-x="new">Create an account</button><button class="tx" data-x="forgot">Forgot password</button><p class="er" role="status"></p></div>`;
   if(user){el.querySelector(".em").textContent=user.email;say(state)}
 }
 const open=()=>{draw();el.classList.add("on")},close=()=>el.classList.remove("on");
@@ -91,10 +91,9 @@ async function enterWith(create){
 el.addEventListener("submit",e=>{e.preventDefault();enterWith(false)});
 let sure=0;
 el.addEventListener("click",async e=>{
-  if(e.target===el){put("asklogin",1);close();return}
+  if(e.target===el){if(user)close();return}
   const b=e.target.closest("[data-x]");if(!b)return;const x=b.dataset.x;
   if(x==="close")close();
-  if(x==="later"){put("asklogin",1);close()}
   if(x==="new")enterWith(true);
   if(x==="forgot"){const m=el.querySelector("form").e.value.trim();if(!m){msg("Type your email above first.");return}try{await auth.sendPasswordResetEmail(m)}catch(z){if(/network|invalid-email/.test(z.code||"")){msg(ERR(z.code));return}}msg("If this email has an account, a link to set a new password is on its way.")}
   if(x==="out"){msg("Saving…");if(!await sync()){msg("No internet, so your last taps aren't saved yet. Try again when you're online.");return}user=null;await auth.signOut();wipe();location.reload()}
@@ -106,7 +105,8 @@ async function start(cfg){
   document.getElementById("home").append(pill);document.body.append(el);
   const uid=get("uid",null);if(uid)user={uid:uid.id,email:uid.email};draw();const known=!!user;user=null;
   pill.onclick=e=>{e.stopPropagation();open()};
-  if(!known&&!get("asklogin",0))setTimeout(()=>{if(!user&&idleNow())open()},2600);
+  /* Log in first, then use. Someone who has signed in on this phone before goes straight in, also without internet. */
+  if(!known)open();
   try{
     if(!window.firebase){await js(FBV+"firebase-app-compat.js");await Promise.all([js(FBV+"firebase-auth-compat.js"),js(FBV+"firebase-firestore-compat.js")])}
     firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
