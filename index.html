@@ -159,6 +159,22 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 .toast{white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* ---------- Account ---------- */
+.acctpill{position:absolute;z-index:2;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);height:44px;min-width:44px;padding:0 18px;border-radius:22px;font-size:15px;font-weight:600;color:#fff;background:rgba(20,20,22,.72);box-shadow:var(--edge)}
+.acctpill.own{padding:0}
+.acct{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .3s,visibility .3s}
+.acct.on{opacity:1;pointer-events:auto;visibility:visible}
+.acct .box{width:min(480px,100%);max-height:94%;overflow-y:auto;padding:26px 22px calc(20px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:#1c1c1e;box-shadow:var(--edge);display:flex;flex-direction:column;gap:12px;transform:translateY(40px);transition:transform .45s var(--spring);--acc:#ffd60a;--qi:#1d1d1f}
+.acct.on .box{transform:none}
+.acct h2{margin:0;font:700 26px/1.15 var(--sfd);letter-spacing:-.028em}
+.acct p{margin:0}.acct .nt,.acct .st{font-size:15px;color:var(--ink2)}.acct .em{font-weight:600;overflow-wrap:anywhere}
+.acct form{display:grid;gap:10px;margin-top:4px}
+.acct input{width:100%;height:54px;padding:0 16px;border:0;border-radius:16px;font:400 17px/1 var(--sf);color:var(--ink);background:rgba(255,255,255,.1);box-shadow:var(--edge);-webkit-appearance:none;appearance:none}
+.acct input::placeholder{color:rgba(245,245,247,.62)}
+.acct input:focus{outline:2px solid #ffd60a;outline-offset:1px}
+.acct .tx{min-height:44px;font-size:15px;color:var(--ink2)}
+.acct .er{min-height:21px;font-size:15px;font-weight:600;text-align:center}
+
 /* ---------- Practice test: a page in the feed. Until it is finished, nothing after it shows ---------- */
 .qcard.gate~*{display:none}
 .card.qcard{--qi:#1d1d1f;padding:calc(66px + env(safe-area-inset-top)) 0 0;background:radial-gradient(130% 48% at 50% -8%,#4a3c05 0,#141414 62%,#000 100%)}
@@ -275,7 +291,7 @@ const CS=(typeof CASE!=="undefined"?CASE:{}),CS2=(typeof CASE2!=="undefined"?CAS
 const vers=k=>CS[k]?[CS[k],...(CS2[k]||[])]:[];
 const DATA={b:B,s:S,d:(typeof DAILY!=="undefined"?DAILY:[])};
 const fmtDay=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
-const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}dispatchEvent(new Event("satsang"))}};
 const now=new Date(),MONTH=now.getFullYear()+"-"+(now.getMonth()+1);
 const TODAY=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
 const MONTHNAME=now.toLocaleString("en-IN",{month:"long"});
@@ -659,6 +675,7 @@ const h=location.hash.slice(1);
 if(h==="billionaire")enter("b");else if(h==="spiritual")enter("s");else if(h==="saved")enter("saved");
 }
 </script>
+<script src="sync.js?v=1"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__rl&&!document.getElementById('home').classList.contains('gone')){window.__rl=1;location.reload()}});</script>
 </body>
 </html>

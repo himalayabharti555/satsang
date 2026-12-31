@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each person can read and change only their own Satsang. Everything else is closed.
+    match /users/{uid}/satsang/state {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['s', 't'])
+        && request.resource.data.s is string && request.resource.data.s.size() < 600000
+        && request.resource.data.t is number;
+    }
+  }
+}
