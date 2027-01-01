@@ -42,16 +42,16 @@ a{color:inherit}
 .wm2 span{display:inline-block}
 .ask{margin:10px 0 0;font-size:clamp(15px,4.1vw,18px);font-weight:500;color:#ffd9a8}
 .stage{position:relative;flex:none;width:min(88vw,45svh,440px);aspect-ratio:342/388}
-.sit{position:absolute;width:39.8%;aspect-ratio:1;border-radius:50%;color:#fff;transition:transform .4s var(--spring)}
-.sit i{position:absolute;inset:0;border-radius:50%;background:center/cover;box-shadow:0 0 0 1.5px rgba(255,190,120,.6);overflow:hidden}
-.sit i::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(10,5,2,.54)}
-.sit b{position:relative;display:block;font:600 clamp(13px,min(4.4vw,2.25svh),21px)/1.2 var(--sf);letter-spacing:-.02em}
-.sit small{position:relative;display:block;margin-top:2px;font-size:clamp(11.500px,min(3.2vw,1.65svh),15px);font-weight:500;color:#f6e7d6}
-.sit:active{transform:scale(.94)}
-.sit.b{left:0;top:0}.sit.s{right:0;top:0}.sit.m{left:0;bottom:0}.sit.h{right:0;bottom:0}
-.sit.b i{background-image:url(img/home-b.jpg)}.sit.s i{background-image:url(img/home-s.jpg)}.sit.m i{background-image:url(img/home-m.jpg)}.sit.h i{background-image:url(img/home-h.jpg)}
-.sit.x{width:38.6%;left:30.7%;top:32.9%;background:#ffb547;color:#2a1204;box-shadow:0 0 0 6px #150b05,0 0 60px rgba(255,170,70,.42)}
-.sit.x b{font:700 clamp(20px,min(7vw,3.6svh),34px)/1.1 var(--sfd);letter-spacing:-.03em}.sit.x small{color:#2a1204;font-weight:600}
+.seat{position:absolute;width:39.8%;aspect-ratio:1;border-radius:50%;color:#fff;transition:transform .4s var(--spring)}
+.seat i{position:absolute;inset:0;border-radius:50%;background:center/cover;box-shadow:0 0 0 1.5px rgba(255,190,120,.6);overflow:hidden}
+.seat i::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(10,5,2,.54)}
+.seat b{position:relative;display:block;font:600 clamp(13px,min(4.4vw,2.25svh),21px)/1.2 var(--sf);letter-spacing:-.02em}
+.seat small{position:relative;display:block;margin-top:2px;font-size:clamp(11.500px,min(3.2vw,1.65svh),15px);font-weight:500;color:#f6e7d6}
+.seat:active{transform:scale(.94)}
+.seat.b{left:0;top:0}.seat.s{right:0;top:0}.seat.m{left:0;bottom:0}.seat.h{right:0;bottom:0}
+.seat.b i{background-image:url(img/home-b.jpg)}.seat.s i{background-image:url(img/home-s.jpg)}.seat.m i{background-image:url(img/home-m.jpg)}.seat.h i{background-image:url(img/home-h.jpg)}
+.seat.x{width:38.6%;left:30.7%;top:32.9%;background:#ffb547;color:#2a1204;box-shadow:0 0 0 6px #150b05,0 0 60px rgba(255,170,70,.42)}
+.seat.x b{font:700 clamp(20px,min(7vw,3.6svh),34px)/1.1 var(--sfd);letter-spacing:-.03em}.seat.x small{color:#2a1204;font-weight:600}
 .ring0{position:absolute;left:3.2%;top:8.8%;width:93.600%;height:auto;animation:turn 90s linear infinite}
 #home.gone .ring0{animation:none}
 @keyframes turn{to{transform:rotate(360deg)}}
@@ -63,7 +63,7 @@ a{color:inherit}
 @media(max-height:620px){#home{gap:6px;padding-bottom:14px}.tg.en{display:none}}
 #home.play .wm2 span{animation:letter .9s var(--spring) both}
 #home.play .ask{animation:up .8s .5s var(--spring) both}
-#home.play .sit{animation:seat .9s var(--spring) both}#home.play .sit.x{animation-delay:.25s}#home.play .sit.b{animation-delay:.4s}#home.play .sit.s{animation-delay:.48s}#home.play .sit.h{animation-delay:.56s}#home.play .sit.m{animation-delay:.64s}
+#home.play .seat{animation:seat .9s var(--spring) both}#home.play .seat.x{animation-delay:.25s}#home.play .seat.b{animation-delay:.4s}#home.play .seat.s{animation-delay:.48s}#home.play .seat.h{animation-delay:.56s}#home.play .seat.m{animation-delay:.64s}
 #home.play .tg{animation:up .9s .85s var(--spring) both}
 .wipe{position:fixed;inset:0;z-index:6;pointer-events:none;background:#150b05 center/cover}
 .wipe.x{background:#ffb547}
@@ -270,11 +270,11 @@ addEventListener("load",()=>setTimeout(()=>document.documentElement.classList.re
   <div class="hd"><h1 class="wm2" aria-label="Satsang"><span style="animation-delay:0.10s">S</span><span style="animation-delay:0.17s">a</span><span style="animation-delay:0.24s">t</span><span style="animation-delay:0.31s">s</span><span style="animation-delay:0.38s">a</span><span style="animation-delay:0.45s">n</span><span style="animation-delay:0.52s">g</span></h1><p class="ask">Who do you want to sit with today?</p></div>
   <div class="stage">
     <svg class="ring0" viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="150" fill="none" stroke="#ffb066" stroke-opacity=".7" stroke-width="2.500" stroke-linecap="round" stroke-dasharray=".1 14.900"/></svg>
-    <button class="sit x" data-go="x" aria-label="Mix, reels from all topics"><b>Mix</b><small>all of them</small></button>
-    <button class="sit b" data-go="b" aria-label="Enter Billionaires"><i></i><b>Billionaires</b><small id="nb"></small></button>
-    <button class="sit s" data-go="s" aria-label="Enter Yogis"><i></i><b>Yogis</b><small id="ns"></small></button>
-    <button class="sit m" data-go="m" aria-label="Enter Motivation and discipline"><i></i><b>Motivation</b><small id="nm"></small></button>
-    <button class="sit h" data-go="h" aria-label="Enter Health and fitness"><i></i><b>Health</b><small id="nh"></small></button>
+    <button class="seat x" data-go="x" aria-label="Mix, reels from all topics"><b>Mix</b><small>all of them</small></button>
+    <button class="seat b" data-go="b" aria-label="Enter Billionaires"><i></i><b>Billionaires</b><small id="nb"></small></button>
+    <button class="seat s" data-go="s" aria-label="Enter Yogis"><i></i><b>Yogis</b><small id="ns"></small></button>
+    <button class="seat m" data-go="m" aria-label="Enter Motivation and discipline"><i></i><b>Motivation</b><small id="nm"></small></button>
+    <button class="seat h" data-go="h" aria-label="Enter Health and fitness"><i></i><b>Health</b><small id="nh"></small></button>
   </div>
   <div class="vs"><p class="tg hi" lang="hi">बिनु सतसंग बिबेक न होई ।<br>राम कृपा बिनु सुलभ न सोई ॥</p><p class="tg en">Without satsang there is no discernment, and satsang itself is not easily found without grace.</p><p class="tg cr">Goswami Tulsidas ji, Ramcharitmanas</p></div>
 </section>
@@ -801,7 +801,7 @@ function enter(m){app.hidden=false;show(m);home.classList.add("gone");feed.focus
 /* Opening: the circle he taps grows until its picture fills the screen, then the reels come forward. */
 function dive(m){
   if(calm.matches||!home.animate){enter(m);return}
-  const b=document.querySelector(`.sit.${m}`),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),w=document.createElement("div");
+  const b=document.querySelector(`.seat.${m}`),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),w=document.createElement("div");
   w.className="wipe "+m;if(m!==MIX)w.style.backgroundImage=`url(img/home-${m}.jpg)`;home.after(w);
   w.animate([{clipPath:`circle(${r.width/2}px at ${x}px ${y}px)`},{clipPath:`circle(${far}px at ${x}px ${y}px)`}],{duration:420,easing:"cubic-bezier(.32,.72,0,1)",fill:"both"});
   setTimeout(()=>{home.classList.add("dive");enter(m);setTimeout(()=>home.classList.remove("dive"),60);pager.classList.add("enter");setTimeout(()=>pager.classList.remove("enter"),600);
