@@ -17,13 +17,13 @@ OV_DEAD = [False]
 def openverse(q, lic="cc0,pdm,by"):
     if OV_DEAD[0]: return []
     qs = urllib.parse.urlencode({"q": q, "license": lic, "page_size": 20, "mature": "false"})
-    for attempt in range(2):
+    for attempt in range(4):
         try:
             r = json.loads(get("https://api.openverse.org/v1/images/?" + qs))["results"]
             return [{"url": x["url"], "title": x.get("title"), "creator": x.get("creator"), "license": x.get("license"), "license_url": x.get("license_url"), "source": x.get("foreign_landing_url")} for x in r]
         except Exception as e:
-            log("openverse fail", q, attempt, e); time.sleep(6)
-    OV_DEAD[0] = True; return []
+            log("openverse fail", q, attempt, e); time.sleep(70)
+    return []
 def commons(q, kind="unrestricted"):
     qs = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrsearch": q + " filetype:bitmap haslicense:" + kind, "gsrnamespace": 6, "gsrlimit": 50,
         "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 1600})
@@ -71,7 +71,7 @@ for key, q in THEMES.items():
         except Exception: pass
     res = []
     for q2 in ALT[key]:
-        res += openverse(q2); time.sleep(4)
+        res += openverse(q2); time.sleep(9)
     for c in CAT.get(key, []):
         res += category(c)[:14]; time.sleep(1)
     seen = set(have); res = [r for r in res if not (r["source"] in seen or seen.add(r["source"]))]
