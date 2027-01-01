@@ -40,3 +40,18 @@ img fail m-rope HTTP Error 403: Forbidden
 img fail m-rope HTTP Error 403: Forbidden
 m-rope 22 from 28
 openverse fail boxing ring empty 0 HTTP Error 429: Too Many Requests
+openverse fail boxing ring empty 1 HTTP Error 429: Too Many Requests
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
+img fail m-boxing HTTP Error 403: Forbidden
