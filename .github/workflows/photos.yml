@@ -24,7 +24,7 @@ jobs:
           python -u scripts/fetch_photos.py &
           pid=$!
           while kill -0 $pid 2>/dev/null; do
-            sleep 90
+            sleep 45
             git add cand && git commit -qm "Photo candidates (batch)" || true
             git pull -q --rebase origin main && git push -q origin HEAD:main || true
           done

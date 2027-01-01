@@ -47,6 +47,19 @@ def commons(q, kind="unrestricted"):
         artist = re.sub("<[^>]+>", "", (md.get("Artist", {}) or {}).get("value", ""))[:80]
         out.append({"url": ii.get("thumburl") or ii.get("url"), "title": p.get("title"), "creator": artist, "license": lic, "license_url": (md.get("LicenseUrl", {}) or {}).get("value", ""), "source": ii.get("descriptionurl")})
     return out
+CAT = {"m-climb":["Mountaineering","Mountain peaks at sunrise"],"m-track":["Running tracks","All-weather running tracks"],"m-road":["Straight roads","Roads at sunrise"],"m-rope":["Climbing ropes","Ropes"],"m-boxing":["Boxing gloves","Boxing rings"],"m-notebook":["Notebooks","Desks"],"m-storm":["Storms at sea","Lighthouses in storms"],"m-forge":["Forges","Blacksmithing"],"m-steps":["Stone stairs","Mountain stairs"],"m-trail":["Hiking trails","Mountain paths"],"m-dawn":["Sunrises over cities","Dawn"],"m-tree":["Solitary trees","Trees on rocks"],
+"h-gym":["Dumbbells","Barbells","Kettlebells"],"h-veg":["Vegetables","Vegetable markets"],"h-fruit":["Fruit bowls","Fruit baskets"],"h-water":["Glasses of water","Drinking water"],"h-bed":["Bedrooms","Beds"],"h-park":["Park paths","Tree-lined paths"],"h-yoga":["Yoga mats"],"h-cycle":["Bicycle paths","Parked bicycles"],"h-pool":["Swimming pools","Swimming lanes"],"h-grain":["Lentils","Nuts (food)","Whole grain breads"],"h-shoes":["Running shoes","Sneakers"],"h-salad":["Salads","Porridge"]}
+def category(c):
+    qs = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "categorymembers", "gcmtitle": "Category:" + c, "gcmtype": "file", "gcmlimit": 60, "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 1600})
+    try: pages = json.loads(get("https://commons.wikimedia.org/w/api.php?" + qs)).get("query", {}).get("pages", {})
+    except Exception as e: log("category failed", c, e); return []
+    out = []
+    for p in pages.values():
+        ii = (p.get("imageinfo") or [{}])[0]; md = ii.get("extmetadata", {}); lic = (md.get("LicenseShortName", {}) or {}).get("value", ""); l = lic.lower()
+        if not (("cc0" in l) or ("public domain" in l) or l.startswith("pd") or (l.startswith("cc by") and "sa" not in l and "nc" not in l and "nd" not in l)): continue
+        if not re.search(r"\.jpe?g$", ii.get("url", ""), re.I): continue
+        out.append({"url": ii.get("thumburl") or ii.get("url"), "title": p.get("title"), "creator": re.sub("<[^>]+>", "", (md.get("Artist", {}) or {}).get("value", ""))[:80], "license": lic, "license_url": (md.get("LicenseUrl", {}) or {}).get("value", ""), "source": ii.get("descriptionurl")})
+    return out
 for key, q in THEMES.items():
     n = 10
     while os.path.exists(f"cand/{key}-{n+1}.jpg"): n += 1
@@ -58,8 +71,9 @@ for key, q in THEMES.items():
         except Exception: pass
     res = []
     for q2 in ALT[key]:
-        for kind in ("unrestricted", "attribution"):
-            res += commons(q2, kind); time.sleep(1)
+        res += openverse(q2); time.sleep(4)
+    for c in CAT.get(key, []):
+        res += category(c)[:14]; time.sleep(1)
     seen = set(have); res = [r for r in res if not (r["source"] in seen or seen.add(r["source"]))]
     thumbs, start = [], n
     for r in res:
@@ -82,4 +96,4 @@ for key, q in THEMES.items():
         sheet = Image.new("RGB", (cols * 180, rows * 240), "white")
         for i, t in enumerate(thumbs): sheet.paste(t, ((i % cols) * 180, (i // cols) * 240))
         sheet.save(f"cand/sheet-{key}-more.jpg", quality=80)
-    log(key, n, "from", len(res)); time.sleep(6)
+    log(key, n, "from", len(res)); time.sleep(1)
