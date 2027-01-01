@@ -34,6 +34,7 @@ a{color:inherit}
 
 /* ---------- Opening: the circle. Mix in the middle, the topics sit around it ---------- */
 #home{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;padding:calc(74px + env(safe-area-inset-top)) 24px calc(26px + env(safe-area-inset-bottom));background:#150b05;color:#fff;text-align:center;overflow:hidden;transition:opacity .45s ease,visibility .45s}
+.back #home{visibility:hidden;transition:none}
 #home.gone{opacity:0;pointer-events:none;visibility:hidden}
 #home.dive{transition:none}
 .hd{flex:none}
@@ -260,6 +261,9 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 @media(prefers-reduced-transparency:reduce){.glassy{background:#1c1c1e;-webkit-backdrop-filter:none;backdrop-filter:none}.fr{display:none}.pane{background:#1c1c1e}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.card:not(.on) .in>*{opacity:1;transform:none}}
 </style>
+<script>/* Open where he left off. Before anything is painted: was he in the middle of reading? A phone doesn't tell a web app whether he closed it or the phone did, so within a day it always goes back to his place. */
+try{const a=JSON.parse(localStorage.getItem("satsang.at")),live=sessionStorage.getItem("satsang.live");sessionStorage.setItem("satsang.live","1");if(a&&a.m&&!a.home&&(live||Date.now()-a.t<864e5)){window.RESUME=a;document.documentElement.classList.add("back")}}catch{}
+addEventListener("load",()=>setTimeout(()=>document.documentElement.classList.remove("back"),50))</script>
 </head>
 <body>
 <section id="home" class="play">
@@ -648,6 +652,8 @@ function render(){
     if(ld&&ld.series){const same=x=>x[0]===last[0]&&DATA[x[0]][x[1]].series===ld.series,nx=list.filter(x=>same(x)&&DATA[x[0]][x[1]].part>ld.part);list=[...nx,...list.filter(x=>!same(x))]}
     list=done.map(k=>{const[m,i]=k.split(":");return[m,+i]}).concat(list);back=done.length;
   }
+  /* The reel he was on is always there, even if it was read before the last test. */
+  const pk=pos[mode];if(mode!=="saved"&&pk&&pk!=="quiz"&&item(pk)&&!qq[mode].includes(pk)&&seenSet.has(pk)){const[m,i]=pk.split(":");list=[[m,+i],...list.filter(x=>key(x[0],x[1])!==pk)];back++}
   recent=[];covered=new Set();feed.innerHTML="";cards=list;shown=0;
   if(bgio)bgio.disconnect();
   bgio=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?bgOn(e.target):bgOff(e.target)},{root:feed,rootMargin:"250% 0px"});
@@ -780,6 +786,17 @@ pager.addEventListener("scroll",()=>{
 },{passive:true});
 let dirty=true;
 const warm=()=>{for(const m of ORDER)if(m!==mode&&m!=="saved")prep(m);if(dirty)freshSaved()};
+/* His place: the page, the reel on each page, and how far he had scrolled inside it. */
+function keepPlace(){
+  if(window.NOKEEP)return;
+  try{const c=!app.hidden&&here(),s=c&&c.querySelector(c.classList.contains("qcard")?".qscroll":".sc");localStorage.setItem("satsang.at",JSON.stringify({m:mode,home:!home.classList.contains("gone"),pos,y:s?s.scrollTop:0,t:Date.now()}))}catch{}
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){keepPlace();return}
+  /* Left open overnight: load the new day's reels, at the same place. */
+  const n=new Date();if(n.toDateString()!==now.toDateString()&&!document.querySelector(".acct.on"))location.reload();
+});
+addEventListener("pagehide",keepPlace);
 function enter(m){app.hidden=false;show(m);home.classList.add("gone");feed.focus({preventScroll:true});window.requestIdleCallback?requestIdleCallback(warm,{timeout:1500}):setTimeout(warm,500)}
 /* Opening: the circle he taps grows until its picture fills the screen, then the reels come forward. */
 function dive(m){
@@ -831,11 +848,14 @@ document.addEventListener("keydown",e=>{
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();feed.scrollBy({top:(e.key==="ArrowDown"?1:-1)*feed.clientHeight,behavior:"smooth"})}
 });
 doors();idle(()=>{for(const m of FEEDS)if(tasteOld[m])learn(m)});
-const h=location.hash.slice(1);
-for(const m in FHASH)if(h===FHASH[m])enter(m);
+const h0=location.hash.slice(1),AT=window.RESUME,hm=Object.keys(FHASH).find(m=>FHASH[m]===h0);
+if(AT&&ORDER.includes(AT.m)){
+  const m=hm||AT.m;for(const f of ORDER)if(AT.pos&&typeof AT.pos[f]==="string"&&(AT.pos[f]==="quiz"||item(AT.pos[f])))pos[f]=AT.pos[f];
+  enter(m);if(m===AT.m&&AT.y){const c=here(),s=c&&c.querySelector(c.classList.contains("qcard")?".qscroll":".sc");if(s)s.scrollTop=AT.y}
+}else if(hm)enter(hm);
 }
 </script>
-<script src="sync.js?v=5"></script>
+<script src="sync.js?v=6"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__rl&&!document.getElementById('home').classList.contains('gone')){window.__rl=1;location.reload()}});</script>
 </body>
 </html>

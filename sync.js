@@ -40,7 +40,7 @@ function write(s){
 const same=(a,b)=>JSON.stringify(norm(a))===JSON.stringify(norm(b));
 const norm=s=>{if(!s)return null;const so=x=>Array.isArray(x)?x.slice().sort():x&&typeof x==="object"?Object.fromEntries(Object.keys(x).sort().map(k=>[k,so(x[k])])):x;return so(s)};
 /* Everything of the last person leaves the phone when they sign out, also the birthday highlights. */
-function wipe(){for(const k of [...KEYS,"meta","me","uid","metals"])try{localStorage.removeItem(P+k)}catch{}}
+function wipe(){window.NOKEEP=1;for(const k of [...KEYS,"meta","me","uid","metals","at"])try{localStorage.removeItem(P+k)}catch{}}
 
 /* ---------- Talking to the account ---------- */
 let again=0,auth=null,db=null,user=null,busy=null,timer=0,off=null,pending=false,state="";
