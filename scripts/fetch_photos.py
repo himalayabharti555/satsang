@@ -17,18 +17,18 @@ OV_DEAD = [False]
 def openverse(q, lic="cc0,pdm,by"):
     if OV_DEAD[0]: return []
     qs = urllib.parse.urlencode({"q": q, "license": lic, "page_size": 20, "mature": "false"})
-    for attempt in range(4):
+    for attempt in range(1):
         try:
             r = json.loads(get("https://api.openverse.org/v1/images/?" + qs))["results"]
             return [{"url": x["url"], "title": x.get("title"), "creator": x.get("creator"), "license": x.get("license"), "license_url": x.get("license_url"), "source": x.get("foreign_landing_url")} for x in r]
         except Exception as e:
-            log("openverse fail", q, attempt, e); time.sleep(70)
+            log("openverse fail", q, attempt, e); OV_DEAD[0] = "429" in str(e)
     return []
 def commons(q, kind="unrestricted"):
     qs = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrsearch": q + " filetype:bitmap haslicense:" + kind, "gsrnamespace": 6, "gsrlimit": 50,
         "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 1600})
     pages = {}
-    for attempt in range(5):
+    for attempt in range(2):
         try:
             j = json.loads(get("https://commons.wikimedia.org/w/api.php?" + qs))
             pages = j.get("query", {}).get("pages", {})
@@ -37,13 +37,13 @@ def commons(q, kind="unrestricted"):
             if "error" not in j: break
         except Exception as e:
             log("commons failed", q, kind, e)
-        time.sleep(20 * (attempt + 1))
+        time.sleep(6)
     out = []
     for p in pages.values():
         ii = (p.get("imageinfo") or [{}])[0]; md = ii.get("extmetadata", {})
         lic = (md.get("LicenseShortName", {}) or {}).get("value", "")
         l = lic.lower()
-        if not (("cc0" in l) or ("public domain" in l) or l.startswith("pd") or (l.startswith("cc by") and "sa" not in l and "nc" not in l and "nd" not in l)): continue
+        if not (("cc0" in l) or ("public domain" in l) or l.startswith("pd") or (l.startswith("cc by") and "nc" not in l and "nd" not in l)): continue
         artist = re.sub("<[^>]+>", "", (md.get("Artist", {}) or {}).get("value", ""))[:80]
         out.append({"url": ii.get("thumburl") or ii.get("url"), "title": p.get("title"), "creator": artist, "license": lic, "license_url": (md.get("LicenseUrl", {}) or {}).get("value", ""), "source": ii.get("descriptionurl")})
     return out
@@ -56,7 +56,7 @@ def category(c):
     out = []
     for p in pages.values():
         ii = (p.get("imageinfo") or [{}])[0]; md = ii.get("extmetadata", {}); lic = (md.get("LicenseShortName", {}) or {}).get("value", ""); l = lic.lower()
-        if not (("cc0" in l) or ("public domain" in l) or l.startswith("pd") or (l.startswith("cc by") and "sa" not in l and "nc" not in l and "nd" not in l)): continue
+        if not (("cc0" in l) or ("public domain" in l) or l.startswith("pd") or (l.startswith("cc by") and "nc" not in l and "nd" not in l)): continue
         if not re.search(r"\.jpe?g$", ii.get("url", ""), re.I): continue
         out.append({"url": ii.get("thumburl") or ii.get("url"), "title": p.get("title"), "creator": re.sub("<[^>]+>", "", (md.get("Artist", {}) or {}).get("value", ""))[:80], "license": lic, "license_url": (md.get("LicenseUrl", {}) or {}).get("value", ""), "source": ii.get("descriptionurl")})
     return out
@@ -73,7 +73,9 @@ for key, q in THEMES.items():
     for q2 in ALT[key]:
         res += openverse(q2); time.sleep(9)
     for c in CAT.get(key, []):
-        res += category(c)[:14]; time.sleep(1)
+        x = category(c); log("category", c, len(x)); res += x[:16]; time.sleep(1)
+    if len(res) < 14:
+        for q2 in ALT[key]: x = commons(q2, "unrestricted") + commons(q2, "attribution"); log("search", q2, len(x)); res += x
     seen = set(have); res = [r for r in res if not (r["source"] in seen or seen.add(r["source"]))]
     thumbs, start = [], n
     for r in res:
