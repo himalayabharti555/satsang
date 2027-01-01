@@ -75,3 +75,8 @@ h-water 10 from 0
 h-bed 10 from 0
 h-park 10 from 0
 h-yoga 10 from 0
+m-climb enough 24
+m-track enough 24
+m-road enough 24
+m-rope enough 22
+openverse fail boxing ring empty 0 HTTP Error 429: Too Many Requests
