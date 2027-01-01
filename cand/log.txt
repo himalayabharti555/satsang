@@ -71,3 +71,7 @@ m-tree 10 from 0
 h-gym 10 from 0
 h-veg 10 from 0
 h-fruit 10 from 0
+h-water 10 from 0
+h-bed 10 from 0
+h-park 10 from 0
+h-yoga 10 from 0
