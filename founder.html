@@ -17,6 +17,7 @@ button,input,select{font:inherit;color:inherit}button,.b{min-height:44px;padding
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:16px 14px}.nums b{font-size:25px}
 .bars{display:grid;gap:9px}.bar{display:grid;grid-template-columns:minmax(96px,34%) 1fr auto;gap:10px;align-items:center;font-size:15px}.bar i{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden}.bar i::before{content:"";display:block;height:100%;width:var(--w);min-width:var(--min,0);background:var(--acc);border-radius:6px}.bar span:last-child{color:var(--ink2);min-width:64px;text-align:right}
 .days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;height:170px;align-items:end}.days div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:var(--ink2);min-width:0}.days b{font-weight:600;color:var(--ink)}.days i{display:block;height:var(--h);min-height:2px;background:var(--acc);border-radius:5px 5px 0 0;margin:4px 0}
+.nte{border-top:1px solid var(--line);padding:12px 0}.nte p{margin:0 0 4px}.nte .tx{white-space:pre-wrap;overflow-wrap:anywhere}.nte a{color:var(--acc)}
 .note{color:var(--ink2);font-size:14px;margin:12px 0 0}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}.tools input{flex:1 1 200px}input,select{min-height:46px;border:0;border-radius:14px;background:rgba(255,255,255,.1);padding:0 14px;min-width:0}
 .row{display:grid;grid-template-columns:minmax(0,2.2fr) .6fr 1.1fr .9fr 1fr minmax(0,2fr);gap:12px;width:100%;min-height:60px;border-radius:0;background:none;border-bottom:1px solid var(--line);padding:9px 4px;text-align:left;font-weight:400;font-size:15px;align-items:center}
@@ -55,16 +56,16 @@ async function load(fresh){
   const[k,dir]=SORT[sort],r=await getDocs(query(P,orderBy(k,dir),...(last?[startAfter(last)]:[]),limit(50)));
   people.push(...r.docs.map(d=>d.data()));last=r.docs[r.docs.length-1]||last;more=r.docs.length===50;
 }
-const score=d=>d.kid?"not kept":d.score>=0?d.score+"%":"no test yet";
+const score=d=>(d.kid||d.quiet)?"not kept":d.score>=0?d.score+"%":"no test yet";
 function list(){
   $("#list").innerHTML=`<div class="row hd"><span>Customer</span><span>Age</span><span>Last seen</span><span>Time</span><span>Test score</span><span>Stopped at</span></div>`+
-  (people.length?people.map((d,i)=>`<button class="row" data-i="${i}"><span><b>${esc(d.name||d.email||"No name")}</b><small>${esc(d.name?d.email:"")}</small></span><span>${age(d)??"–"}</span><span>${d.kid?"not kept":when(d.last)}<small class="mb">${d.kid?"":dur(d.sec)}</small></span><span>${d.kid?"not kept":dur(d.sec)}</span><span>${score(d)}</span><span><b style="font-weight:400">${esc(d.stop||"–")}</b></span></button>`).join(""):`<p class="note">${find?"Nobody found. Search by the start of a name or email.":"No customers here yet."}</p>`)+(more?`<p><button data-more>Show 50 more</button></p>`:"");
+  (people.length?people.map((d,i)=>`<button class="row" data-i="${i}"><span><b>${esc(d.name||d.email||"No name")}</b><small>${esc(d.name?d.email:"")}</small></span><span>${age(d)??"–"}</span><span>${(d.kid||d.quiet)?"not kept":when(d.last)}<small class="mb">${(d.kid||d.quiet)?"":dur(d.sec)}</small></span><span>${(d.kid||d.quiet)?"not kept":dur(d.sec)}</span><span>${score(d)}</span><span><b style="font-weight:400">${esc(d.stop||"–")}</b></span></button>`).join(""):`<p class="note">${find?"Nobody found. Search by the start of a name or email.":"No customers here yet."}</p>`)+(more?`<p><button data-more>Show 50 more</button></p>`:"");
 }
 function one(d){
   const day=d.day||{},D=[...Array(14)].map((_,i)=>ago(13-i)),top=Math.max(60,...D.map(x=>day[key(x)]||0)),mk=d.marks||[];
   const kv=(L)=>`<dl class="kv">${L.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
   $("#dlg").innerHTML=`<div class="dl"><h2 tabindex="-1" autofocus>${esc(d.name||"No name given")}</h2>${kv([["Email",esc(d.email)],["Age",age(d)??"not given"],["Joined",when(d.joined)],["Came from",esc(d.src||"–")],["Phone",esc(d.plat||"–")+(d.app?", on the Home Screen":"")],["Wants",(d.topics||[]).map(t=>esc(TOPIC[t]||t)).join(", ")||"not chosen"]])}
-  ${d.kid?`<p class="note">Under 18, so Satsang keeps no activity for this customer.</p>`:`<h3>Use</h3>${kv([["Last seen",when(d.last)],["Stopped at",esc(d.stop||"–")+(d.stopFeed?" · "+esc(d.stopFeed==="saved"?"Saved":TOPIC[d.stopFeed]||""):"")],["Time",dur(d.sec)+` (Billionaires ${dur(d.sec_b)}, Yogis ${dur(d.sec_s)}, listening ${dur(d.sec_ear)})`],["Days used",N(d.nd)],["Opened",N(d.opens)+" times"],["Reels read",N(d.reels)+` (Billionaires ${N(d.reels_b)}, Yogis ${N(d.reels_s)})`],["Liked, saved",N(d.likes)+", "+N(d.saves)],["Listened to",N(d.listens)+" reels"]])}
+  ${(d.kid||d.quiet)?`<p class="note">This customer asked Satsang not to keep their activity.</p>`:`<h3>Use</h3>${kv([["Last seen",when(d.last)],["Stopped at",esc(d.stop||"–")+(d.stopFeed?" · "+esc(d.stopFeed==="saved"?"Saved":TOPIC[d.stopFeed]||""):"")],["Time",dur(d.sec)+` (Billionaires ${dur(d.sec_b)}, Yogis ${dur(d.sec_s)}, listening ${dur(d.sec_ear)})`],["Days used",N(d.nd)],["Opened",N(d.opens)+" times"],["Reels read",N(d.reels)+` (Billionaires ${N(d.reels_b)}, Yogis ${N(d.reels_s)})`],["Liked, saved",N(d.likes)+", "+N(d.saves)],["Listened to",N(d.listens)+" reels"]])}
   <h3>Minutes a day, last 14 days</h3><div class="days">${D.map(x=>{const v=day[key(x)]||0;return `<div>${v?`<b>${Math.max(1,Math.round(v/60))}</b>`:""}<i style="--h:${72*v/top}%"></i>${x.getDate()}</div>`}).join("")}</div>
   <h3>Tests</h3>${kv([["Taken",N(d.tests)],["Skipped",N(d.skips)],["Right first time",d.asked?`${N(d.right)} of ${N(d.asked)} (${pc(d.right,d.asked)})`:"no test yet"],["Billionaires",d.asked_b?pc(d.right_b||0,d.asked_b):"–"],["Yogis",d.asked_s?pc(d.right_s||0,d.asked_s):"–"],["Last tests",mk.length?mk.slice(-10).map(x=>x+"%").join(" → "):"–"]])}`}
   <button data-close>Close</button></div>`;$("#dlg").showModal();$("#dlg").scrollTop=0;
@@ -82,6 +83,7 @@ async function board(){
     tops:Promise.all(Object.keys(TOPIC).map(k=>how(where("topics","array-contains",k)))),
     src:Promise.all(["instagram","facebook","whatsapp","friend","direct"].map(k=>how(where("src","==",k)))),
     plat:Promise.all(["iPhone","Android","Computer"].map(k=>how(where("plat","==",k)))),
+    notes:getDocs(query(P,orderBy("noteAt","desc"),limit(20))),
     list:load(true)});
   const V=Object.fromEntries(await Promise.all(J.map(async([k,p])=>[k,await p]))),top=Math.max(1,...V.days),oth=V.all-V.src.reduce((a,b)=>a+b,0);
   root.innerHTML=`<header><h1>Founder dashboard</h1><button data-again>Refresh</button><a class="b" href="./">Back to Satsang</a></header>
@@ -92,8 +94,9 @@ async function board(){
   <section><h2>Do they come back?</h2>${bars([["Used 1 day only",Math.max(0,V.all-V.d2)],["2 days or more",V.d2],["7 days or more",V.d7],["30 days or more",V.d30]],V.all)}<h3>Where they stopped last</h3>${bars([["On a reel",V.sr],["At a test",V.st]],V.sr+V.st)}<p class="note">If many stop at a test, make it shorter or later.</p></section>
   <section><h2>Tests</h2>${nums([["taken",N(V.tests)],["skipped",N(V.skips)],["skip rate",pc(V.skips,V.tests+V.skips)],["right first time",pc(V.right,V.asked)],["in Billionaires",pc(V.rb,V.ab)],["in Yogis",pc(V.rs,V.as)]])}<h3>Customers by score</h3>${bars([["80 to 100%",V.b80],["60 to 79%",V.b60],["40 to 59%",V.b40],["Under 40%",V.b0]])}</section>
   <section><h2>What they want</h2>${bars(Object.values(TOPIC).map((n,i)=>[n,V.tops[i]]).sort((a,b)=>b[1]-a[1]),V.all)}<p class="note">Chosen when they join. The highest one not in the app yet is what to add next.</p></section>
-  <section><h2>Age</h2>${bars([["Under 18",0],["18 to 24",1],["25 to 34",2],["35 to 44",3],["45 to 59",4],["60 and over",5],["Not given",6]].map(([n,i])=>[n,V.ages[i]]),V.all)}</section>
+  <section><h2>Age</h2>${bars([["18 to 24",1],["25 to 34",2],["35 to 44",3],["45 to 59",4],["60 and over",5],["Not given",6]].map(([n,i])=>[n,V.ages[i]]),V.all)}</section>
   <section><h2>Where they come from</h2>${bars([["Instagram",V.src[0]],["Facebook",V.src[1]],["WhatsApp",V.src[2]],["Invited by a friend",V.src[3]],["Direct link",V.src[4]],["Other",Math.max(0,oth)]],V.all)}<h3>Phone</h3>${bars([["iPhone",V.plat[0]],["Android",V.plat[1]],["Computer",V.plat[2]]],V.all)}</section>
+  <section class="full"><h2>Messages from customers</h2>${V.notes.docs.length?V.notes.docs.map(x=>x.data()).map(d=>`<div class="nte"><p><b>${esc(d.name||d.email)}</b> · ${when(d.noteAt)} · <a href="mailto:${esc(encodeURIComponent(d.email).replace("%40","@"))}?subject=Your%20message%20to%20Satsang">${esc(d.email)}</a></p><p class="tx">${esc(d.note)}</p></div>`).join("")+`<p class="note">Answer within 48 hours, and settle complaints within a month.</p>`:`<p class="note">Nothing yet. What customers send through "Write to us" stands here.</p>`}</section>
   <section class="full"><h2>Every customer</h2><div class="tools"><input id="q" type="search" placeholder="Name or email" aria-label="Search by name or email" value="${esc(find)}"><select id="s" aria-label="Sort by">${Object.entries(SORT).map(([k,v])=>`<option value="${k}"${k===sort?" selected":""}>${v[2]}</option>`).join("")}</select><button data-csv>Download list</button></div><div id="list"></div></section></div>`;
   list();
 }

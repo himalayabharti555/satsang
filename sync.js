@@ -67,7 +67,8 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeo
 addEventListener("online",()=>user&&sync());
 
 /* ---------- What the founder sees: one small record per customer (people/<uid>): who they are, how much they use, where they stopped, how the tests go. ----------
-   Counting happens on the phone; the sums are added to the account every few minutes and when the app is put away. Under 18: only name, age and topics, no activity. */
+   Counting happens on the phone; the sums are added to the account every few minutes and when the app is put away. Satsang is for 18 and over. Someone who asks us not to keep their activity: only email, name, age and topics. */
+const TERMS="2027-01-01"; /* raise this when the terms change in a way that needs a new yes */
 const FOUNDER="ePMTOxq1xBdi6MlYgNRnuUdkdoo2";
 const isFounder=()=>!!user&&(user.uid===FOUNDER||user.uid===window.SATSANG_FOUNDER);
 const TOPICS=[["b","Billionaires",1],["s","Yogis",1],["astro","Astrology"],["motiv","Motivation"],["health","Health"],["style","Beauty and fashion"]];
@@ -76,8 +77,9 @@ const agent=()=>{const u=navigator.userAgent;return/iPhone|iPad/.test(u)||(/Mac/
 /* Which link or ad brought them: ...?from=instagram, or the ad's own utm_source. The first one counts. */
 try{const q=new URLSearchParams(location.search),r=document.referrer,s=(q.get("from")||q.get("utm_source")||(/instagram/i.test(r+navigator.userAgent)?"instagram":/facebook|FBAN|FBAV/i.test(r+navigator.userAgent)?"facebook":"")).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,30);if(s&&!get("src",""))put("src",s)}catch{}
 let who=get("who",null),bag=get("bag",{}),stopAt=get("stop",null),flying=false,lastPulse=0;
-const isKid=()=>!!(who&&who.born&&new Date().getFullYear()-who.born<18);
-const add=(k,n=1)=>{if(isKid())return;bag[k]=(bag[k]||0)+n;put("bag",bag)};
+const YEAR=()=>new Date().getFullYear(),young=()=>!!(who&&who.born&&YEAR()-who.born<18),isKid=()=>!who||young()||!!who.quiet||!who.terms;
+const mustAgree=()=>!who||!who.terms||who.terms<TERMS||!who.born||young();
+const add=(k,n=1)=>{if(who&&isKid())return;bag[k]=(bag[k]||0)+n;put("bag",bag)};
 window.PULSE=(k,v)=>{
   if(k==="at"){stopAt={...v,t:now()};put("stop",stopAt);return}
   if(k==="test"){add("asked",v.n);add("right",v.first);add("asked_"+v.m,v.n);add("right_"+v.m,v.first);if(v.skip)add("skips");else if(!isKid())put("marks",[...get("marks",[]),Math.round(100*v.first/v.n)].slice(-20));pulse();return}
@@ -93,11 +95,12 @@ setInterval(()=>{
 },5000);
 const person=()=>db.collection("people").doc(user.uid);
 async function pulse(){
-  if(!user||!db||!who||flying)return;flying=true;lastPulse=now();
+  if(!user||!db||!who||!who.terms||young()||flying)return;flying=true; /* nothing is sent before the yes */lastPulse=now();
   const sent={...bag},inc=firebase.firestore.FieldValue.increment;
-  const base={email:user.email||"",name:who.name||"",born:who.born||0,topics:who.topics||[],plat:agent(),src:get("src","")||"direct",joined:who.joined,last:now(),lastDay:dayKey()};
+  const base={email:user.email||"",name:who.name||"",born:who.born||0,topics:who.topics||[],plat:agent(),src:get("src","")||"direct",joined:who.joined,last:now(),lastDay:dayKey(),terms:who.terms||"",termsAt:who.termsAt||0,quiet:!!who.quiet};
+  if(who.note){base.note=who.note;base.noteAt=who.noteAt}
   let o=base;
-  if(isKid()){o={...base,kid:true,src:"",last:who.joined,lastDay:who.joined}}
+  if(isKid()){o={...base,kid:young(),src:"",last:who.joined,lastDay:who.joined}}
   else{
     const ev=get("ever",[]),feedOf=k=>k[0]==="d"?((typeof item==="function"&&item(k))||{}).feed:k[0],T=get("tests",{b:0,s:0});
     o={...base,kid:false,reels_b:ev.filter(k=>feedOf(k)==="b").length,reels_s:ev.filter(k=>feedOf(k)==="s").length,likes:get("liked",[]).length,saves:get("saved",[]).length,tests:(T.b||0)+(T.s||0),app:matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,marks:get("marks",[])};
@@ -115,8 +118,9 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)pulse()});
 /* The record as the account knows it; a new customer is asked who they are, once. */
 async function meet(){
   try{const r=await person().get(),d=r.exists?r.data():null;
-    if(d){who={name:d.name||"",born:d.born||0,topics:d.topics||[],joined:d.joined||dayKey()};put("who",who);put("tot",{asked:d.asked||0,right:d.right||0,days:Object.keys(d.day||{})});if((d.marks||[]).length>get("marks",[]).length)put("marks",d.marks)}
-    else if(!who)return false;
+    if(d){who={name:d.name||"",born:d.born||0,topics:d.topics||[],joined:d.joined||dayKey(),terms:d.terms||(who&&who.terms)||"",termsAt:d.termsAt||(who&&who.termsAt)||0,quiet:!!d.quiet,note:d.note||"",noteAt:d.noteAt||0};put("who",who);put("tot",{asked:d.asked||0,right:d.right||0,days:Object.keys(d.day||{})});if((d.marks||[]).length>get("marks",[]).length)put("marks",d.marks)}
+    else if(!who){const f=get("fresh",null);if(!f)return false;
+      who={name:"",born:f.born,topics:[],joined:dayKey(),terms:f.terms,termsAt:f.at};put("who",who);try{localStorage.removeItem(P+"fresh")}catch{}newbie=true;step="about"}
   }catch{return true}
   add("opens");pulse();return true;
 }
@@ -127,26 +131,55 @@ const pill=document.createElement("button");pill.className="acctpill";
 const say=s=>{state=s;const p=el.querySelector(".st");if(p)p.textContent=s==="ok"?"Everything is saved to your account ✓":s==="wait"?"Waiting for the internet. Nothing is lost.":"Saving…"};
 const msg=t=>{const p=el.querySelector(".er");if(p)p.textContent=t};
 const ERR=c=>/invalid-credential|wrong-password|user-not-found/.test(c)?"Email or password is wrong.":/email-already/.test(c)?"This email already has an account. Tap Sign in.":/weak-password/.test(c)?"Use at least 6 characters for the password.":/invalid-email/.test(c)?"That email doesn't look right.":/network/.test(c)?"No internet. Try again in a moment.":/too-many/.test(c)?"Too many tries. Wait a few minutes.":/recent-login/.test(c)?"For safety, sign out, sign in again and then delete.":"That didn't work. Try again.";
-let about=false;
+let step=null,newbie=false,making=false; /* step: null = the account, "agree" = age and terms, "about" = name and topics, "write" = a message to the founder */
+const LEGAL='<a href="terms.html" target="_blank" rel="noopener">Terms</a> and the <a href="privacy.html" target="_blank" rel="noopener">Privacy note</a>';
+const AGE='<input name="a" type="number" inputmode="numeric" min="1" max="120" placeholder="Your age" aria-label="Your age" required>';
+const YES=`<label class="yes"><input type="checkbox" name="y"><span>I agree to the ${LEGAL}. Satsang keeps my reading and test activity with my account.</span></label>`;
 function draw(){
-  if(user&&about){drawAbout();return}
+  if(user&&step){({agree:drawAgree,about:drawAbout,write:drawWrite})[step]();return}
   pill.textContent=user?(user.email||"?")[0].toUpperCase():"Sign in";pill.setAttribute("aria-label",user?"Your account":"Sign in");pill.classList.toggle("own",!!user);
-  el.innerHTML=user?`<div class="box"><h2>Your account</h2><p class="em"></p><p class="st"></p><p class="nt">Sign in with this email on any phone and your likes, saves and tests are there.</p><button class="qn" data-x="close">Done</button>${isFounder()?`<button class="gbtn" data-x="founder">Founder dashboard</button>`:""}<button class="gbtn" data-x="invite">Invite a friend</button><button class="tx" data-x="about">Your details and topics</button><button class="tx" data-x="out">Sign out</button><button class="tx" data-x="del">Delete my account and data</button><p class="er" role="status"></p></div>`
-  :`<div class="box"><h2>Welcome to Satsang</h2><p class="nt">Sign in once and stay signed in. Your likes, saves and tests are kept in your own account, and the reels follow your own taste, on any phone.</p><form><input type="email" name="e" autocomplete="username" placeholder="Email" aria-label="Email" required><input type="password" name="p" autocomplete="current-password" placeholder="Password (6 characters or more)" aria-label="Password" minlength="6" required><button class="qn" type="submit">Sign in</button></form><button class="gbtn" data-x="new">Create an account</button><p class="nt sm">By creating an account you agree that Satsang keeps your reading and test activity with your account, as told in the <a href="privacy.html" target="_blank" rel="noopener">privacy note</a>.</p><button class="tx" data-x="forgot">Forgot password</button><p class="er" role="status"></p></div>`;
-  if(user){el.querySelector(".em").textContent=user.email;say(state)}
+  const typed=!user&&el.querySelector("[name=e]")?el.querySelector("[name=e]").value:"";
+  const mail='<input type="email" name="e" autocomplete="username" placeholder="Email" aria-label="Email" required>',pass=a=>`<input type="password" name="p" autocomplete="${a}" placeholder="Password (6 characters or more)" aria-label="Password" minlength="6" required>`;
+  el.innerHTML=user?`<div class="box"><h2>Your account</h2><p class="em"></p><p class="st"></p><p class="nt">Sign in with this email on any phone and your likes, saves and tests are there.</p><button class="qn" data-x="close">Done</button>${isFounder()?`<button class="gbtn" data-x="founder">Founder dashboard</button>`:""}<button class="gbtn" data-x="invite">Invite a friend</button><button class="tx" data-x="about">Your details and topics</button><button class="tx" data-x="write">Write to us</button><button class="tx" data-x="out">Sign out</button><button class="tx" data-x="del">Delete my account and data</button><p class="nt sm lg">${LEGAL.replace(" and the "," · ")}</p><p class="er" role="status"></p></div>`
+  :making?`<div class="box"><h2>Create your account</h2><p class="nt">Satsang is for people who are 18 or older.</p><form data-f="new" novalidate>${mail}${pass("new-password")}${AGE}${YES}<button class="qn" type="submit">Create account</button></form><button class="tx" data-x="old">I already have an account</button><p class="er" role="status"></p></div>`
+  :`<div class="box"><h2>Welcome to Satsang</h2><p class="nt">Sign in once and stay signed in. Your likes, saves and tests are kept in your own account, and the reels follow your own taste, on any phone.</p><form>${mail}${pass("current-password")}<button class="qn" type="submit">Sign in</button></form><button class="gbtn" data-x="new">Create an account</button><button class="tx" data-x="forgot">Forgot password</button><p class="nt sm lg">${LEGAL.replace(" and the "," · ")}</p><p class="er" role="status"></p></div>`;
+  if(user){el.querySelector(".em").textContent=user.email;say(state)}else if(typed)el.querySelector("[name=e]").value=typed;
+}
+/* Age and the yes to the terms. Gives back the year of birth, or nothing when it can't go on. */
+function ageAndYes(f){
+  const a=Math.floor(+f.a.value);
+  if(!f.a.value||!(a>0&&a<=120)){msg("Enter your age.");f.a.focus();return 0}
+  if(a<18){msg("Sorry, Satsang is only for people who are 18 or older.");return 0}
+  if(!f.y.checked){msg("Please read and accept the Terms and the Privacy note.");return 0}
+  return YEAR()-a;
+}
+/* For accounts made before there were terms, and again when the terms change. */
+function drawAgree(){
+  el.innerHTML=`<div class="box"><h2>Before you go on</h2><p class="nt">${who&&who.terms&&!young()?"Our terms have changed. Please read them.":"Satsang now has terms, and is for people who are 18 or older."}</p><form data-f="agree" novalidate>${AGE}${YES}<button class="qn" type="submit">Agree and continue</button></form><button class="tx" data-x="out">Sign out</button><button class="tx" data-x="del">Delete my account and data</button><p class="er" role="status"></p></div>`;
+  if(who&&who.born&&!young())el.querySelector("form").a.value=YEAR()-who.born;
+}
+function saveAgree(f){
+  const born=ageAndYes(f);if(!born)return;const was=who;
+  who={name:"",topics:[],joined:dayKey(),...(who||{}),born,terms:TERMS,termsAt:now()};put("who",who);add("opens");pulse();
+  if(!was){newbie=true;step="about";draw()}else{step=null;draw();close()}
 }
 /* Who are you: asked once, every answer may be left out. The topics not yet here tell the founder what to add next. */
 function drawAbout(){
-  const w=who||{},pick=new Set(w.topics||[]),Y=new Date().getFullYear();
-  el.innerHTML=`<div class="box"><h2>${who?"Your details":"One last thing"}</h2><p class="nt">Tell us what you like, so Satsang can bring more of it.</p><form data-f="about"><input name="n" maxlength="60" autocomplete="given-name" placeholder="Your name" aria-label="Your name"><input name="a" type="number" inputmode="numeric" min="5" max="110" placeholder="Your age" aria-label="Your age"><p class="nt">What do you want to see?</p><div class="tps">${TOPICS.map(([k,n,on])=>`<button type="button" class="tp" data-tp="${k}" aria-pressed="${pick.has(k)}">${n}${on?"":"<small>coming</small>"}</button>`).join("")}</div><button class="qn" type="submit">${who?"Save":"Start"}</button></form>${who?"":`<button class="tx" data-x="later">Skip</button>`}<p class="er" role="status"></p></div>`;
-  const f=el.querySelector("form");f.n.value=w.name||"";if(w.born)f.a.value=Y-w.born;
+  const w=who||{},pick=new Set(w.topics||[]);
+  el.innerHTML=`<div class="box"><h2>${newbie?"One last thing":"Your details"}</h2><p class="nt">Tell us what you like, so Satsang can bring more of it.</p><form data-f="about"><input name="n" maxlength="60" autocomplete="given-name" placeholder="Your name" aria-label="Your name"><p class="nt">What do you want to see?</p><div class="tps">${TOPICS.map(([k,n,on])=>`<button type="button" class="tp" data-tp="${k}" aria-pressed="${pick.has(k)}">${n}${on?"":"<small>coming</small>"}</button>`).join("")}</div>${newbie?"":`<label class="yes"><input type="checkbox" name="k"${w.quiet?"":" checked"}><span>Let Satsang keep my activity (time, reels, tests) to improve the app. Without this, only your own likes, saves and tests are kept, for you.</span></label>`}<button class="qn" type="submit">${newbie?"Start":"Save"}</button></form><button class="tx" data-x="later">${newbie?"Skip":"Cancel"}</button><p class="er" role="status"></p></div>`;
+  el.querySelector("form").n.value=w.name||"";
 }
-function saveAbout(skip){
-  const f=el.querySelector("form"),a=+f.a.value,Y=new Date().getFullYear();
-  if(!skip&&f.a.value&&!(a>=5&&a<=110)){msg("Check your age, or leave it empty.");return}
-  const old=who||{joined:dayKey()};
-  who=skip?{name:"",born:0,topics:[],joined:old.joined}:{name:f.n.value.trim().slice(0,60),born:a?Y-a:0,topics:[...el.querySelectorAll(".tp[aria-pressed=true]")].map(b=>b.dataset.tp),joined:old.joined};
-  put("who",who);about=false;add("opens");pulse();draw();close();
+function saveAbout(f){
+  if(f){who={...who,name:f.n.value.trim().slice(0,60),topics:[...el.querySelectorAll(".tp[aria-pressed=true]")].map(b=>b.dataset.tp),quiet:f.k?!f.k.checked:!!who.quiet};put("who",who);if(who.quiet){bag={};put("bag",bag);put("tot",{asked:0,right:0,days:[]})}pulse()}
+  const n=newbie;newbie=false;step=null;draw();if(n)close();
+}
+/* Questions and complaints: they stand in the founder's dashboard. */
+function drawWrite(){el.innerHTML=`<div class="box"><h2>Write to us</h2><p class="nt">A question, an idea or a complaint. We answer by email, within 48 hours.</p><form data-f="write"><textarea name="t" maxlength="1000" rows="6" aria-label="Your message" placeholder="Your message" required></textarea><button class="qn" type="submit">Send</button></form><button class="tx" data-x="later">Cancel</button><p class="er" role="status"></p></div>`}
+async function sendNote(f){
+  const m=f.t.value.trim();if(!m||working)return;working=true;msg("Sending…");
+  const at=now(),note=(new Date(at).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+": "+m+(who.note?"\n\n"+who.note:"")).slice(0,4000);
+  try{await Promise.race([person().set({email:user.email||"",name:who.name||"",topics:who.topics||[],joined:who.joined,note,noteAt:at},{merge:true}),new Promise((_,no)=>setTimeout(no,12000))]);who={...who,note,noteAt:at};put("who",who);step=null;draw();msg("Sent ✓ We'll answer by email.")}catch{msg("Not sent. Check the internet and try again.")}
+  working=false;
 }
 const open=()=>{draw();el.classList.add("on")},close=()=>el.classList.remove("on");
 let working=false;
@@ -154,20 +187,22 @@ async function enterWith(create){
   const f=el.querySelector("form"),e=f.e.value.trim(),p=f.p.value;if(working)return;
   if(!e||p.length<6){msg("Enter your email and a password of at least 6 characters.");return}
   if(!auth){msg("Still connecting. Try again in a moment.");return}
+  if(create){const born=ageAndYes(f);if(!born)return;put("fresh",{born,terms:TERMS,at:now()})}
   working=true;msg("One moment…");
   try{await(create?auth.createUserWithEmailAndPassword(e,p):auth.signInWithEmailAndPassword(e,p))}catch(x){msg(ERR(x.code||""))}
   working=false;
 }
-el.addEventListener("submit",e=>{e.preventDefault();e.target.dataset.f==="about"?saveAbout(false):enterWith(false)});
+el.addEventListener("submit",e=>{e.preventDefault();const f=e.target;({about:saveAbout,agree:saveAgree,write:sendNote})[f.dataset.f]?.(f);if(!f.dataset.f)enterWith(false);if(f.dataset.f==="new")enterWith(true)});
 let sure=0;
 el.addEventListener("click",async e=>{
-  if(e.target===el){if(user&&!(about&&!who)){about=false;close()}return}
+  if(e.target===el){if(user&&step!=="agree"&&!newbie){step=null;close()}return}
   const tp=e.target.closest("[data-tp]");if(tp){tp.setAttribute("aria-pressed",tp.getAttribute("aria-pressed")!=="true");return}
   const b=e.target.closest("[data-x]");if(!b)return;const x=b.dataset.x;
   if(x==="close")close();
-  if(x==="new")enterWith(true);
-  if(x==="later")saveAbout(true);
-  if(x==="about"){about=true;draw()}
+  if(x==="new"||x==="old"){making=x==="new";draw()}
+  if(x==="later")saveAbout(null);
+  if(x==="write"){step="write";draw()}
+  if(x==="about"){step="about";draw()}
   if(x==="founder"){location.href="founder.html"}
   if(x==="invite"){const url=location.origin+location.pathname+"?from=friend",d={title:"Satsang",text:"Better than scrolling reels: ten minutes with great builders and yogis.",url};if(navigator.share)navigator.share(d).catch(()=>{});else try{await navigator.clipboard.writeText(url);msg("Link copied")}catch{msg(url)}}
   if(x==="forgot"){const m=el.querySelector("form").e.value.trim();if(!m){msg("Type your email above first.");return}try{await auth.sendPasswordResetEmail(m)}catch(z){if(/network|invalid-email/.test(z.code||"")){msg(ERR(z.code));return}}msg("If this email has an account, a link to set a new password is on its way.")}
@@ -201,7 +236,8 @@ function listen(){
     await sync();
     const met=await meet();
     if(incoming&&(first||idleNow())){close();settleIn();return}
-    if(!met){about=true;draw();el.classList.add("on");return}
+    if(!met||(who&&mustAgree()))step="agree";
+    if(step){draw();el.classList.add("on");return}
     if(first)close();
   });
 }

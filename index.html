@@ -188,6 +188,8 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 .acct .tx{min-height:44px;font-size:15px;color:var(--ink2)}
 .acct .sm{font-size:13px;line-height:1.4}.acct .sm a{color:inherit;text-decoration:underline}
 .tps{display:flex;flex-wrap:wrap;gap:8px}.tp{min-height:46px;padding:0 16px;border-radius:23px;font-size:16px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.1);box-shadow:var(--edge)}.tp small{margin-left:7px;font-size:12px;font-weight:500;color:var(--ink2)}.tp[aria-pressed=true]{background:#ffd60a;color:#1d1d1f}.tp[aria-pressed=true] small{color:#1d1d1f}.tp[aria-pressed=true]::before{content:"✓ "}
+.yes{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.4;padding:6px 2px}.acct .yes input{flex:none;width:26px;height:26px;padding:0;margin:0;border-radius:7px;accent-color:#ffd60a;-webkit-appearance:auto;appearance:auto;background:none;box-shadow:none}.yes a{color:inherit;text-decoration:underline}
+.acct textarea{width:100%;padding:14px 16px;border:0;border-radius:16px;font:400 17px/1.45 var(--sf);color:var(--ink);background:rgba(255,255,255,.1);box-shadow:var(--edge);resize:vertical}.acct .lg{text-align:center}
 .skp{align-self:center;min-height:48px;padding:0 22px;font-size:16px;font-weight:600;color:var(--ink2)}
 .acct .er{min-height:21px;font-size:15px;font-weight:600;text-align:center}
 
@@ -777,7 +779,7 @@ const h=location.hash.slice(1);
 if(h==="billionaire")enter("b");else if(h==="spiritual")enter("s");else if(h==="saved")enter("saved");
 }
 </script>
-<script src="sync.js?v=2"></script>
+<script src="sync.js?v=3"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__rl&&!document.getElementById('home').classList.contains('gone')){window.__rl=1;location.reload()}});</script>
 </body>
 </html>
