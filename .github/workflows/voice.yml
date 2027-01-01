@@ -3,7 +3,7 @@ name: Voice
 on:
   push:
     branches: [main]
-    paths: [data.js, daily.js, say.js, "tools/voice.*", ".github/workflows/voice.yml"]
+    paths: [data.js, data2.js, daily.js, say.js, "tools/voice.*", ".github/workflows/voice.yml"]
   workflow_dispatch:
 concurrency:
   group: voice

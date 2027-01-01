@@ -42,7 +42,8 @@ const key=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.get
 const dur=s=>{s=Math.max(0,s||0);return s<60?s?"under 1 min":"0 min":s<3600?Math.round(s/60)+" min":(s/3600).toFixed(s<36000?1:0)+" h"};
 const when=t=>{if(!t)return"–";if(typeof t==="string")return t.slice(6)+"/"+t.slice(4,6)+"/"+t.slice(0,4);const m=(Date.now()-t)/6e4;return m<5?"now":m<60?Math.round(m)+" min ago":m<1440?Math.round(m/60)+" h ago":m<2880?"yesterday":Math.round(m/1440)+" days ago"};
 const YEAR=new Date().getFullYear(),age=d=>d.born?YEAR-d.born:null;
-const TOPIC={b:"Billionaires",s:"Yogis",astro:"Astrology",motiv:"Motivation",health:"Health",style:"Beauty and fashion"};
+const TOPIC={b:"Billionaires",s:"Yogis",m:"Motivation",h:"Health",astro:"Astrology",style:"Beauty and fashion"},OLD={m:"motiv",h:"health"},FEEDS=["b","s","m","h"];
+const per=(d,f,g)=>FEEDS.map(k=>TOPIC[k]+" "+g(d[f+k],k)).join(", ");
 /* Every number is counted by the database itself, so this stays quick with ten customers or a million. */
 const how=async(...w)=>(await getAggregateFromServer(query(P,...w),{n:count()})).data().n;
 const add=async f=>(await getAggregateFromServer(P,{n:sum(f)})).data().n||0;
@@ -64,10 +65,10 @@ function list(){
 function one(d){
   const day=d.day||{},D=[...Array(14)].map((_,i)=>ago(13-i)),top=Math.max(60,...D.map(x=>day[key(x)]||0)),mk=d.marks||[];
   const kv=(L)=>`<dl class="kv">${L.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
-  $("#dlg").innerHTML=`<div class="dl"><h2 tabindex="-1" autofocus>${esc(d.name||"No name given")}</h2>${kv([["Email",esc(d.email)],["Age",age(d)??"not given"],["Joined",when(d.joined)],["Came from",esc(d.src||"–")],["Phone",esc(d.plat||"–")+(d.app?", on the Home Screen":"")],["Wants",(d.topics||[]).map(t=>esc(TOPIC[t]||t)).join(", ")||"not chosen"]])}
-  ${(d.kid||d.quiet)?`<p class="note">This customer asked Satsang not to keep their activity.</p>`:`<h3>Use</h3>${kv([["Last seen",when(d.last)],["Stopped at",esc(d.stop||"–")+(d.stopFeed?" · "+esc(d.stopFeed==="saved"?"Saved":TOPIC[d.stopFeed]||""):"")],["Time",dur(d.sec)+` (Billionaires ${dur(d.sec_b)}, Yogis ${dur(d.sec_s)}, listening ${dur(d.sec_ear)})`],["Days used",N(d.nd)],["Opened",N(d.opens)+" times"],["Reels read",N(d.reels)+` (Billionaires ${N(d.reels_b)}, Yogis ${N(d.reels_s)})`],["Liked, saved",N(d.likes)+", "+N(d.saves)],["Listened to",N(d.listens)+" reels"]])}
+  $("#dlg").innerHTML=`<div class="dl"><h2 tabindex="-1" autofocus>${esc(d.name||"No name given")}</h2>${kv([["Email",esc(d.email)],["Age",age(d)??"not given"],["Joined",when(d.joined)],["Came from",esc(d.src||"–")],["Phone",esc(d.plat||"–")+(d.app?", on the Home Screen":"")],["Wants",(d.topics||[]).map(t=>esc(TOPIC[t]||({motiv:"Motivation",health:"Health"})[t]||t)).join(", ")||"not chosen"]])}
+  ${(d.kid||d.quiet)?`<p class="note">This customer asked Satsang not to keep their activity.</p>`:`<h3>Use</h3>${kv([["Last seen",when(d.last)],["Stopped at",esc(d.stop||"–")+(d.stopFeed?" · "+esc(d.stopFeed==="saved"?"Saved":TOPIC[d.stopFeed]||""):"")],["Time",dur(d.sec)+` (${per(d,"sec_",dur)}, listening ${dur(d.sec_ear)})`],["Days used",N(d.nd)],["Opened",N(d.opens)+" times"],["Reels read",N(d.reels)+` (${per(d,"reels_",N)})`],["Liked, saved",N(d.likes)+", "+N(d.saves)],["Listened to",N(d.listens)+" reels"]])}
   <h3>Minutes a day, last 14 days</h3><div class="days">${D.map(x=>{const v=day[key(x)]||0;return `<div>${v?`<b>${Math.max(1,Math.round(v/60))}</b>`:""}<i style="--h:${72*v/top}%"></i>${x.getDate()}</div>`}).join("")}</div>
-  <h3>Tests</h3>${kv([["Taken",N(d.tests)],["Skipped",N(d.skips)],["Right first time",d.asked?`${N(d.right)} of ${N(d.asked)} (${pc(d.right,d.asked)})`:"no test yet"],["Billionaires",d.asked_b?pc(d.right_b||0,d.asked_b):"–"],["Yogis",d.asked_s?pc(d.right_s||0,d.asked_s):"–"],["Last tests",mk.length?mk.slice(-10).map(x=>x+"%").join(" → "):"–"]])}`}
+  <h3>Tests</h3>${kv([["Taken",N(d.tests)],["Skipped",N(d.skips)],["Right first time",d.asked?`${N(d.right)} of ${N(d.asked)} (${pc(d.right,d.asked)})`:"no test yet"],...FEEDS.map(k=>[TOPIC[k],d["asked_"+k]?pc(d["right_"+k]||0,d["asked_"+k]):"–"]),["Last tests",mk.length?mk.slice(-10).map(x=>x+"%").join(" → "):"–"]])}`}
   <button data-close>Close</button></div>`;$("#dlg").showModal();$("#dlg").scrollTop=0;
 }
 async function board(){
@@ -75,12 +76,12 @@ async function board(){
   const J=Object.entries({
     all:how(),on:how(where("last",">",Date.now()-3e5)),today:how(where("lastDay","==",t0)),wk:how(where("lastDay",">=",wk)),mo:how(where("lastDay",">=",mo)),nt:how(where("joined","==",t0)),nw:how(where("joined",">=",wk)),nm:how(where("joined",">=",mo)),
     days:Promise.all(D.map(d=>how(where("day."+key(d),">",0)))),
-    sec:add("sec"),sb:add("sec_b"),ss:add("sec_s"),se:add("sec_ear"),reels:add("reels"),likes:add("likes"),saves:add("saves"),listens:add("listens"),tests:add("tests"),skips:add("skips"),asked:add("asked"),right:add("right"),ab:add("asked_b"),rb:add("right_b"),as:add("asked_s"),rs:add("right_s"),
+    sec:add("sec"),ts:Promise.all(FEEDS.map(k=>add("sec_"+k))),se:add("sec_ear"),reels:add("reels"),likes:add("likes"),saves:add("saves"),listens:add("listens"),tests:add("tests"),skips:add("skips"),asked:add("asked"),right:add("right"),fa:Promise.all(FEEDS.map(k=>add("asked_"+k))),fr:Promise.all(FEEDS.map(k=>add("right_"+k))),
     d2:how(where("nd",">=",2)),d7:how(where("nd",">=",7)),d30:how(where("nd",">=",30)),
     b80:how(where("score",">=",80)),b60:how(where("score",">=",60),where("score","<",80)),b40:how(where("score",">=",40),where("score","<",60)),b0:how(where("score",">=",0),where("score","<",40)),
     st:how(where("stopOn","==","test")),sr:how(where("stopOn","==","reel")),
     ages:Promise.all([band(5,17),band(18,24),band(25,34),band(35,44),band(45,59),band(60,110),how(where("born","==",0))]),
-    tops:Promise.all(Object.keys(TOPIC).map(k=>how(where("topics","array-contains",k)))),
+    tops:Promise.all(Object.keys(TOPIC).map(k=>how(where("topics","array-contains-any",OLD[k]?[k,OLD[k]]:[k])))),
     src:Promise.all(["instagram","facebook","whatsapp","friend","direct"].map(k=>how(where("src","==",k)))),
     plat:Promise.all(["iPhone","Android","Computer"].map(k=>how(where("plat","==",k)))),
     notes:getDocs(query(P,orderBy("noteAt","desc"),limit(20))),
@@ -90,9 +91,9 @@ async function board(){
   <div class="top"><div><b>${N(V.all)}</b><span>customers</span></div><div><b>${N(V.on)}</b><span>here now</span></div><div><b>${N(V.today)}</b><span>active today</span></div><div><b>${N(V.nt)}</b><span>new today</span></div></div>
   <div class="grid">
   <section class="full"><h2>Customers active each day</h2><div class="days">${D.map((d,i)=>`<div><b>${N(V.days[i])}</b><i style="--h:${72*V.days[i]/top}%"></i><span>${d.getDate()}<em>/${d.getMonth()+1}</em></span></div>`).join("")}</div><p class="note">Last 7 days: ${N(V.wk)} active, ${N(V.nw)} new. Last 30 days: ${N(V.mo)} active, ${N(V.nm)} new.</p></section>
-  <section><h2>How much they use it</h2>${nums([["time in all",dur(V.sec)],["time per customer",V.all?dur(V.sec/V.all):"–"],["reels read",N(V.reels)],["reels listened to",N(V.listens)],["likes",N(V.likes)],["saves",N(V.saves)]])}<h3>Where the time goes</h3>${bars([["Billionaires",Math.round(V.sb/60)],["Yogis",Math.round(V.ss/60)]].map(([a,b])=>[a+", min",b]))}<p class="note">${dur(V.se)} of it was listening.</p></section>
+  <section><h2>How much they use it</h2>${nums([["time in all",dur(V.sec)],["time per customer",V.all?dur(V.sec/V.all):"–"],["reels read",N(V.reels)],["reels listened to",N(V.listens)],["likes",N(V.likes)],["saves",N(V.saves)]])}<h3>Where the time goes</h3>${bars(FEEDS.map((k,i)=>[TOPIC[k]+", min",Math.round(V.ts[i]/60)]))}<p class="note">${dur(V.se)} of it was listening.</p></section>
   <section><h2>Do they come back?</h2>${bars([["Used 1 day only",Math.max(0,V.all-V.d2)],["2 days or more",V.d2],["7 days or more",V.d7],["30 days or more",V.d30]],V.all)}<h3>Where they stopped last</h3>${bars([["On a reel",V.sr],["At a test",V.st]],V.sr+V.st)}<p class="note">If many stop at a test, make it shorter or later.</p></section>
-  <section><h2>Tests</h2>${nums([["taken",N(V.tests)],["skipped",N(V.skips)],["skip rate",pc(V.skips,V.tests+V.skips)],["right first time",pc(V.right,V.asked)],["in Billionaires",pc(V.rb,V.ab)],["in Yogis",pc(V.rs,V.as)]])}<h3>Customers by score</h3>${bars([["80 to 100%",V.b80],["60 to 79%",V.b60],["40 to 59%",V.b40],["Under 40%",V.b0]])}</section>
+  <section><h2>Tests</h2>${nums([["taken",N(V.tests)],["skipped",N(V.skips)],["skip rate",pc(V.skips,V.tests+V.skips)],["right first time",pc(V.right,V.asked)],...FEEDS.map((k,i)=>["in "+TOPIC[k],pc(V.fr[i],V.fa[i])])])}<h3>Customers by score</h3>${bars([["80 to 100%",V.b80],["60 to 79%",V.b60],["40 to 59%",V.b40],["Under 40%",V.b0]])}</section>
   <section><h2>What they want</h2>${bars(Object.values(TOPIC).map((n,i)=>[n,V.tops[i]]).sort((a,b)=>b[1]-a[1]),V.all)}<p class="note">Chosen when they join. The highest one not in the app yet is what to add next.</p></section>
   <section><h2>Age</h2>${bars([["18 to 24",1],["25 to 34",2],["35 to 44",3],["45 to 59",4],["60 and over",5],["Not given",6]].map(([n,i])=>[n,V.ages[i]]),V.all)}</section>
   <section><h2>Where they come from</h2>${bars([["Instagram",V.src[0]],["Facebook",V.src[1]],["WhatsApp",V.src[2]],["Invited by a friend",V.src[3]],["Direct link",V.src[4]],["Other",Math.max(0,oth)]],V.all)}<h3>Phone</h3>${bars([["iPhone",V.plat[0]],["Android",V.plat[1]],["Computer",V.plat[2]]],V.all)}</section>
@@ -106,7 +107,7 @@ document.addEventListener("click",async e=>{const t=e.target,r=t.closest("[data-
   if(r)one(people[+r.dataset.i]);if(t.closest("[data-close]")||t===$("#dlg"))$("#dlg").close();
   const g=t.closest("[data-again]");if(g){g.textContent="Loading…";go()}
   if(t.closest("[data-more]"))load().then(list).catch(oops);
-  if(t.closest("[data-csv]")){const K=["name","email","born","joined","lastDay","src","plat","topics","sec","sec_b","sec_s","nd","opens","reels","likes","saves","listens","tests","skips","asked","right","score","stop"],c=v=>{v=Array.isArray(v)?v.join(" "):String(v??"");if(/^[=+\-@]/.test(v)&&!/^-?\d+$/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+K.join(",")+"\n"+people.map(d=>K.map(k=>c(d[k])).join(",")).join("\n")],{type:"text/csv"}));a.download="satsang-customers.csv";a.click()}
+  if(t.closest("[data-csv]")){const K=["name","email","born","joined","lastDay","src","plat","topics","sec","sec_b","sec_s","sec_m","sec_h","nd","opens","reels","likes","saves","listens","tests","skips","asked","right","score","stop"],c=v=>{v=Array.isArray(v)?v.join(" "):String(v??"");if(/^[=+\-@]/.test(v)&&!/^-?\d+$/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+K.join(",")+"\n"+people.map(d=>K.map(k=>c(d[k])).join(",")).join("\n")],{type:"text/csv"}));a.download="satsang-customers.csv";a.click()}
 });
 let wait=0;
 document.addEventListener("input",e=>{if(e.target.id!=="q")return;clearTimeout(wait);wait=setTimeout(()=>{find=e.target.value.trim();load(true).then(list).catch(oops)},450)});

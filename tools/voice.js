@@ -1,7 +1,7 @@
 /* Lists the reels that have no recording yet: node tools/voice.js > todo.json   (node tools/voice.js list writes voice/list.js) */
 const fs=require("fs"),path=require("path"),vm=require("vm"),root=path.join(__dirname,"..");
 const f=n=>fs.readFileSync(path.join(root,n),"utf8"),c={console,window:{}};vm.createContext(c);
-vm.runInContext(f("data.js")+"\n"+f("daily.js")+"\nthis.ALL=[...DAILY.slice().reverse(),...B,...S]",c);
+vm.runInContext(f("data.js")+"\n"+f("data2.js")+"\n"+f("daily.js")+"\nthis.ALL=[...DAILY.slice().reverse(),...MOTIV,...HEALTH,...B,...S]",c);
 const SAY=require("../say.js"),dir=path.join(root,"voice"),done=new Set(fs.readdirSync(dir).filter(x=>x.endsWith(".mp3")).map(x=>x.slice(0,-4)));
 const need=new Map();for(const d of c.ALL){const L=SAY.lines(d);need.set(SAY.id(L),L.map(x=>[x.role,x.t,x.lang]))}
 if(process.argv[2]==="list"){

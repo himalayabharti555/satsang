@@ -2,20 +2,20 @@
 {
 const FB={apiKey:"AIzaSyBUuQ_knu8rIdMz_ONbw9MB99t5bfnhrWg",authDomain:"satsang-18c65.firebaseapp.com",projectId:"satsang-18c65",appId:"1:932337739165:web:e5ac24817f375ad728fb74"}; /*__FB__*/
 const FBV="https://www.gstatic.com/firebasejs/10.12.5/";
-const KEYS=["who","bag","stop","tot","marks","liked","saved","miss","ever","seen","hist","asked","tests","q","test","memstart"],P="satsang.";
+const KEYS=["ask","who","bag","stop","tot","marks","liked","saved","miss","ever","seen","hist","asked","tests","q","test","memstart"],P="satsang.";
 const get=(k,d)=>{try{const v=localStorage.getItem(P+k);return v===null?d:JSON.parse(v)??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(P+k,JSON.stringify(v))}catch{}};
 const now=()=>Date.now();
 /* ---------- What is kept, and how two phones are joined. Nothing liked or saved on either phone is lost. ----------
    Likes, saves and missed lessons carry the time of the last tap: +time = on, -time = off. The latest tap wins, item by item. */
-const LISTS={liked:()=>get("liked",[]),saved:()=>get("saved",[]),mb:()=>get("miss",{}).b||[],ms:()=>get("miss",{}).s||[]};
+const LISTS={liked:()=>get("liked",[]),saved:()=>get("saved",[]),mb:()=>get("miss",{}).b||[],ms:()=>get("miss",{}).s||[],mm:()=>get("miss",{}).m||[],mh:()=>get("miss",{}).h||[]};
 function local(){
   const m=get("meta",{}),t=now();
   for(const n in LISTS){const L=m[n]=m[n]||{},cur=LISTS[n]();cur.forEach((k,i)=>{if(!(L[k]>0))L[k]=t-i});for(const k in L)if(L[k]>0&&!cur.includes(k))L[k]=-t}
-  for(const n of ["q","test"]){const s=JSON.stringify(get(n,null)),o=m["_"+n];if(!o||o[0]!==s)m["_"+n]=[s,s==="null"||(!o&&n==="q"&&s==='{"b":[],"s":[]}')?0:t]}
+  for(const n of ["q","test"]){const s=JSON.stringify(get(n,null)),o=m["_"+n];if(!o||o[0]!==s)m["_"+n]=[s,s==="null"||(!o&&n==="q"&&/^\{("\w":\[\],?)*\}$/.test(s))||(!o&&n==="test"&&/^\{("\w":null,?)*\}$/.test(s))?0:t]}
   put("meta",m);
   const seen=get("seen",{m:"",k:[]});
-  return{liked:m.liked,saved:m.saved,mb:m.mb,ms:m.ms,ever:get("ever",[]),seen,hist:get("hist",{}),asked:get("asked",[]),tests:get("tests",{b:0,s:0}),q:m._q,test:m._test,mem:get("memstart",{m:"",d:1}),metals:localStorage.getItem(P+"metals")==="1"};
+  return{liked:m.liked,saved:m.saved,mb:m.mb,ms:m.ms,mm:m.mm,mh:m.mh,ever:get("ever",[]),seen,hist:get("hist",{}),asked:get("asked",[]),tests:{b:0,s:0,m:0,h:0,...get("tests",{})},q:m._q,test:m._test,mem:get("memstart",{m:"",d:1}),metals:localStorage.getItem(P+"metals")==="1"};
 }
 const uni=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
 const mon=m=>{const[y,n]=String(m||"0-0").split("-").map(Number);return y*12+n};
@@ -27,15 +27,15 @@ function merge(a,b){
   o.seen=d>0?a.seen:d<0?b.seen:{m:a.seen.m,k:uni(a.seen.k,b.seen.k)};
   const e=mon(a.mem&&a.mem.m)-mon(b.mem&&b.mem.m);o.mem=e>0?a.mem:e<0?b.mem:{m:a.mem.m,d:Math.min(a.mem.d,b.mem.d)};
   o.hist={...(a.hist||{})};for(const k in b.hist||{}){const x=o.hist[k],y=b.hist[k];if(!x||y.at>x.at||(y.at===x.at&&y.v>x.v))o.hist[k]=y}
-  o.tests={b:Math.max(a.tests.b||0,b.tests.b||0),s:Math.max(a.tests.s||0,b.tests.s||0)};
+  o.tests={};for(const k of ["b","s","m","h"])o.tests[k]=Math.max((a.tests||{})[k]||0,(b.tests||{})[k]||0);
   for(const n of ["q","test"])o[n]=!a[n]?b[n]:!b[n]?a[n]:b[n][1]>a[n][1]?b[n]:a[n];
   return o;
 }
 function write(s){
   const on=L=>Object.keys(L||{}).filter(k=>L[k]>0).sort((x,y)=>L[y]-L[x]);
-  put("liked",on(s.liked));put("saved",on(s.saved));put("miss",{b:on(s.mb),s:on(s.ms)});put("ever",uni(s.ever,s.seen.k));put("seen",s.seen);put("hist",s.hist);put("asked",s.asked);put("tests",s.tests);put("memstart",s.mem);try{localStorage.setItem(P+"metals",s.metals?"1":"0")}catch{}
+  put("liked",on(s.liked));put("saved",on(s.saved));put("miss",{b:on(s.mb),s:on(s.ms),m:on(s.mm),h:on(s.mh)});put("ever",uni(s.ever,s.seen.k));put("seen",s.seen);put("hist",s.hist);put("asked",s.asked);put("tests",s.tests);put("memstart",s.mem);try{localStorage.setItem(P+"metals",s.metals?"1":"0")}catch{}
   for(const n of ["q","test"])if(s[n]&&s[n][0]&&s[n][0]!=="null")try{localStorage.setItem(P+n,s[n][0])}catch{}
-  put("meta",{liked:s.liked,saved:s.saved,mb:s.mb,ms:s.ms,_q:s.q,_test:s.test});
+  put("meta",{liked:s.liked,saved:s.saved,mb:s.mb,ms:s.ms,mm:s.mm||{},mh:s.mh||{},_q:s.q,_test:s.test});
 }
 const same=(a,b)=>JSON.stringify(norm(a))===JSON.stringify(norm(b));
 const norm=s=>{if(!s)return null;const so=x=>Array.isArray(x)?x.slice().sort():x&&typeof x==="object"?Object.fromEntries(Object.keys(x).sort().map(k=>[k,so(x[k])])):x;return so(s)};
@@ -71,7 +71,7 @@ addEventListener("online",()=>user&&sync());
 const TERMS="2027-01-01"; /* raise this when the terms change in a way that needs a new yes */
 const FOUNDER="ePMTOxq1xBdi6MlYgNRnuUdkdoo2";
 const isFounder=()=>!!user&&(user.uid===FOUNDER||user.uid===window.SATSANG_FOUNDER);
-const TOPICS=[["b","Billionaires",1],["s","Yogis",1],["astro","Astrology"],["motiv","Motivation"],["health","Health"],["style","Beauty and fashion"]];
+const TOPICS=[["b","Billionaires",1],["s","Yogis",1],["m","Motivation",1],["h","Health and fitness",1],["astro","Astrology"],["style","Beauty and fashion"]];
 const dayKey=(d=new Date())=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
 const agent=()=>{const u=navigator.userAgent;return/iPhone|iPad/.test(u)||(/Mac/.test(u)&&navigator.maxTouchPoints>1)?"iPhone":/Android/.test(u)?"Android":"Computer"};
 /* Which link or ad brought them: ...?from=instagram, or the ad's own utm_source. The first one counts. */
@@ -103,8 +103,8 @@ async function pulse(){
   if(isKid()){o={...base,kid:young(),src:"",last:who.joined,lastDay:who.joined}}
   else{
     const ev=get("ever",[]),feedOf=k=>k[0]==="d"?((typeof item==="function"&&item(k))||{}).feed:k[0],T=get("tests",{b:0,s:0});
-    o={...base,kid:false,reels_b:ev.filter(k=>feedOf(k)==="b").length,reels_s:ev.filter(k=>feedOf(k)==="s").length,likes:get("liked",[]).length,saves:get("saved",[]).length,tests:(T.b||0)+(T.s||0),app:matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,marks:get("marks",[])};
-    o.reels=o.reels_b+o.reels_s;const tot=get("tot",{asked:0,right:0,days:[]}),A=tot.asked+(sent.asked||0),R=tot.right+(sent.right||0),D=uni(tot.days,[dayKey()]);
+    o={...base,kid:false,reels_b:ev.filter(k=>feedOf(k)==="b").length,reels_s:ev.filter(k=>feedOf(k)==="s").length,reels_m:ev.filter(k=>feedOf(k)==="m").length,reels_h:ev.filter(k=>feedOf(k)==="h").length,likes:get("liked",[]).length,saves:get("saved",[]).length,tests:(T.b||0)+(T.s||0)+(T.m||0)+(T.h||0),app:matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,marks:get("marks",[])};
+    o.reels=o.reels_b+o.reels_s+o.reels_m+o.reels_h;const tot=get("tot",{asked:0,right:0,days:[]}),A=tot.asked+(sent.asked||0),R=tot.right+(sent.right||0),D=uni(tot.days,[dayKey()]);
     o.score=A?Math.round(100*R/A):-1;o.nd=D.length;
     if(stopAt){o.stop=String(stopAt.s||"").slice(0,160);o.stopFeed=stopAt.m||"";o.stopOn=stopAt.on||"reel"}
     for(const k in sent){if(k.startsWith("day.")){o.day=o.day||{};o.day[k.slice(4)]=inc(sent[k])}else o[k]=inc(sent[k])}
@@ -118,9 +118,9 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)pulse()});
 /* The record as the account knows it; a new customer is asked who they are, once. */
 async function meet(){
   try{const r=await person().get(),d=r.exists?r.data():null;
-    if(d){who={name:d.name||"",born:d.born||0,topics:d.topics||[],joined:d.joined||dayKey(),terms:d.terms||(who&&who.terms)||"",termsAt:d.termsAt||(who&&who.termsAt)||0,quiet:!!d.quiet,note:d.note||"",noteAt:d.noteAt||0};put("who",who);put("tot",{asked:d.asked||0,right:d.right||0,days:Object.keys(d.day||{})});if((d.marks||[]).length>get("marks",[]).length)put("marks",d.marks)}
+    if(d){who={name:d.name||"",born:d.born||0,topics:[...new Set((d.topics||[]).map(x=>x==="motiv"?"m":x==="health"?"h":x))],joined:d.joined||dayKey(),terms:d.terms||(who&&who.terms)||"",termsAt:d.termsAt||(who&&who.termsAt)||0,quiet:!!d.quiet,note:d.note||"",noteAt:d.noteAt||0};put("who",who);put("tot",{asked:d.asked||0,right:d.right||0,days:Object.keys(d.day||{})});if((d.marks||[]).length>get("marks",[]).length)put("marks",d.marks)}
     else if(!who){const f=get("fresh",null);if(!f)return false;
-      who={name:"",born:f.born,topics:[],joined:dayKey(),terms:f.terms,termsAt:f.at};put("who",who);try{localStorage.removeItem(P+"fresh")}catch{}newbie=true;step="about"}
+      who={name:"",born:f.born,topics:[],joined:dayKey(),terms:f.terms,termsAt:f.at};put("who",who);try{localStorage.removeItem(P+"fresh")}catch{}put("ask",1)}
   }catch{return true}
   add("opens");pulse();return true;
 }
@@ -161,7 +161,7 @@ function drawAgree(){
 function saveAgree(f){
   const born=ageAndYes(f);if(!born)return;const was=who;
   who={name:"",topics:[],joined:dayKey(),...(who||{}),born,terms:TERMS,termsAt:now()};put("who",who);add("opens");pulse();
-  if(!was){newbie=true;step="about";draw()}else{step=null;draw();close()}
+  if(!was){put("ask",1);newbie=true;step="about";draw()}else{step=null;draw();close()}
 }
 /* Who are you: asked once, every answer may be left out. The topics not yet here tell the founder what to add next. */
 function drawAbout(){
@@ -171,7 +171,7 @@ function drawAbout(){
 }
 function saveAbout(f){
   if(f){who={...who,name:f.n.value.trim().slice(0,60),topics:[...el.querySelectorAll(".tp[aria-pressed=true]")].map(b=>b.dataset.tp),quiet:f.k?!f.k.checked:!!who.quiet};put("who",who);if(who.quiet){bag={};put("bag",bag);put("tot",{asked:0,right:0,days:[]})}pulse()}
-  const n=newbie;newbie=false;step=null;draw();if(n)close();
+  const n=newbie;newbie=false;step=null;put("ask",0);draw();if(n)close();
 }
 /* Questions and complaints: they stand in the founder's dashboard. */
 function drawWrite(){el.innerHTML=`<div class="box"><h2>Write to us</h2><p class="nt">A question, an idea or a complaint. We answer by email, within 48 hours.</p><form data-f="write"><textarea name="t" maxlength="1000" rows="6" aria-label="Your message" placeholder="Your message" required></textarea><button class="qn" type="submit">Send</button></form><button class="tx" data-x="later">Cancel</button><p class="er" role="status"></p></div>`}
@@ -236,6 +236,7 @@ function listen(){
     await sync();
     const met=await meet();
     if(incoming&&(first||idleNow())){close();settleIn();return}
+    if(get("ask",0)){newbie=true;step="about"}
     if(!met||(who&&mustAgree()))step="agree";
     if(step){draw();el.classList.add("on");return}
     if(first)close();

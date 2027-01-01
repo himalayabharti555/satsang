@@ -33,12 +33,18 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid cur
 a{color:inherit}
 
 /* ---------- Opening ---------- */
-#home{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;z-index:5;transition:opacity .5s ease,transform .7s var(--spring)}
+#home{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;z-index:5;transition:opacity .5s ease,transform .7s var(--spring)}
 #home.dive.gone{transition:none}
 #home.gone{opacity:0;pointer-events:none;transform:scale(1.05)}
-.half{position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 12px calc(22px + env(safe-area-inset-bottom));text-align:left}
+.half{position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 12px 14px;text-align:left}
 .hb{background:radial-gradient(120% 55% at 0 0,#3b2509 0,#111112 58%,#000 100%);color:var(--ink)}
 .hs{background:linear-gradient(165deg,#ffa04a 0,#f07c22 45%,#e0641a 100%);color:#2a0d05}
+.hm,.hh{padding:16px 12px calc(20px + env(safe-area-inset-bottom));color:#fff}
+.hm{background:linear-gradient(160deg,#2b4fb8 0,#14255e 100%)}.hh{background:linear-gradient(200deg,#12805f 0,#0a3f33 100%)}
+.hm .lab,.hh .lab{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:0 8px}.hh .lab{margin-left:auto}
+.hm svg,.hh svg{grid-row:1/3;width:38px;height:38px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:360px){.hm,.hh{padding-left:8px;padding-right:8px}.hm .lab,.hh .lab{column-gap:8px;padding:0}.hm svg,.hh svg{width:30px;height:30px}.half .lab i{font-size:12px}.hm .lab i,.hh .lab i{white-space:nowrap}}
+.hm .lab b,.hh .lab b{font-size:clamp(17px,4.7vw,25px);align-self:end}.hm .lab i,.hh .lab i{align-self:start;margin-top:2px}
 .half .coin,.half .om{transition:transform .5s var(--spring)}
 .half:active .coin,.half:active .om,.half:active .lab{transform:scale(.95)}
 .hb .coin{position:absolute;left:20px;top:calc(34px + env(safe-area-inset-top));width:min(23vw,132px);height:auto;border-radius:50%;box-shadow:0 14px 40px rgba(247,147,26,.38)}
@@ -49,7 +55,8 @@ a{color:inherit}
 .hs .lab{background:rgba(255,245,232,.34);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.6)}
 .lab b{display:block;font:700 clamp(19px,5.1vw,28px)/1.1 var(--sfd);letter-spacing:-.025em}
 .lab i{display:block;font-style:normal;font-size:13px;font-weight:500;margin-top:4px;opacity:.86}
-.brand{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.brand{position:relative;grid-area:1/1/2/3;pointer-events:none;display:grid;place-items:center;padding:40px 0 56px}
+.hb{grid-area:1/1}.hs{grid-area:1/2}
 .brand .ink{grid-area:1/1;width:100%;text-align:center;padding:0 18px}
 .brand .l{color:#fff;clip-path:inset(0 50% 0 0)}
 .brand .r{color:#2a0d05;clip-path:inset(0 0 0 50%)}
@@ -66,7 +73,7 @@ a{color:inherit}
 #home.play .lab{animation-delay:.9s}#home.play .hs .lab{animation-delay:1s}#home.play .om{animation-delay:.1s}
 #home.dive .brand,#home.dive .lab,#home.dive .coin,#home.dive .om{opacity:0;transform:scale(.96);transition:opacity .26s ease,transform .4s var(--spring);animation:none!important}
 .wipe{position:fixed;inset:0;z-index:6;pointer-events:none}
-.wipe.b{background:linear-gradient(180deg,#1b1408,#000 60%)}.wipe.s{background:linear-gradient(165deg,#f58a30,#c9540f)}
+.wipe.b{background:linear-gradient(180deg,#1b1408,#000 60%)}.wipe.s{background:linear-gradient(165deg,#f58a30,#c9540f)}.wipe.m{background:#14255e}.wipe.h{background:#0a3f33}
 @keyframes letter{from{opacity:0;transform:translateY(.35em) scale(.86)}to{opacity:1;transform:none}}
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes drop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
@@ -78,8 +85,13 @@ a{color:inherit}
 .glassy{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:var(--edge),0 8px 26px rgba(0,0,0,.24)}
 .logo{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:transform .35s var(--spring)}
 .logo img{width:30px;height:30px;border-radius:50%;display:block}
-.seg{position:relative;flex:0 1 330px;display:grid;grid-template-columns:repeat(3,1fr);height:46px;padding:3px;border-radius:23px}
-.seg .thumb{position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/3);border-radius:20px;background:rgba(255,255,255,.24);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),0 3px 10px rgba(0,0,0,.16)}
+.seg{flex:0 1 526px;min-width:0;height:46px;padding:3px;border-radius:23px}
+.trk{position:relative;display:grid;grid-template-columns:repeat(5,minmax(102px,1fr));height:40px;border-radius:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}
+.trk::-webkit-scrollbar{display:none}
+.trk.mr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.trk.ml{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 26px),transparent)}
+.trk.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px calc(100% - 26px),transparent)}
+.seg .thumb{position:absolute;left:0;top:0;bottom:0;width:max(102px,20%);border-radius:20px;background:rgba(255,255,255,.24);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28)}
 .tab{position:relative;height:40px;font-size:clamp(13px,3.8vw,15px);font-weight:600;letter-spacing:-.02em;white-space:nowrap;color:var(--ink);opacity:.78;transition:opacity .3s,transform .35s var(--spring)}
 .tab[aria-pressed=true]{opacity:1}
 .tab:active,.logo:active{transform:scale(.94)}
@@ -89,13 +101,14 @@ a{color:inherit}
 #pager::-webkit-scrollbar,.feed::-webkit-scrollbar,.sc::-webkit-scrollbar,.qscroll::-webkit-scrollbar{display:none}
 .feed,.sc,.qscroll{touch-action:pan-x pan-y}
 @supports (animation-timeline:scroll()) and (timeline-scope:--a){.seg .thumb{animation:thumb linear both;animation-timeline:--pg}}
-@keyframes thumb{from{transform:translateX(0)}to{transform:translateX(200%)}}
+@keyframes thumb{from{transform:translateX(0)}to{transform:translateX(400%)}}
 #pager.enter{animation:enter .55s var(--spring) both}
 @keyframes enter{from{transform:scale(.95);opacity:.2}to{transform:none;opacity:1}}
 
 /* ---------- Reels ---------- */
 .card{--acc:#ffd60a;position:relative;height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;contain:layout paint style;display:flex;flex-direction:column;padding:calc(68px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#26231a,#0b0b0c);color:var(--ink)}
 .card.s{--acc:#ffb340;background:linear-gradient(180deg,#4a200c,#140803)}
+.card.m{--acc:#8fb8ff;background:linear-gradient(180deg,#1b2f72,#080d20)}.card.h{--acc:#6fe3b4;background:linear-gradient(180deg,#0f5a45,#04140f)}
 .bgp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;z-index:0;pointer-events:none;animation:fade .3s ease both}
 .card::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.42) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,.05) 36%,rgba(0,0,0,.72) 74%,rgba(0,0,0,.86) 100%)}
 .card.pg::after{background:linear-gradient(180deg,rgba(0,0,0,.36) 0,rgba(0,0,0,.08) 22%,rgba(0,0,0,.18) 60%,rgba(0,0,0,.6) 100%)}
@@ -196,6 +209,7 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 /* ---------- Practice test: a page in the feed. Until it is finished, nothing after it shows ---------- */
 .qcard.gate~*{display:none}
 .card.qcard{--qi:#1d1d1f;padding:calc(66px + env(safe-area-inset-top)) 0 0;background:radial-gradient(130% 48% at 50% -8%,#4a3c05 0,#141414 62%,#000 100%)}
+.card.qcard.m{background:radial-gradient(130% 48% at 50% -8%,#1d357f 0,#0b1124 62%,#000 100%)}.card.qcard.h{background:radial-gradient(130% 48% at 50% -8%,#0e5943 0,#071a14 62%,#000 100%)}
 .card.qcard.s{background:radial-gradient(130% 48% at 50% -8%,#6b2f0a 0,#1a0d07 62%,#000 100%)}
 .qcard::after{display:none}
 .qscroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:12px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;outline:0}
@@ -245,7 +259,7 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 .hapt{position:fixed;left:-999px;width:1px;height:1px;opacity:0;pointer-events:none}
 
 @media(max-height:700px){.id{margin-bottom:0}.mono{width:40px;height:40px}.bd p{font-size:16px;line-height:1.48}.sc{padding:16px 17px 14px}.take{padding:11px 15px 12px;font-size:15px}.orig{font-size:18px}.in{gap:8px}}
-@media(min-width:900px){.card{padding-left:60px;padding-right:60px}.card.qcard{padding-left:0;padding-right:0}.seg{flex-basis:380px}}
+@media(min-width:900px){.card{padding-left:60px;padding-right:60px}.card.qcard{padding-left:0;padding-right:0}}
 @media(prefers-reduced-transparency:reduce){.glassy{background:#1c1c1e;-webkit-backdrop-filter:none;backdrop-filter:none}.fr{display:none}.pane{background:#1c1c1e}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.card:not(.on) .in>*{opacity:1;transform:none}}
 </style>
@@ -254,28 +268,34 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 <section id="home" class="play">
   <button class="half hb" data-go="b" aria-label="Enter Billionaires"><svg class="coin" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#F7931A"/><path fill="#FFF" d="M23.189 14.02c.314-2.096-1.283-3.223-3.465-3.975l.708-2.84-1.728-.43-.69 2.765c-.454-.114-.92-.22-1.385-.326l.695-2.783L15.596 6l-.708 2.839c-.376-.086-.746-.17-1.104-.26l.002-.009-2.384-.595-.46 1.846s1.283.294 1.256.312c.7.175.826.638.805 1.006l-.806 3.235c.048.012.11.03.18.057l-.183-.045-1.13 4.532c-.086.212-.303.531-.793.41.018.025-1.256-.313-1.256-.313l-.858 1.978 2.25.561c.418.105.828.215 1.231.318l-.715 2.872 1.727.43.708-2.84c.472.127.93.245 1.378.357l-.706 2.828 1.728.43.715-2.866c2.948.558 5.164.333 6.097-2.333.752-2.146-.037-3.385-1.588-4.192 1.13-.26 1.98-1.003 2.207-2.538zm-3.95 5.538c-.533 2.147-4.148.986-5.32.695l.95-3.805c1.172.293 4.929.872 4.37 3.11zm.535-5.569c-.487 1.953-3.495.96-4.47.717l.86-3.45c.975.243 4.118.696 3.61 2.733z"/></svg><span class="lab"><b>Billionaires</b><i id="nb">Enter →</i></span></button>
   <button class="half hs" data-go="s" aria-label="Enter Yogis"><span class="om" aria-hidden="true">ॐ</span><span class="lab"><b>Yogis</b><i id="ns">Enter →</i></span></button>
+  <button class="half hm" data-go="m" aria-label="Enter Motivation and discipline"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.500 9.500 8l3.800 6.200L15.500 11 21 19.500z"/><path d="M9.500 8V3.500l4 1.500-4 1.500"/></svg><b>Motivation</b><i id="nm">Enter →</i></span></button>
+  <button class="half hh" data-go="h" aria-label="Enter Health and fitness"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.900-8-10.700A4.500 4.500 0 0 1 12 6.600a4.500 4.500 0 0 1 8 2.700C20 15.100 12 20 12 20z"/><path d="M5 12.500h3.500l1.700-3 2.800 5 1.500-2H19"/></svg><b>Health</b><i id="nh">Enter →</i></span></button>
   <div class="brand"><div class="ink l"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg hi">बिनु सतसंग बिबेक न होई ।<br>राम कृपा बिनु सुलभ न सोई ॥</p><p class="tg en">Without satsang there is no discernment, and satsang itself is not easily found without grace.</p><p class="tg cr">— Goswami Tulsidas ji, Ramcharitmanas</p></div><div class="ink r" aria-hidden="true"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg hi">बिनु सतसंग बिबेक न होई ।<br>राम कृपा बिनु सुलभ न सोई ॥</p><p class="tg en">Without satsang there is no discernment, and satsang itself is not easily found without grace.</p><p class="tg cr">— Goswami Tulsidas ji, Ramcharitmanas</p></div></div>
 </section>
 <main id="app" hidden>
   <div id="pager">
     <div class="feed" data-m="b" tabindex="0" aria-label="Billionaires reels"></div>
     <div class="feed" data-m="s" tabindex="0" aria-label="Yogis reels"></div>
+    <div class="feed" data-m="m" tabindex="0" aria-label="Motivation and discipline reels"></div>
+    <div class="feed" data-m="h" tabindex="0" aria-label="Health and fitness reels"></div>
     <div class="feed" data-m="saved" tabindex="0" aria-label="Saved reels"></div>
   </div>
   <div class="bar">
     <button class="logo glassy" id="toHome" aria-label="Back to home"><img src="circle-180.png" alt=""></button>
-    <div class="seg glassy"><i class="thumb" aria-hidden="true"></i>
+    <div class="seg glassy"><div class="trk"><i class="thumb" aria-hidden="true"></i>
       <button class="tab" data-tab="b" aria-pressed="true">Billionaires</button>
       <button class="tab" data-tab="s" aria-pressed="false">Yogis</button>
-      <button class="tab" data-tab="saved" aria-pressed="false">Saved</button>
-    </div>
+      <button class="tab" data-tab="m" aria-pressed="false">Motivation</button>
+      <button class="tab" data-tab="h" aria-pressed="false">Health</button>
+      <button class="tab" data-tab="saved" aria-pressed="false">Saved</button></div></div>
   </div>
 </main>
 <label class="hapt" id="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 
 <script src="data.js?v=5"></script>
+<script src="data2.js?v=1"></script>
 <script src="daily.js?v=3"></script>
-<script src="photos.js?v=5"></script>
+<script src="photos.js?v=6"></script>
 <script src="quiz.js?v=5"></script>
 <script src="quiz2.js?v=1"></script>
 <script src="say.js?v=2"></script>
@@ -296,13 +316,15 @@ const WHO_THEME={"Warren Buffett":["b-omaha","b-news","b-candy","b-library"],"Ch
 "Jack Ma":["b-warehouse","b-port","b-city"],"Taylor Swift":["b-city","b-desk"],"Mark Cuban":["b-track","b-city"],"Sam Altman":["b-chip","b-laptop"],"Jim Simons":["b-chart","b-library"],"Peter Thiel":["b-sky","b-chip","b-library"],"Mark Zuckerberg":["b-laptop","b-chip"],"Michael Dell":["b-chip","b-laptop"],"Oprah Winfrey":["b-library","b-city"],"Sara Blakely":["b-desk","b-road"],"Howard Schultz":["b-city","b-desk"],"Ingvar Kamprad":["b-road","b-store"],"Reed Hastings":["b-laptop","b-city"],"Brian Chesky":["b-plane","b-city"],"Nithin Kamath":["b-chart","b-laptop"],"Shiv Nadar":["b-chip"],"Radhakishan Damani":["b-store","b-mumbai"],"Michael Bloomberg":["b-chart","b-sky"],"Pavel Durov":["b-laptop","b-city"],
 "James Dyson":["b-gear","b-factory","b-desk"],"Kazuo Inamori":["b-factory","b-chip"],"Chung Ju-yung":["b-harbour","b-ship","b-port"],"Lee Kun-hee":["b-factory","b-chip"],"Jan Koum":["b-desk","b-city"],"Melanie Perkins":["b-laptop","b-desk"],"Masayoshi Son":["b-city","b-chip"],"Amancio Ortega":["b-store","b-city"],"Karsanbhai Patel":["b-road","b-store"],"Sridhar Vembu":["b-farm","b-laptop"],"Girish Mathrubootham":["b-laptop","b-desk"],"Falguni Nayar":["b-mumbai","b-desk"],"Lachhman Das Mittal":["b-farm","b-road"],"Cyrus Poonawalla":["b-farm","b-road"],"Azim Premji":["b-library","b-chip"],"Uday Kotak":["b-mumbai","b-coins"],"Inder Jaisinghani":["b-copper","b-mumbai"],"Qimat Rai Gupta":["b-copper","b-factory"],"Ratan Tata":["b-steel","b-mumbai","b-car"],"Gautam Adani":["b-harbour","b-port","b-ship"],"Hamdi Ulukaya":["b-farm","b-factory"],"Bernie Marcus":["b-store","b-gear"],"Ross Perot":["b-chip","b-desk"],"Fred Smith":["b-plane"],"Jorge Paulo Lemann":["b-stairs","b-city"],"Carlos Slim":["b-coins","b-city"],"Aliko Dangote":["b-factory","b-port"],"Strive Masiyiwa":["b-city","b-sky"],"Stephen Schwarzman":["b-sky","b-stairs"],"Reid Hoffman":["b-plane","b-laptop"],"Vinod Khosla":["b-solar","b-chip"],"Larry Page":["b-chip","b-laptop"],"Patrick Collison":["b-laptop","b-desk"],"Vijay Shekhar Sharma":["b-library","b-desk"],"John Templeton":["b-chart","b-library"],"Roger Federer":["b-track"],"Michael Jordan":["b-track","b-stairs"],"George Lucas":["b-rocket","b-desk"],"J. K. Rowling":["b-train","b-coffee","b-library"],"Ralph Lauren":["b-store","b-stairs"],"Tadashi Yanai":["b-store","b-stairs"],"Akio Morita":["b-chip","b-city"],"Benjamin Graham":["b-library","b-chart"],"Carl Icahn":["b-sky","b-chess"],"Charles Schwab":["b-chart","b-road"],"Daniel Ek":["b-laptop","b-city"],"Deepinder Goyal":["b-coffee","b-city"],"George Soros":["b-chart","b-chess"],"Herb Kelleher":["b-plane","b-sky"],"J. P. Morgan":["b-train","b-coins"],"J. Paul Getty":["b-oil","b-coins"],"John Bogle":["b-chart","b-harbour"],"John Paulson":["b-chart","b-library"],"Ken Griffin":["b-chart","b-sky"],"Kirk Kerkorian":["b-plane","b-city"],"Kochouseph Chittilappilly":["b-gear","b-factory"],"Larry Ellison":["b-chip","b-ship"],"Lei Jun":["b-chip","b-city"],"Leonardo Del Vecchio":["b-gear","b-factory"],"M. P. Ahammed":["b-coins","b-store"],"Magic Johnson":["b-city","b-track"],"Marc Benioff":["b-sky","b-laptop"],"Milton Hershey":["b-candy","b-factory"],"Mohnish Pabrai":["b-road","b-library"],"Paul Graham":["b-laptop","b-desk"],"Paul Tudor Jones":["b-chart","b-chess"],"Peyush Bansal":["b-store","b-laptop"],"Philip Fisher":["b-library","b-chart"],"Peter Lynch":["b-chart","b-store"],"Ren Zhengfei":["b-chip","b-mountainroad"],"Ricardo Semler":["b-factory","b-clock"],"Ritesh Agarwal":["b-stairs","b-city"],"Satyanarayan Nuwal":["b-train","b-factory"],"Satya Nadella":["b-chip","b-laptop"],"Seth Klarman":["b-library","b-chess"],"Sheldon Adelson":["b-city","b-stairs"],"Sundar Pichai":["b-chip","b-laptop"],"Tobi Lütke":["b-mountainroad","b-laptop"],"Tyler Perry":["b-stairs","b-city"],"Verghese Kurien":["b-farm","b-road"],"Wally Amos":["b-coffee","b-store"],"Whitney Wolfe Herd":["b-laptop","b-city"],"Yusuff Ali M. A.":["b-store","b-port"],"Yvon Chouinard":["b-mountainroad","b-bridge"],"Zhang Yiming":["b-laptop","b-clock"],"Indra Nooyi":["b-stairs","b-desk"],"Hetty Green":["b-coins","b-news"],"Joe Girard":["b-car","b-road"],"Morgan Housel":["b-library","b-clock"],"Nassim Taleb":["b-chess","b-library"],"Daniel Kahneman":["b-chess","b-library"],"Guy Spier":["b-library","b-coffee"],"Lakshmi Mittal":["b-steel"],"Anil Agarwal":["b-copper","b-steel"],"Sunil Mittal":["b-city","b-sky"],"Kiran Mazumdar-Shaw":["b-desk","b-farm"],"Dilip Shanghvi":["b-road","b-desk"],"Li Ka-shing":["b-harbour","b-port"],"Stanley Druckenmiller":["b-chart","b-chess"],"Estée Lauder":["b-store","b-desk"],"Sant Ravidas":["s-river","s-lamp"],"Sant Eknath":["s-river","s-temple"],"Sant Namdev":["s-temple","s-lamp"],"Sant Tukaram":["s-river","s-sunrise"],"Sant Dnyaneshwar":["s-lamp","s-moon"],"Narsi Mehta":["s-lamp","s-moon"],"Chaitanya Mahaprabhu":["s-river","s-moon"],"Ramanuja":["s-temple","s-sunrise"],"Ashtavakra":["s-river","s-forest"],"Ashtavakra Gita":["s-stars","s-lake"],"King Janaka":["s-lamp","s-stars"],"Harishchandra":["s-river","s-sunrise"],"King Shibi":["s-sunrise","s-cloud"],"Swami Dayananda":["s-river","s-lamp"],"Vinoba Bhave":["s-sunrise","s-forest"],"Mahatma Gandhi":["s-lamp","s-river"],"Paramahansa Yogananda":["s-lake","s-himalaya"],"Sri Aurobindo":["s-ocean","s-sunrise"],"J. Krishnamurti":["s-forest","s-lake"],"Thich Nhat Hanh":["s-forest","s-flower","s-zen"],"The Dalai Lama":["s-monastery","s-himalaya","s-stupa"],"Ajahn Chah":["s-forest","s-river","s-stupa"],"Shunryu Suzuki":["s-zen","s-flower"],"Shirdi Sai Baba":["s-lamp","s-candle"],"Neem Karoli Baba":["s-himalaya","s-forest"],"Anandamayi Ma":["s-river","s-lake"],"Nisargadatta Maharaj":["s-stars","s-moon"],"Papaji":["s-river","s-lake"],"Swami Sivananda":["s-river","s-himalaya"],"Bhai Kanhaiya":["s-river","s-sunrise"],"Guru Tegh Bahadur":["s-lamp","s-sunrise"],"Guru Amar Das":["s-lamp","s-stars"],"Guru Gobind Singh":["s-sunrise","s-lamp"],"Hagar":["s-desert"],"Rumi":["s-desert","s-moon","s-candle"],"Attar":["s-cloud","s-sunrise","s-desert"],"Saadi":["s-desert","s-flower"],"Bulleh Shah":["s-lamp","s-river"],"Sufi tradition":["s-desert","s-moon"],"Mulla Nasreddin":["s-lamp","s-moon"],"Khwaja Moinuddin Chishti":["s-desert","s-river"],"Rabbi Zusya":["s-candle","s-stars"],"Rabbi Simcha Bunim":["s-candle","s-stars"],"Zoroastrian tradition":["s-ocean","s-sunrise"],"Jain tradition":["s-forest","s-lake"],"Zeno of Citium":["s-ocean"],"Socrates":["s-ocean","s-sunrise"],"Diogenes":["s-sunrise","s-ocean"],"Heraclitus":["s-river","s-waterfall"],"St Francis of Assisi":["s-forest","s-flower","s-sunrise"],"The Desert Fathers":["s-desert"],"Brother Lawrence":["s-candle","s-church"],"Meister Eckhart":["s-candle","s-forest"],"Julian of Norwich":["s-church","s-candle"],"Teresa of Avila":["s-church","s-candle"],"Mother Teresa":["s-candle","s-river"],"A Native American tale":["s-forest","s-moon","s-stars"],"Zhuangzi":["s-river","s-forest","s-lake"],"Lalleshwari":["s-lake","s-himalaya"],"Basavanna":["s-temple","s-lamp"],"Rabindranath Tagore":["s-river","s-stars","s-flower"],"Valmiki":["s-forest","s-banyan"],"Hitopadesha":["s-forest","s-banyan"],"Maha Upanishad":["s-sunrise","s-stars"],"Katha Upanishad":["s-lamp","s-candle","s-stars"],"Chandogya Upanishad":["s-banyan","s-river","s-forest"],"Brihadaranyaka Upanishad":["s-stars","s-lamp","s-sunrise"],"Isha Upanishad":["s-ocean","s-forest","s-sunrise"],"Taittiriya Upanishad":["s-sunrise","s-flower"],"Mundaka Upanishad":["s-forest","s-river"],"An old Indian tale":["s-lamp","s-flower","s-river"]};
 /* Anyone not mapped gets a neutral background, never another faith's building. */
-const NEUTRAL={b:["b-city","b-sky","b-road","b-desk","b-port","b-library","b-bridge","b-stairs","b-clock","b-train","b-mountainroad","b-harbour","b-coffee"],s:["s-himalaya","s-sunrise","s-forest","s-ocean","s-stars","s-river","s-waterfall","s-banyan","s-lake","s-flower","s-moon","s-cloud","s-rain"]};
+const NEUTRAL={b:["b-city","b-sky","b-road","b-desk","b-port","b-library","b-bridge","b-stairs","b-clock","b-train","b-mountainroad","b-harbour","b-coffee"],s:["s-himalaya","s-sunrise","s-forest","s-ocean","s-stars","s-river","s-waterfall","s-banyan","s-lake","s-flower","s-moon","s-cloud","s-rain"],m:["m-climb","m-track","m-road","m-boxing","m-notebook","m-storm","m-forge","m-steps","m-trail","m-dawn","m-tree","b-stairs","b-road","s-sunrise"],h:["h-gym","h-veg","h-fruit","h-water","h-bed","h-park","h-yoga","h-cycle","h-pool","h-grain","h-shoes","h-salad","s-forest","s-lake"]};
+/* The photo follows the subject of a reel. */
+const TAG_THEME={Champions:["m-track","m-climb","m-dawn","m-boxing","m-road","h-gym"],"Do it now":["m-road","m-dawn","m-steps","m-track","h-shoes"],Movement:["h-park","h-shoes","h-cycle","m-trail"],Strength:["h-gym"],Sitting:["h-park","b-desk"],Heart:["h-shoes","h-cycle","h-pool","m-track"],Balance:["h-yoga","s-lake"],Food:["h-veg","h-fruit","h-grain","h-salad"],Sleep:["h-bed","s-moon","s-stars"],Calm:["s-lake","s-forest","h-yoga","s-river"],Friends:["h-park","b-coffee"],Body:["h-pool","h-yoga","h-park"],Rest:["s-lake","h-bed"],Practice:["m-notebook","m-forge","b-library"],Discipline:["m-track","m-boxing","m-dawn","m-steps"],Focus:["m-notebook","b-desk","b-clock"],Habits:["m-steps","m-notebook","m-dawn","m-road"],Work:["m-notebook","m-forge"],Mindset:["m-tree","m-trail","m-storm"]};
 /* Illustrated covers: a person's first reel in the feed, then about one in four. Their world, never their face. */
 const COVER={"Warren Buffett":"cover-buffett.jpg","Steve Jobs":"cover-jobs.jpg","Charlie Munger":"cover-munger.jpg","Elon Musk":"cover-musk.jpg","Andrew Carnegie":"cover-carnegie.jpg"};
 let recent=[],covered=new Set();
 function photoFor(m,i){const d=DATA[m][i],side=(m==="d"?d.feed:m),cv=COVER[d.who];
   if(cv&&(!covered.has(d.who)||(h32(key(m,i))%4===0&&!recent.includes(cv)))){covered.add(d.who);recent.push(cv);if(recent.length>12)recent.shift();return "img/"+cv}
-  const pref=(WHO_THEME[d.who]||[]).filter(t=>PH[t]&&PH[t].length);
+  const pref=(WHO_THEME[d.who]||((side==="m"||side==="h")&&TAG_THEME[d.tag])||[]).filter(t=>PH[t]&&PH[t].length);
   const keys=pref.length?pref:NEUTRAL[side].filter(t=>PH[t]&&PH[t].length);if(!keys.length)return "";
   const h=h32(key(m,i)),arr=keys.flatMap(t=>PH[t]);let f=arr[(h>>>8)%arr.length];
   for(let j=1;j<arr.length&&recent.includes(f);j++)f=arr[((h>>>8)+j)%arr.length];
@@ -313,7 +335,10 @@ const CS=(typeof CASE!=="undefined"?CASE:{}),CS2=(typeof CASE2!=="undefined"?CAS
 /* All versions of a case: the first one, then the same lesson in other situations. */
 const vers=k=>CS[k]?[CS[k],...(CS2[k]||[])]:[];
 const VOICE="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
-const DATA={b:B,s:S,d:(typeof DAILY!=="undefined"?DAILY:[])};
+/* The feeds. A new one needs: its list, a line here, its page and tab in the HTML, its door, its colours and its photos. */
+const FEEDS=["b","s","m","h"],FNAME={b:"Billionaires",s:"Yogis",m:"Motivation",h:"Health"},FHASH={b:"billionaire",s:"spiritual",m:"motivation",h:"health",saved:"saved"};
+const each=f=>Object.fromEntries(FEEDS.map(m=>[m,f(m)]));
+const DATA={b:B,s:S,m:typeof MOTIV!=="undefined"?MOTIV:[],h:typeof HEALTH!=="undefined"?HEALTH:[],d:(typeof DAILY!=="undefined"?DAILY:[])};
 const fmtDay=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}dispatchEvent(new Event("satsang"))}};
 const now=new Date(),MONTH=now.getFullYear()+"-"+(now.getMonth()+1);
@@ -336,7 +361,7 @@ let mem=ls.get("satsang.memstart",{m:"",d:1});
 if(mem.m!==MONTH){mem={m:MONTH,d:seen.k.length?1:DAY};ls.set("satsang.memstart",mem)}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
 /* The date a reel arrived (from ADDED in data.js). A reel that arrived this month is never held back to next month. */
-const addedOn=(m,i)=>{let d="";if(m!=="d"&&typeof ADDED!=="undefined")for(const a of ADDED)if(i>=a[m==="b"?1:2])d=a[0];return d};
+const addedOn=(m,i)=>{let d="";const L=m==="b"||m==="s"?(typeof ADDED!=="undefined"?ADDED:[]):m==="d"?[]:(typeof ADDED2!=="undefined"?ADDED2:[]);for(const a of L)if(i>=a[m==="b"||m==="m"?1:2])d=a[0];return d};
 function slotOf(m,i){const d=DATA[m][i];if(d.daily&&d.date.startsWith(MISO))return +d.date.slice(8);const g=d.series?m+":s:"+d.series:m+":"+i,sl=1+(h32(MONTH+"|"+g)%DIM),ad=addedOn(m,i);return ad.startsWith(MISO)?Math.max(sl,+ad.slice(8)):sl}
 const fresh=(m,i)=>{const a=addedOn(m,i);return !!a&&(new Date(TODAY)-new Date(a))/864e5<7};
 function pool(m){
@@ -351,7 +376,7 @@ const initials=n=>n.replace(/^(The|Sant|Swami|Sri|Goswami|Adi|Guru)\s/,"").split
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const home=document.getElementById("home"),app=document.getElementById("app"),pager=document.getElementById("pager");
 /* Each side keeps its own page, so nothing reloads when he swipes across. */
-const ORDER=["b","s","saved"],FE={};document.querySelectorAll(".feed").forEach(f=>FE[f.dataset.m]=f);
+const ORDER=[...FEEDS,"saved"],LAST=ORDER.length-1,FE={};document.querySelectorAll(".feed").forEach(f=>FE[f.dataset.m]=f);
 const haptic=()=>{try{navigator.vibrate?navigator.vibrate(8):document.getElementById("hapt").click()}catch{}};
 const calm=matchMedia("(prefers-reduced-motion:reduce)");
 /* Photos are fetched and decoded ahead of the swipe, off the main thread, and dropped again when far away. */
@@ -381,20 +406,19 @@ let sT=0;const seenNow=()=>{clearTimeout(sT);sT=0;seen.k=[...seenSet];ls.set("sa
 const seenSoon=()=>{clearTimeout(sT);sT=setTimeout(seenNow,900)};
 addEventListener("pagehide",()=>{if(sT)seenNow()});document.addEventListener("visibilitychange",()=>{if(document.hidden&&sT)seenNow()});
 function doors(){
-  document.getElementById("nb").textContent=`${left("b")} new this month`;
-  document.getElementById("ns").textContent=`${left("s")} new this month`;
+  for(const m of FEEDS)document.getElementById("n"+m).textContent=m==="m"?`Discipline · ${left(m)}`:m==="h"?`Fitness · ${left(m)}`:`${left(m)} new this month`;
 }
 const I={ear:'<svg class="i1" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400"/></svg><svg class="i2" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',heart:'<svg viewBox="0 0 24 24"><path d="M12 20.300s-7.800-4.700-7.800-10.500A4.400 4.400 0 0 1 12 7.100a4.400 4.400 0 0 1 7.800 2.700c0 5.800-7.800 10.500-7.800 10.500z"/></svg>',star:'<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.600 9.700l5.800-.8z"/></svg>',copy:'<svg viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="3"/><path d="M15.500 5.200A2.700 2.700 0 0 0 13 3.500H6.500a3 3 0 0 0-3 3V13a2.700 2.700 0 0 0 1.700 2.500"/></svg>'};
 const FR='<i class="fr"></i>';
 const foot=(k,on,n,total)=>`<div class="ft"><span class="count">${n} / ${total} · <a href="credits.html">Photo credits</a></span>${VOICE||typeof VOX!=="undefined"?`<button class="ic ls" aria-pressed="false" aria-label="Listen to this reel">${I.ear}</button>`:""}
   <button class="ic cp" aria-label="Copy">${I.copy}</button><button class="ic lk" aria-pressed="${liked.includes(k)}" aria-label="Like">${I.heart}</button><button class="ic sv" aria-pressed="${on}" aria-label="Save">${I.star}</button></div>`;
 const takeOf=(d,l)=>`<p class="take pane">${FR}<b>${l||"Carry into today"}</b><span>${esc(d.take)}</span></p>`;
-const shell=(cls,k,d,inner,on,n,total)=>{const[m,i]=k.split(":"),s=m==="s"||d.feed==="s";return `<article class="card ${s?"s":"b"} ${cls}" data-k="${k}" data-bg="${photoFor(m,+i)}"><div class="in">${inner}</div>${foot(k,on,n,total)}</article>`};
+const shell=(cls,k,d,inner,on,n,total)=>{const[m,i]=k.split(":");return `<article class="card ${m==="d"?d.feed:m} ${cls}" data-k="${k}" data-bg="${photoFor(m,+i)}"><div class="in">${inner}</div>${foot(k,on,n,total)}</article>`};
 function pageCard(d,k,on,n,total){
   return shell("pg",k,d,`<div class="sheet pane">${FR}<div class="sc">
   <p class="tagl">${esc(d.tag)}${d.series&&d.of>1?` · Part ${d.part} of ${d.of}`:""}</p><h2>${esc(d.title)}</h2><p class="src">${nm(d.who)} — ${esc(d.book)}</p>
   <div class="bd">${d.body.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${d.quote?`<blockquote>“${esc(d.quote)}”</blockquote>`:""}
-  <p class="note">${d.series&&d.of>1&&d.part<d.of?"Continues in the next reel ↓ · ":""}${d.series?"Retold in our own words":"Key idea in brief, in our own words"}</p></div></div>${takeOf(d)}`,on,n,total);
+  <p class="note">${d.series&&d.of>1&&d.part<d.of?"Continues in the next reel ↓ · ":""}${k[0]==="h"?"General knowledge, in our own words. For your own health, ask a doctor.":d.series?"Retold in our own words":"Key idea in brief, in our own words"}</p></div></div>${takeOf(d)}`,on,n,total);
 }
 function dailyCard(d,k,on,n,total){
   const today=d.date===TODAY;
@@ -418,9 +442,10 @@ function card(m,i,n,total){
   ${m==="b"&&d.ctx?`<p class="ctx">${esc(d.ctx)}</p>`:""}${takeOf(d)}`,on,n,total);
 }
 function endCard(){
-  return `<article class="card end on ${mode==="s"?"s":"b"}"><div class="in"><p class="q">You've met everyone — for now.</p>
-  <p>Every ${mode==="b"?"Billionaires":"Yogis"} reel has been seen this month. New reels are added every day. Older ones return on ${esc(NEXTMONTH)}.</p>
-  <button class="gbtn" data-tab-go="${mode==="b"?"s":"b"}">Switch to ${mode==="b"?"Yogis":"Billionaires"}</button>
+  const nx=FEEDS[(FEEDS.indexOf(mode)+1)%FEEDS.length];
+  return `<article class="card end on ${mode}"><div class="in"><p class="q">You've met everyone — for now.</p>
+  <p>Every ${FNAME[mode]} reel has been seen this month. New reels are added every day. Older ones return on ${esc(NEXTMONTH)}.</p>
+  <button class="gbtn" data-tab-go="${nx}">Switch to ${FNAME[nx]}</button>
   <button class="gbtn" data-tab-go="saved">Open Saved</button></div></article>`;
 }
 /* Keep the order, but spread the reels that have a case so that any ten reels hold about six. */
@@ -512,7 +537,7 @@ const sideOf=k=>k[0]==="d"?(item(k)||{}).feed:k[0];
 const STOP=new Set("about after again against all also always and any anyone are because been before being but can cannot come could did does doing done down each even ever every everyone everything first for from get gets getting give given goes going good had has have having her here him his how into its itself just know let like long made make makes many may mean men more most much must need never new next not nothing now off often old one only other others our out over own people person put said same say says see she should some someone something still such take takes tell than that the their them then there these they thing things think this those through time too two under until upon use used very want wants was way well went were what when where which while who whole whom why will with without word words work would year years you your yourself day days man life told asked later came brief".split(" "));
 const words=d=>((d.title||"")+" "+(d.title||"")+" "+(d.q||"")+" "+(d.body||[]).join(" ")+" "+(d.take||"")).toLowerCase().match(/[a-z]{3,}/g)||[];
 const stem=w=>w.length>4?w.replace(/(ies|ing|ed|es|s)$/,""):w;
-const VEC={},TASTE={b:null,s:null};let tasteOld={b:true,s:true};
+const VEC={},TASTE=each(()=>null);let tasteOld=each(()=>true);
 function vecs(m){
   if(VEC[m])return VEC[m];
   const ks=[...DATA[m].keys()].map(i=>m+":"+i).concat(DATA.d.map((d,i)=>d.feed===m?"d:"+i:"").filter(Boolean)),df={},raw={};
@@ -530,13 +555,16 @@ function learn(m){
   /* The more he has marked, the bigger the share chosen by taste: at most 7 in 10. The other 3 stay open for new things. */
   TASTE[m]={sc,share:.7*Math.min(1,sum/24)};
 }
+/* What a newcomer meets first in the two newer topics. */
+const LEAD={m:["Everything changed the next day","This one is for you","The manager had to send him home","Firewood, trucks and silver","The last free kick","You won't feel like it"],h:["The next day","Stand up","Your body is your job","One square of chocolate","His most expensive secret is free","Push-ups in a sari"]};
 function arrange(rest,m){
   const rank=x=>h32(MONTH+"#"+key(x[0],x[1])),groups={},order=[];
   for(const x of rest){const d=DATA[x[0]][x[1]];const g=d.series?x[0]+":s:"+d.series:x[0]+":"+x[1];if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push(x)}
   const gslot=g=>slotOf(groups[g][0][0],groups[g][0][1]),band=sl=>sl===DAY?0:sl<DAY?2:3;
   /* Today's reels first, then what arrived in the last week, then the rest. */
-  const gb=g=>{const b=band(gslot(g));return b&&fresh(groups[g][0][0],groups[g][0][1])?1:b};
-  const B0={};for(const g of order)B0[g]=[gb(g),gslot(g),rank(groups[g][0])];
+  /* In Motivation and Health the famous champions and the calls to act come first. */
+  const gb=g=>{const d0=DATA[groups[g][0][0]][groups[g][0][1]],b=(d0.tag==="Champions"||d0.tag==="Do it now")&&!ever.has(key(groups[g][0][0],groups[g][0][1]))?0:band(gslot(g));return b&&fresh(groups[g][0][0],groups[g][0][1])?1:b};
+  const B0={};for(const g of order){const d=DATA[groups[g][0][0]][groups[g][0][1]],l=LEAD[m]?LEAD[m].indexOf(d.title):-1;B0[g]=l>=0?[-1,0,l]:[gb(g),gslot(g),rank(groups[g][0])]}
   order.sort((a,b)=>B0[a][0]-B0[b][0]||(B0[a][0]===3?B0[a][1]-B0[b][1]:0)||B0[a][2]-B0[b][2]);
   if(tasteOld[m])learn(m);
   const gk=g=>groups[g].map(x=>key(x[0],x[1])),T=TASTE[m],read=g=>gk(g).every(k=>ever.has(k));
@@ -615,19 +643,20 @@ function render(){
 }
 /* Practice test: after every 10 new reels in a feed, 6 real-life cases built on reels he has read. Each feed counts on its own. */
 const QN=10,QASK=6;
-let qq=ls.get("satsang.q",null);if(!qq||!Array.isArray(qq.b)||!Array.isArray(qq.s))qq={b:[],s:[]};
-let miss=ls.get("satsang.miss",null);if(!miss||!Array.isArray(miss.b)||!Array.isArray(miss.s))miss={b:[],s:[]};
+const lists=o=>each(m=>o&&Array.isArray(o[m])?o[m]:[]);
+let qq=lists(ls.get("satsang.q",null));
+let miss=lists(ls.get("satsang.miss",null));
 let asked=ls.get("satsang.asked",null);if(!Array.isArray(asked))asked=[];
 /* What he was asked, in which version (v) and in which test (at). A missed lesson waits two tests and returns only in a version he hasn't just seen. */
 const WAIT=3,FAR=8;
 let hist=ls.get("satsang.hist",null);if(!hist||typeof hist!=="object"||Array.isArray(hist))hist={};
-let tests=ls.get("satsang.tests",null);if(!tests||typeof tests!=="object")tests={b:0,s:0};
+let tests=ls.get("satsang.tests",null)||{};tests=each(m=>+tests[m]||0);
 const nextV=(k,m)=>{const n=vers(k).length,h=hist[k];if(!h)return miss[m].includes(k)||asked.includes(k)?(n>1?1:-1):0;
   if(h.v+1<n)return h.v+1;return n>1&&tests[m]-h.at>=FAR?0:-1};
 const ripe=(k,m)=>{const h=hist[k];return (!h||tests[m]-h.at>=WAIT)&&nextV(k,m)>=0};
 /* A half-finished test is kept, so closing the app never starts it again. */
-const QS={b:null,s:null};
-try{const o=ls.get("satsang.test",null)||{};for(const m of ["b","s"]){const S=o[m];if(S&&Array.isArray(S.qs)&&S.qs.length&&S.i<S.qs.length&&S.qs.every(x=>DATA[x.k.split(":")[0]]?.[+x.k.split(":")[1]]&&Array.isArray(x.o)&&x.o.includes(x.right)))QS[m]=S}}catch{}
+const QS=each(()=>null);
+try{const o=ls.get("satsang.test",null)||{};for(const m of FEEDS){const S=o[m];if(S&&Array.isArray(S.qs)&&S.qs.length&&S.i<S.qs.length&&S.qs.every(x=>DATA[x.k.split(":")[0]]?.[+x.k.split(":")[1]]&&Array.isArray(x.o)&&x.o.includes(x.right)))QS[m]=S}}catch{}
 const keepTest=()=>ls.set("satsang.test",QS);
 const item=k=>{const[m,i]=k.split(":");return DATA[m]&&DATA[m][+i]};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -697,30 +726,34 @@ function quizTap(el,e){
     hist[x.k]={v:x.v||0,at:tests[S.m]};ls.set("satsang.hist",hist);keepTest();haptic();
     asked=[...asked.filter(k=>k!==x.k),x.k].slice(-600);ls.set("satsang.asked",asked);ls.set("satsang.miss",miss);drawQuiz(el);const n=box.querySelector(x.st===2?".qn":".qo .hint");if(n){n.focus({preventScroll:true});if(x.st!==2)n.scrollIntoView({block:"nearest"});else{const w=box.querySelector(".src .who");if(w)w.scrollIntoView({block:"nearest"})}}}
 }
-/* The three pages are one native sideways scroller. The phone itself moves them, so a swipe runs at the screen's full rate (120 Hz) and never waits for this code. */
+/* All pages are one native sideways scroller. The phone itself moves them, so a swipe runs at the screen's full rate (120 Hz) and never waits for this code. */
 const thumb=document.querySelector(".thumb"),GAP=14,SDA=CSS.supports("animation-timeline","scroll()")&&CSS.supports("timeline-scope","--a");
 const pw=()=>pager.clientWidth+GAP;let near=0;
 const tabs=[...document.querySelectorAll(".tab")];
-function lit(i){if(i===near&&tabs[i].getAttribute("aria-pressed")==="true")return;near=i;tabs.forEach(t=>t.setAttribute("aria-pressed",t.dataset.tab===ORDER[i]))}
+const trk=document.querySelector(".trk");
+const edges=()=>{const x=trk.scrollLeft,w=trk.scrollWidth-trk.clientWidth;trk.classList.toggle("ml",x>4);trk.classList.toggle("mr",x<w-4)};
+trk.addEventListener("scroll",edges,{passive:true});addEventListener("resize",edges);
+function lit(i){if(i===near&&tabs[i].getAttribute("aria-pressed")==="true")return;near=i;tabs.forEach(t=>t.setAttribute("aria-pressed",t.dataset.tab===ORDER[i]));
+  trk.scrollTo({left:tabs[i].offsetLeft-(trk.clientWidth-tabs[i].offsetWidth)/2,behavior:calm.matches?"auto":"smooth"});edges()}
 function place(i){pager.scrollTo({left:i*pw(),behavior:"instant"});slide()}
 function slide(){if(!SDA||calm.matches)thumb.style.transform=`translate3d(${pager.scrollLeft/pw()*100}%,0,0)`}
 function here(){const t=feed.scrollTop,h=feed.clientHeight||1;return [...feed.children].find(c=>c.offsetHeight&&Math.abs(c.offsetTop-t)<h*.4)}
 /* A page has arrived: from now on this side counts what he reads. */
 function settle(m){
   if(m!==mode)use(m);lit(ORDER.indexOf(m));
-  try{history.replaceState(null,"","#"+(m==="b"?"billionaire":m==="s"?"spiritual":"saved"))}catch{}
+  try{history.replaceState(null,"","#"+FHASH[m])}catch{}
   const c=here();if(c){c.classList.add("on");markMore(c);reach(c.dataset.k||(c.classList.contains("qcard")?"quiz":""))}
   if(m!=="saved"&&dirty)freshSaved();
 }
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:900}):setTimeout(f,120);
-function freshSaved(){idle(()=>{if(dirty&&mode!=="saved"&&near!==2){dirty=false;prep("saved",true)}})}
+function freshSaved(){idle(()=>{if(dirty&&mode!=="saved"&&near!==LAST){dirty=false;prep("saved",true)}})}
 function show(m,anim){
   if(m==="saved"&&dirty&&mode!=="saved"){dirty=false;prep(m,true)}else prep(m);
   const i=ORDER.indexOf(m);
   if(anim&&!calm.matches){lit(i);pager.scrollTo({left:i*pw(),behavior:"smooth"})}else{place(i);settle(m)}
 }
 pager.addEventListener("scroll",()=>{
-  if(app.hidden)return;slide();const p=pager.scrollLeft/pw(),i=Math.max(0,Math.min(2,Math.round(p)));
+  if(app.hidden)return;slide();const p=pager.scrollLeft/pw(),i=Math.max(0,Math.min(LAST,Math.round(p)));
   if(Math.abs(p-i)<.012&&ORDER[i]!==mode){haptic();settle(ORDER[i])}else if(Math.abs(p-i)<.3)lit(i);
 },{passive:true});
 let dirty=true;
@@ -730,7 +763,7 @@ function enter(m){app.hidden=false;show(m);home.classList.add("gone");feed.focus
 function dive(m){
   if(calm.matches||!home.animate){enter(m);return}
   const w=document.createElement("div");w.className="wipe "+m;home.classList.add("dive");home.after(w);
-  w.style.transformOrigin=m==="b"?"0 50%":"100% 50%";w.animate([{transform:"scaleX(.5)"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.32,.72,0,1)",fill:"both"});
+  w.style.transformOrigin=(m==="b"||m==="m"?"0 ":"100% ")+(m==="b"||m==="s"?"0":"100%");w.animate([{transform:m==="b"||m==="s"?"scale(.5,.85)":"scale(.5,.16)"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.32,.72,0,1)",fill:"both"});
   setTimeout(()=>{enter(m);pager.classList.add("enter");setTimeout(()=>pager.classList.remove("enter"),600);
     w.animate([{opacity:1},{opacity:0}],{duration:300,easing:"ease-out",fill:"both"}).onfinish=()=>{w.remove();home.classList.remove("dive")}},240);
 }
@@ -765,7 +798,7 @@ pager.addEventListener("click",async e=>{
     try{await navigator.clipboard.writeText(d.page?`${d.title}\n\n${d.body.join("\n\n")}\n— ${d.who}, ${d.book}`:`${d.orig?d.orig+"\n\n":""}${d.q}\n— ${d.who}`);haptic();toast("Copied")}catch{toast("Can't copy")}
   }
 });
-/* Swipe left/right between Billionaires, Yogis and Saved, at any time, also during a test */
+/* Swipe left/right between the topics and Saved, at any time, also during a test */
 function go(step){const j=ORDER.indexOf(mode)+step;if(j>=0&&j<ORDER.length)show(ORDER[j],"tap")}
 document.addEventListener("keydown",e=>{
   if(app.hidden||!home.classList.contains("gone"))return;
@@ -774,12 +807,12 @@ document.addEventListener("keydown",e=>{
   if(qs&&(e.key==="ArrowDown"?qs.scrollTop+qs.clientHeight<qs.scrollHeight-2:e.key==="ArrowUp"&&qs.scrollTop>0))return;
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();feed.scrollBy({top:(e.key==="ArrowDown"?1:-1)*feed.clientHeight,behavior:"smooth"})}
 });
-doors();idle(()=>{for(const m of ["b","s"])if(tasteOld[m])learn(m)});
+doors();idle(()=>{for(const m of FEEDS)if(tasteOld[m])learn(m)});
 const h=location.hash.slice(1);
-if(h==="billionaire")enter("b");else if(h==="spiritual")enter("s");else if(h==="saved")enter("saved");
+for(const m in FHASH)if(h===FHASH[m])enter(m);
 }
 </script>
-<script src="sync.js?v=3"></script>
+<script src="sync.js?v=4"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__rl&&!document.getElementById('home').classList.contains('gone')){window.__rl=1;location.reload()}});</script>
 </body>
 </html>
