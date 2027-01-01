@@ -68,3 +68,6 @@ m-steps 10 from 0
 m-trail 10 from 0
 m-dawn 10 from 0
 m-tree 10 from 0
+h-gym 10 from 0
+h-veg 10 from 0
+h-fruit 10 from 0
