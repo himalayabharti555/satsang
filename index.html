@@ -33,13 +33,15 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid cur
 a{color:inherit}
 
 /* ---------- Opening ---------- */
-#home{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;z-index:5;transition:opacity .5s ease,transform .7s var(--spring)}
+#home{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto auto;z-index:5;transition:opacity .5s ease,transform .7s var(--spring)}
 #home.dive.gone{transition:none}
 #home.gone{opacity:0;pointer-events:none;transform:scale(1.05)}
 .half{position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 12px 14px;text-align:left}
 .hb{background:radial-gradient(120% 55% at 0 0,#3b2509 0,#111112 58%,#000 100%);color:var(--ink)}
 .hs{background:linear-gradient(165deg,#ffa04a 0,#f07c22 45%,#e0641a 100%);color:#2a0d05}
-.hm,.hh{padding:16px 12px calc(20px + env(safe-area-inset-bottom));color:#fff}
+.hm,.hh{padding:14px 12px;color:#fff}
+.hx{grid-column:1/3;padding:12px 20px calc(14px + env(safe-area-inset-bottom));color:#fff;background:linear-gradient(100deg,#3b2a78,#1b1245)}
+.hx .lab{max-width:none;padding:0;display:flex;align-items:baseline;justify-content:center;gap:10px}.hx .lab b{font-size:clamp(17px,4.7vw,25px)}.hx .lab i{margin:0}
 .hm{background:linear-gradient(160deg,#2b4fb8 0,#14255e 100%)}.hh{background:linear-gradient(200deg,#12805f 0,#0a3f33 100%)}
 .hm .lab,.hh .lab{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:0 8px}.hh .lab{margin-left:auto}
 .hm svg,.hh svg{grid-row:1/3;width:38px;height:38px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -73,7 +75,7 @@ a{color:inherit}
 #home.play .lab{animation-delay:.9s}#home.play .hs .lab{animation-delay:1s}#home.play .om{animation-delay:.1s}
 #home.dive .brand,#home.dive .lab,#home.dive .coin,#home.dive .om{opacity:0;transform:scale(.96);transition:opacity .26s ease,transform .4s var(--spring);animation:none!important}
 .wipe{position:fixed;inset:0;z-index:6;pointer-events:none}
-.wipe.b{background:linear-gradient(180deg,#1b1408,#000 60%)}.wipe.s{background:linear-gradient(165deg,#f58a30,#c9540f)}.wipe.m{background:#14255e}.wipe.h{background:#0a3f33}
+.wipe.b{background:linear-gradient(180deg,#1b1408,#000 60%)}.wipe.s{background:linear-gradient(165deg,#f58a30,#c9540f)}.wipe.m{background:#14255e}.wipe.h{background:#0a3f33}.wipe.x{background:linear-gradient(150deg,#3b2a78,#120c2e)}
 @keyframes letter{from{opacity:0;transform:translateY(.35em) scale(.86)}to{opacity:1;transform:none}}
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes drop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
@@ -86,12 +88,12 @@ a{color:inherit}
 .logo{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:transform .35s var(--spring)}
 .logo img{width:30px;height:30px;border-radius:50%;display:block}
 .seg{flex:0 1 526px;min-width:0;height:46px;padding:3px;border-radius:23px}
-.trk{position:relative;display:grid;grid-template-columns:repeat(5,minmax(102px,1fr));height:40px;border-radius:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}
+.trk{position:relative;display:grid;grid-template-columns:repeat(6,minmax(98px,1fr));height:40px;border-radius:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}
 .trk::-webkit-scrollbar{display:none}
 .trk.mr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
 .trk.ml{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 26px),transparent)}
 .trk.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px calc(100% - 26px),transparent)}
-.seg .thumb{position:absolute;left:0;top:0;bottom:0;width:max(102px,20%);border-radius:20px;background:rgba(255,255,255,.24);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28)}
+.seg .thumb{position:absolute;left:0;top:0;bottom:0;width:max(98px,16.6667%);border-radius:20px;background:rgba(255,255,255,.24);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28)}
 .tab{position:relative;height:40px;font-size:clamp(13px,3.8vw,15px);font-weight:600;letter-spacing:-.02em;white-space:nowrap;color:var(--ink);opacity:.78;transition:opacity .3s,transform .35s var(--spring)}
 .tab[aria-pressed=true]{opacity:1}
 .tab:active,.logo:active{transform:scale(.94)}
@@ -101,7 +103,7 @@ a{color:inherit}
 #pager::-webkit-scrollbar,.feed::-webkit-scrollbar,.sc::-webkit-scrollbar,.qscroll::-webkit-scrollbar{display:none}
 .feed,.sc,.qscroll{touch-action:pan-x pan-y}
 @supports (animation-timeline:scroll()) and (timeline-scope:--a){.seg .thumb{animation:thumb linear both;animation-timeline:--pg}}
-@keyframes thumb{from{transform:translateX(0)}to{transform:translateX(400%)}}
+@keyframes thumb{from{transform:translateX(0)}to{transform:translateX(500%)}}
 #pager.enter{animation:enter .55s var(--spring) both}
 @keyframes enter{from{transform:scale(.95);opacity:.2}to{transform:none;opacity:1}}
 
@@ -147,6 +149,10 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 .sheet h2{margin:5px 0 3px;font:700 clamp(23px,6.2vw,32px)/1.13 var(--sfd);letter-spacing:-.028em;text-wrap:balance}
 .s .sheet h2{font-family:var(--ny);letter-spacing:-.018em}
 .sheet .src{margin:0 0 13px;font-size:14px;color:var(--ink2)}
+.jr{display:grid;grid-template-columns:fit-content(44%) 30px minmax(0,1fr);align-items:center;gap:10px;margin:2px 0 16px;padding:13px 0;border-top:.5px solid var(--hair);border-bottom:.5px solid var(--hair);line-height:1.28}
+.jr span{font-size:14px;color:var(--ink2)}.jr b{font:700 18px/1.22 var(--sfd);letter-spacing:-.018em;color:var(--acc);text-wrap:balance}
+.jr i{position:relative;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,.25),var(--acc))}.jr i::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;border:solid var(--acc);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.card.on .jr i{animation:jrl .8s .25s var(--spring) both;transform-origin:0 50%}@keyframes jrl{from{transform:scaleX(0)}to{transform:none}}
 .bd p{margin:0 0 11px;font:400 17px/1.52 var(--ny);letter-spacing:-.003em}
 .bd p:last-child{margin-bottom:0}
 .sheet blockquote{margin:13px 0 0;padding-left:13px;border-left:3px solid var(--acc);font:italic 400 17px/1.5 var(--ny)}
@@ -209,6 +215,7 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 /* ---------- Practice test: a page in the feed. Until it is finished, nothing after it shows ---------- */
 .qcard.gate~*{display:none}
 .card.qcard{--qi:#1d1d1f;padding:calc(66px + env(safe-area-inset-top)) 0 0;background:radial-gradient(130% 48% at 50% -8%,#4a3c05 0,#141414 62%,#000 100%)}
+.card.x,.card.qcard.x{--acc:#cbb2ff}.card.end.x{background:linear-gradient(180deg,#34246e,#0d0820)}.card.qcard.x{background:radial-gradient(130% 48% at 50% -8%,#3a2980 0,#110b26 62%,#000 100%)}
 .card.qcard.m{background:radial-gradient(130% 48% at 50% -8%,#1d357f 0,#0b1124 62%,#000 100%)}.card.qcard.h{background:radial-gradient(130% 48% at 50% -8%,#0e5943 0,#071a14 62%,#000 100%)}
 .card.qcard.s{background:radial-gradient(130% 48% at 50% -8%,#6b2f0a 0,#1a0d07 62%,#000 100%)}
 .qcard::after{display:none}
@@ -270,10 +277,12 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
   <button class="half hs" data-go="s" aria-label="Enter Yogis"><span class="om" aria-hidden="true">ॐ</span><span class="lab"><b>Yogis</b><i id="ns">Enter →</i></span></button>
   <button class="half hm" data-go="m" aria-label="Enter Motivation and discipline"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.500 9.500 8l3.800 6.200L15.500 11 21 19.500z"/><path d="M9.500 8V3.500l4 1.500-4 1.500"/></svg><b>Motivation</b><i id="nm">Enter →</i></span></button>
   <button class="half hh" data-go="h" aria-label="Enter Health and fitness"><span class="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.900-8-10.700A4.500 4.500 0 0 1 12 6.600a4.500 4.500 0 0 1 8 2.700C20 15.100 12 20 12 20z"/><path d="M5 12.500h3.500l1.700-3 2.800 5 1.500-2H19"/></svg><b>Health</b><i id="nh">Enter →</i></span></button>
+  <button class="half hx" data-go="x" aria-label="Enter Mix, a little of everything"><span class="lab"><b>Mix</b><i>A little of everything</i></span></button>
   <div class="brand"><div class="ink l"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg hi">बिनु सतसंग बिबेक न होई ।<br>राम कृपा बिनु सुलभ न सोई ॥</p><p class="tg en">Without satsang there is no discernment, and satsang itself is not easily found without grace.</p><p class="tg cr">— Goswami Tulsidas ji, Ramcharitmanas</p></div><div class="ink r" aria-hidden="true"><div class="wm2"><span style="animation-delay:0.15s">S</span><span style="animation-delay:0.24s">a</span><span style="animation-delay:0.33s">t</span><span style="animation-delay:0.42s">s</span><span style="animation-delay:0.51s">a</span><span style="animation-delay:0.60s">n</span><span style="animation-delay:0.69s">g</span></div><p class="tg hi">बिनु सतसंग बिबेक न होई ।<br>राम कृपा बिनु सुलभ न सोई ॥</p><p class="tg en">Without satsang there is no discernment, and satsang itself is not easily found without grace.</p><p class="tg cr">— Goswami Tulsidas ji, Ramcharitmanas</p></div></div>
 </section>
 <main id="app" hidden>
   <div id="pager">
+    <div class="feed" data-m="x" tabindex="0" aria-label="Mix: reels from every topic"></div>
     <div class="feed" data-m="b" tabindex="0" aria-label="Billionaires reels"></div>
     <div class="feed" data-m="s" tabindex="0" aria-label="Yogis reels"></div>
     <div class="feed" data-m="m" tabindex="0" aria-label="Motivation and discipline reels"></div>
@@ -283,6 +292,7 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
   <div class="bar">
     <button class="logo glassy" id="toHome" aria-label="Back to home"><img src="circle-180.png" alt=""></button>
     <div class="seg glassy"><div class="trk"><i class="thumb" aria-hidden="true"></i>
+      <button class="tab" data-tab="x" aria-pressed="false">Mix</button>
       <button class="tab" data-tab="b" aria-pressed="true">Billionaires</button>
       <button class="tab" data-tab="s" aria-pressed="false">Yogis</button>
       <button class="tab" data-tab="m" aria-pressed="false">Motivation</button>
@@ -293,10 +303,10 @@ mark.hl{background:#ffd60a;color:#1d1d1f;padding:0 .3em;border-radius:6px;text-s
 <label class="hapt" id="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 
 <script src="data.js?v=5"></script>
-<script src="data2.js?v=1"></script>
+<script src="data2.js?v=2"></script>
 <script src="daily.js?v=3"></script>
 <script src="photos.js?v=7"></script>
-<script src="quiz.js?v=5"></script>
+<script src="quiz.js?v=6"></script>
 <script src="quiz2.js?v=1"></script>
 <script src="say.js?v=2"></script>
 <script src="voice/list.js?v=1"></script>
@@ -318,7 +328,7 @@ const WHO_THEME={"Warren Buffett":["b-omaha","b-news","b-candy","b-library"],"Ch
 /* Anyone not mapped gets a neutral background, never another faith's building. */
 const NEUTRAL={b:["b-city","b-sky","b-road","b-desk","b-port","b-library","b-bridge","b-stairs","b-clock","b-train","b-mountainroad","b-harbour","b-coffee"],s:["s-himalaya","s-sunrise","s-forest","s-ocean","s-stars","s-river","s-waterfall","s-banyan","s-lake","s-flower","s-moon","s-cloud","s-rain"],m:["m-climb","m-track","m-road","m-boxing","m-notebook","m-storm","m-forge","m-steps","m-trail","m-dawn","m-tree","b-stairs","b-road","s-sunrise"],h:["h-gym","h-veg","h-fruit","h-water","h-bed","h-park","h-yoga","h-cycle","h-pool","h-grain","h-shoes","h-salad","s-forest","s-lake"]};
 /* The photo follows the subject of a reel. */
-const TAG_THEME={Champions:["m-track","m-climb","m-dawn","m-boxing","m-road","h-gym"],"Do it now":["m-road","m-dawn","m-steps","m-track","h-shoes"],Movement:["h-park","h-shoes","h-cycle","m-trail"],Strength:["h-gym"],Sitting:["h-park","b-desk"],Heart:["h-shoes","h-cycle","h-pool","m-track"],Balance:["h-yoga","s-lake"],Food:["h-veg","h-fruit","h-grain","h-salad"],Sleep:["h-bed","s-moon","s-stars"],Calm:["s-lake","s-forest","h-yoga","s-river"],Friends:["h-park","b-coffee"],Body:["h-pool","h-yoga","h-park"],Rest:["s-lake","h-bed"],Practice:["m-notebook","m-forge","b-library"],Discipline:["m-track","m-boxing","m-dawn","m-steps"],Focus:["m-notebook","b-desk","b-clock"],Habits:["m-steps","m-notebook","m-dawn","m-road"],Work:["m-notebook","m-forge"],Mindset:["m-tree","m-trail","m-storm"]};
+const TAG_THEME={Rise:["m-climb","m-dawn","m-storm","m-trail","m-road","b-stairs","b-city","b-train","m-tree"],"They live it":["h-park","h-cycle","h-shoes","h-yoga","m-trail","h-gym","m-dawn","s-forest","s-lake"],Champions:["m-track","m-climb","m-dawn","m-boxing","m-road","h-gym"],"Do it now":["m-road","m-dawn","m-steps","m-track","h-shoes"],Movement:["h-park","h-shoes","h-cycle","m-trail"],Strength:["h-gym"],Sitting:["h-park","b-desk"],Heart:["h-shoes","h-cycle","h-pool","m-track"],Balance:["h-yoga","s-lake"],Food:["h-veg","h-fruit","h-grain","h-salad"],Sleep:["h-bed","s-moon","s-stars"],Calm:["s-lake","s-forest","h-yoga","s-river"],Friends:["h-park","b-coffee"],Body:["h-pool","h-yoga","h-park"],Rest:["s-lake","h-bed"],Practice:["m-notebook","m-forge","b-library"],Discipline:["m-track","m-boxing","m-dawn","m-steps"],Focus:["m-notebook","b-desk","b-clock"],Habits:["m-steps","m-notebook","m-dawn","m-road"],Work:["m-notebook","m-forge"],Mindset:["m-tree","m-trail","m-storm"]};
 /* Illustrated covers: a person's first reel in the feed, then about one in four. Their world, never their face. */
 const COVER={"Warren Buffett":"cover-buffett.jpg","Steve Jobs":"cover-jobs.jpg","Charlie Munger":"cover-munger.jpg","Elon Musk":"cover-musk.jpg","Andrew Carnegie":"cover-carnegie.jpg"};
 let recent=[],covered=new Set();
@@ -336,9 +346,9 @@ const CS=(typeof CASE!=="undefined"?CASE:{}),CS2=(typeof CASE2!=="undefined"?CAS
 const vers=k=>CS[k]?[CS[k],...(CS2[k]||[])]:[];
 const VOICE="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
 /* The feeds. A new one needs: its list, a line here, its page and tab in the HTML, its door, its colours and its photos. */
-const FEEDS=["b","s","m","h"],FNAME={b:"Billionaires",s:"Yogis",m:"Motivation",h:"Health"},FHASH={b:"billionaire",s:"spiritual",m:"motivation",h:"health",saved:"saved"};
-const each=f=>Object.fromEntries(FEEDS.map(m=>[m,f(m)]));
-const DATA={b:B,s:S,m:typeof MOTIV!=="undefined"?MOTIV:[],h:typeof HEALTH!=="undefined"?HEALTH:[],d:(typeof DAILY!=="undefined"?DAILY:[])};
+const FEEDS=["b","s","m","h"],MIX="x",TEST=[MIX,...FEEDS],FNAME={x:"Mix",b:"Billionaires",s:"Yogis",m:"Motivation",h:"Health"},FHASH={b:"billionaire",s:"spiritual",m:"motivation",h:"health",x:"mix",saved:"saved"};
+const each=f=>Object.fromEntries(TEST.map(m=>[m,f(m)])); /* Mix has no reels of its own: it draws from all topics, and counts its own ten reels to a test */
+const DATA={x:[],b:B,s:S,m:typeof MOTIV!=="undefined"?MOTIV:[],h:typeof HEALTH!=="undefined"?HEALTH:[],d:(typeof DAILY!=="undefined"?DAILY:[])};
 const fmtDay=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}dispatchEvent(new Event("satsang"))}};
 const now=new Date(),MONTH=now.getFullYear()+"-"+(now.getMonth()+1);
@@ -365,6 +375,7 @@ const addedOn=(m,i)=>{let d="";const L=m==="b"||m==="s"?(typeof ADDED!=="undefin
 function slotOf(m,i){const d=DATA[m][i];if(d.daily&&d.date.startsWith(MISO))return +d.date.slice(8);const g=d.series?m+":s:"+d.series:m+":"+i,sl=1+(h32(MONTH+"|"+g)%DIM),ad=addedOn(m,i);return ad.startsWith(MISO)?Math.max(sl,+ad.slice(8)):sl}
 const fresh=(m,i)=>{const a=addedOn(m,i);return !!a&&(new Date(TODAY)-new Date(a))/864e5<7};
 function pool(m){
+  if(m===MIX)return FEEDS.flatMap(pool);
   /* A story in parts stays whole, from part 1, until every part has been seen. */
   const open=new Set();DATA[m].forEach((d,i)=>{if(d.series&&!seenSet.has(key(m,i)))open.add(d.series)});
   const out=[];const add=(mm,i)=>{const k=key(mm,i),sr=DATA[mm][i].series;if(SKIP.has(k)||(sr?!open.has(sr):seenSet.has(k)))return;const sl=slotOf(mm,i);if(sl<DAY&&sl<mem.d)return;out.push([mm,i,sl])};
@@ -376,7 +387,7 @@ const initials=n=>n.replace(/^(The|Sant|Swami|Sri|Goswami|Adi|Guru)\s/,"").split
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const home=document.getElementById("home"),app=document.getElementById("app"),pager=document.getElementById("pager");
 /* Each side keeps its own page, so nothing reloads when he swipes across. */
-const ORDER=[...FEEDS,"saved"],LAST=ORDER.length-1,FE={};document.querySelectorAll(".feed").forEach(f=>FE[f.dataset.m]=f);
+const ORDER=[MIX,...FEEDS,"saved"],LAST=ORDER.length-1,FE={};document.querySelectorAll(".feed").forEach(f=>FE[f.dataset.m]=f);
 const haptic=()=>{try{navigator.vibrate?navigator.vibrate(8):document.getElementById("hapt").click()}catch{}};
 const calm=matchMedia("(prefers-reduced-motion:reduce)");
 /* Photos are fetched and decoded ahead of the swipe, off the main thread, and dropped again when far away. */
@@ -416,7 +427,7 @@ const takeOf=(d,l)=>`<p class="take pane">${FR}<b>${l||"Carry into today"}</b><s
 const shell=(cls,k,d,inner,on,n,total)=>{const[m,i]=k.split(":");return `<article class="card ${m==="d"?d.feed:m} ${cls}" data-k="${k}" data-bg="${photoFor(m,+i)}"><div class="in">${inner}</div>${foot(k,on,n,total)}</article>`};
 function pageCard(d,k,on,n,total){
   return shell("pg",k,d,`<div class="sheet pane">${FR}<div class="sc">
-  <p class="tagl">${esc(d.tag)}${d.series&&d.of>1?` · Part ${d.part} of ${d.of}`:""}</p><h2>${esc(d.title)}</h2><p class="src">${nm(d.who)} — ${esc(d.book)}</p>
+  <p class="tagl">${esc(d.tag)}${d.series&&d.of>1?` · Part ${d.part} of ${d.of}`:""}</p><h2>${esc(d.title)}</h2><p class="src">${nm(d.who)} — ${esc(d.book)}</p>${d.from?`<p class="jr"><span>${esc(d.from)}</span><i aria-label="to"></i><b>${esc(d.to)}</b></p>`:""}
   <div class="bd">${d.body.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${d.quote?`<blockquote>“${esc(d.quote)}”</blockquote>`:""}
   <p class="note">${d.series&&d.of>1&&d.part<d.of?"Continues in the next reel ↓ · ":""}${k[0]==="h"?"General knowledge, in our own words. For your own health, ask a doctor.":d.series?"Retold in our own words":"Key idea in brief, in our own words"}</p></div></div>${takeOf(d)}`,on,n,total);
 }
@@ -442,9 +453,9 @@ function card(m,i,n,total){
   ${m==="b"&&d.ctx?`<p class="ctx">${esc(d.ctx)}</p>`:""}${takeOf(d)}`,on,n,total);
 }
 function endCard(){
-  const nx=FEEDS[(FEEDS.indexOf(mode)+1)%FEEDS.length];
+  const nx=TEST[(TEST.indexOf(mode)+1)%TEST.length];
   return `<article class="card end on ${mode}"><div class="in"><p class="q">You've met everyone — for now.</p>
-  <p>Every ${FNAME[mode]} reel has been seen this month. New reels are added every day. Older ones return on ${esc(NEXTMONTH)}.</p>
+  <p>Every ${mode===MIX?"":FNAME[mode]+" "}reel has been seen this month. New reels are added every day. Older ones return on ${esc(NEXTMONTH)}.</p>
   <button class="gbtn" data-tab-go="${nx}">Switch to ${FNAME[nx]}</button>
   <button class="gbtn" data-tab-go="saved">Open Saved</button></div></article>`;
 }
@@ -556,14 +567,14 @@ function learn(m){
   TASTE[m]={sc,share:.7*Math.min(1,sum/24)};
 }
 /* What a newcomer meets first in the two newer topics. */
-const LEAD={m:["Everything changed the next day","This one is for you","The manager had to send him home","Firewood, trucks and silver","The last free kick","You won't feel like it"],h:["The next day","Stand up","Your body is your job","One square of chocolate","His most expensive secret is free","Push-ups in a sari"]};
+const LEAD={m:["I am without a job","You are doing us a favour","Look where they began","Restart","Rock bottom was solid","The boy with the newspapers","Everything changed the next day","Not without me"],h:["In bed at half past eight","She began at 65","Ten, then scroll","The next day","The day on the water ski","Ten or fifteen minutes","Two steps at a time","Your body is your job"]};
 function arrange(rest,m){
   const rank=x=>h32(MONTH+"#"+key(x[0],x[1])),groups={},order=[];
   for(const x of rest){const d=DATA[x[0]][x[1]];const g=d.series?x[0]+":s:"+d.series:x[0]+":"+x[1];if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push(x)}
   const gslot=g=>slotOf(groups[g][0][0],groups[g][0][1]),band=sl=>sl===DAY?0:sl<DAY?2:3;
   /* Today's reels first, then what arrived in the last week, then the rest. */
-  /* In Motivation and Health the famous champions and the calls to act come first. */
-  const gb=g=>{const d0=DATA[groups[g][0][0]][groups[g][0][1]],b=(d0.tag==="Champions"||d0.tag==="Do it now")&&!ever.has(key(groups[g][0][0],groups[g][0][1]))?0:band(gslot(g));return b&&fresh(groups[g][0][0],groups[g][0][1])?1:b};
+  /* In Motivation and Health the people who rose, those who live healthily, the champions and the calls to act come first, mixed with the other kinds. */
+  const gb=g=>{const d0=DATA[groups[g][0][0]][groups[g][0][1]],b=(d0.tag==="Rise"||d0.tag==="They live it"||(d0.tag==="Champions"||d0.tag==="Do it now")&&h32(d0.title)%3===0)&&!ever.has(key(groups[g][0][0],groups[g][0][1]))?0:band(gslot(g));return b&&fresh(groups[g][0][0],groups[g][0][1])?1:b};
   const B0={};for(const g of order){const d=DATA[groups[g][0][0]][groups[g][0][1]],l=LEAD[m]?LEAD[m].indexOf(d.title):-1;B0[g]=l>=0?[-1,0,l]:[gb(g),gslot(g),rank(groups[g][0])]}
   order.sort((a,b)=>B0[a][0]-B0[b][0]||(B0[a][0]===3?B0[a][1]-B0[b][1]:0)||B0[a][2]-B0[b][2]);
   if(tasteOld[m])learn(m);
@@ -585,12 +596,29 @@ function arrange(rest,m){
   if(!T)out=mixCases(out,g=>[groups[g].length,groups[g].filter(x=>CS[key(x[0],x[1])]).length]);
   return out.flatMap(g=>groups[g].sort((p,q)=>(DATA[p[0]][p[1]].part||0)-(DATA[q[0]][q[1]].part||0))).map(x=>[x[0],x[1]]);
 }
+/* Mix: every topic in its own best order, then dealt out like cards, so that the next reel is always from another world. The topic he marks most gets a second turn in each round. */
+function mixed(rest){
+  const q={},n={};for(const m of FEEDS){const L=rest.filter(x=>sideOf(key(x[0],x[1]))===m),day=L.filter(x=>x[0]==="d"&&DATA.d[x[1]].date===TODAY),o=day.map(x=>[x[0],x[1]]).concat(arrange(L.filter(x=>!day.includes(x)),m));
+    q[m]=[];for(const x of o){const s=DATA[x[0]][x[1]].series,l=q[m][q[m].length-1];if(s&&l&&l.s===s)l.r.push(x);else q[m].push({s,r:[x]})}n[m]=[...liked,...saved].filter(k=>item(k)&&sideOf(k)===m).length}
+  tasteOld[MIX]=false;const top=FEEDS.reduce((a,m)=>n[m]>n[a]?m:a),out=[];let last="",i=0;
+  while(FEEDS.some(m=>q[m].length)){
+    let r=FEEDS.map(m=>[h32(MONTH+m+i),m]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    if(n[top]>=5){r=r.filter(m=>m!==top);r.splice(2,0,top);r.unshift(top)}else if(r[0]===last)r.push(r.shift());
+    for(const m of r)if(q[m].length){out.push(...q[m].shift().r);last=m}i++}
+  return out;
+}
+const sorted=(rest,m)=>m===MIX?mixed(rest):arrange(rest,m);
+/* A reel read on one page leaves the others, so nothing comes twice. Only reels still ahead are taken out, so nothing moves under his thumb. */
+function gone(k){
+  for(const m of [MIX,sideOf(k)]){const s=ST[m];if(m===mode||!s||!s.built)continue;const i=s.cards.findIndex(x=>key(x[0],x[1])===k);if(i<0||qq[m].includes(k))continue;
+    s.cards.splice(i,1);if(i<s.shown){s.shown--;const c=FE[m].querySelector(`.card[data-k="${k}"]`);if(c){s.io.unobserve(c);s.bgio.unobserve(c);c.remove()}}}
+}
 /* While he takes the test, the reels waiting behind it are put in a new order from what he has just liked and saved. */
 function retune(m){
   const c=mode;use(m);const g=feed.querySelector(".qcard.gate"),pv=g&&g.previousElementSibling;
   if(g&&tasteOld[m]&&pv&&pv.dataset.k){
     const i=cards.findIndex(x=>key(x[0],x[1])===pv.dataset.k)+1,ld=item(pv.dataset.k),rest=cards.slice(i),same=x=>ld.series&&DATA[x[0]][x[1]].series===ld.series&&x[0]===pv.dataset.k[0];
-    cards=[...cards.slice(0,i),...rest.filter(same),...arrange(rest.filter(x=>!same(x)),m)];shown=i;
+    cards=[...cards.slice(0,i),...rest.filter(same),...sorted(rest.filter(x=>!same(x)),m)];shown=i;
     while(g.nextElementSibling){const x=g.nextElementSibling;io.unobserve(x);bgio.unobserve(x);x.remove()}more();
   }
   use(c);
@@ -614,9 +642,9 @@ function render(){
   if(mode==="saved") list=saved.map(k=>{const[m,i]=k.split(":");return[m,+i]}).filter(([m,i])=>DATA[m]?.[i]).reduce((a,x,_,all)=>{const sr=DATA[x[0]][x[1]].series;if(!sr)a.push(x);else if(!a.some(y=>y[0]===x[0]&&DATA[y[0]][y[1]].series===sr))a.push(...all.filter(y=>y[0]===x[0]&&DATA[y[0]][y[1]].series===sr).sort((p,q)=>DATA[p[0]][p[1]].part-DATA[q[0]][q[1]].part));return a},[]);
   else{
     const P=pool(mode);
-    const todayDaily=P.filter(x=>x[0]==="d"&&DATA.d[x[1]].date===TODAY);
+    const todayDaily=mode===MIX?[]:P.filter(x=>x[0]==="d"&&DATA.d[x[1]].date===TODAY);
     const rest=P.filter(x=>!todayDaily.includes(x));
-    list=todayDaily.map(x=>[x[0],x[1]]).concat(arrange(rest,mode));
+    list=todayDaily.map(x=>[x[0],x[1]]).concat(sorted(rest,mode));
   }
   /* The reels read since the last test stay above, so he can always scroll back to them. */
   back=0;
@@ -656,7 +684,7 @@ const nextV=(k,m)=>{const n=vers(k).length,h=hist[k];if(!h)return miss[m].includ
 const ripe=(k,m)=>{const h=hist[k];return (!h||tests[m]-h.at>=WAIT)&&nextV(k,m)>=0};
 /* A half-finished test is kept, so closing the app never starts it again. */
 const QS=each(()=>null);
-try{const o=ls.get("satsang.test",null)||{};for(const m of FEEDS){const S=o[m];if(S&&Array.isArray(S.qs)&&S.qs.length&&S.i<S.qs.length&&S.qs.every(x=>DATA[x.k.split(":")[0]]?.[+x.k.split(":")[1]]&&Array.isArray(x.o)&&x.o.includes(x.right)))QS[m]=S}}catch{}
+try{const o=ls.get("satsang.test",null)||{};for(const m of TEST){const S=o[m];if(S&&Array.isArray(S.qs)&&S.qs.length&&S.i<S.qs.length&&S.qs.every(x=>DATA[x.k.split(":")[0]]?.[+x.k.split(":")[1]]&&Array.isArray(x.o)&&x.o.includes(x.right)))QS[m]=S}}catch{}
 const keepTest=()=>ls.set("satsang.test",QS);
 const item=k=>{const[m,i]=k.split(":");return DATA[m]&&DATA[m][+i]};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -667,7 +695,7 @@ function reach(k){
   if(window.PULSE){const d=k!=="quiz"&&item(k);PULSE("at",{m:mode,on:d?"reel":"test",s:d?short(d)+" ("+d.who+")":"Practice test"})}
   if(k==="quiz"){const s=feed.querySelector(".qcard.gate .qscroll");if(s&&document.activeElement===feed)s.focus({preventScroll:true});return}
   if(mode==="saved")return;
-  if(!seenSet.has(k)){seenSet.add(k);if(!qq[mode].includes(k)){qq[mode].push(k);ls.set("satsang.q",qq)}seenSoon()}
+  if(!seenSet.has(k)){seenSet.add(k);gone(k);if(!qq[mode].includes(k)){qq[mode].push(k);ls.set("satsang.q",qq)}seenSoon()}
   if(qq[mode].length>=QN&&!feed.querySelector(".qcard.gate"))placeQuiz(mode);
 }
 /* Put the waiting test right after the last reel he has read. */
@@ -687,7 +715,7 @@ function startQuiz(m){
     const pick=shuf(ten).sort((a,b)=>asked.includes(a)-asked.includes(b)).slice(0,QASK-old.length);
     /* Fewer than six cases in these ten: fill up only with earlier reels he was never asked about. */
     if(pick.length+old.length<QASK)
-      pick.push(...shuf([...seenSet].filter(k=>has(k)&&(k[0]==="d"?item(k).feed===m:k[0]===m)&&!asked.includes(k)&&!pick.includes(k)&&!qq[m].includes(k))).slice(0,QASK-old.length-pick.length));
+      pick.push(...shuf([...seenSet].filter(k=>has(k)&&(m===MIX||sideOf(k)===m)&&!asked.includes(k)&&!pick.includes(k)&&!qq[m].includes(k))).slice(0,QASK-old.length-pick.length));
     const mk=(k,o)=>{const v=Math.max(0,nextV(k,m)),c=vers(k)[v],a=c.slice(1,5);return{k,v,q:c[0],why:c[5]||"",old:o,far:!o&&!ten.includes(k),right:a[0],o:shuf(a),st:0,bad:null}};
     const qs=shuf([...pick.map(k=>mk(k,false)),...old.map(k=>mk(k,true))]);
     if(!qs.length){qq[m]=qq[m].slice(QN);ls.set("satsang.q",qq);return false}
@@ -728,7 +756,7 @@ function quizTap(el,e){
 }
 /* All pages are one native sideways scroller. The phone itself moves them, so a swipe runs at the screen's full rate (120 Hz) and never waits for this code. */
 const thumb=document.querySelector(".thumb"),GAP=14,SDA=CSS.supports("animation-timeline","scroll()")&&CSS.supports("timeline-scope","--a");
-const pw=()=>pager.clientWidth+GAP;let near=0;
+const pw=()=>pager.clientWidth+GAP;let near=1;
 const tabs=[...document.querySelectorAll(".tab")];
 const trk=document.querySelector(".trk");
 const edges=()=>{const x=trk.scrollLeft,w=trk.scrollWidth-trk.clientWidth;trk.classList.toggle("ml",x>4);trk.classList.toggle("mr",x<w-4)};
@@ -763,7 +791,7 @@ function enter(m){app.hidden=false;show(m);home.classList.add("gone");feed.focus
 function dive(m){
   if(calm.matches||!home.animate){enter(m);return}
   const w=document.createElement("div");w.className="wipe "+m;home.classList.add("dive");home.after(w);
-  w.style.transformOrigin=(m==="b"||m==="m"?"0 ":"100% ")+(m==="b"||m==="s"?"0":"100%");w.animate([{transform:m==="b"||m==="s"?"scale(.5,.85)":"scale(.5,.16)"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.32,.72,0,1)",fill:"both"});
+  w.style.transformOrigin=(m==="x"?"50% ":m==="b"||m==="m"?"0 ":"100% ")+(m==="b"||m==="s"?"0":"100%");w.animate([{transform:m==="b"||m==="s"?"scale(.5,.85)":"scale(.5,.16)"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.32,.72,0,1)",fill:"both"});
   setTimeout(()=>{enter(m);pager.classList.add("enter");setTimeout(()=>pager.classList.remove("enter"),600);
     w.animate([{opacity:1},{opacity:0}],{duration:300,easing:"ease-out",fill:"both"}).onfinish=()=>{w.remove();home.classList.remove("dive")}},240);
 }
@@ -784,7 +812,7 @@ pager.addEventListener("click",async e=>{
   const k=c.dataset.k,[m,i]=k.split(":"),d=DATA[m][+i];
   if(e.target.closest(".ls")){haptic();listen(c);return}
   if(e.target.closest(".lk")){
-    liked=liked.includes(k)?liked.filter(x=>x!==k):[k,...liked];ls.set("satsang.liked",liked);tasteOld[sideOf(k)]=true;
+    liked=liked.includes(k)?liked.filter(x=>x!==k):[k,...liked];ls.set("satsang.liked",liked);tasteOld[sideOf(k)]=tasteOld[MIX]=true;
     const on=liked.includes(k);haptic();for(const f of Object.values(FE)){const x=f.querySelector(`.card[data-k="${k}"] .lk`);if(x)x.setAttribute("aria-pressed",on)}
     const b=c.querySelector(".lk");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");toast(!on?"Like removed":saved.includes(k)?"One of your best":"Liked. More like this");
   }
@@ -792,7 +820,7 @@ pager.addEventListener("click",async e=>{
     saved=saved.includes(k)?saved.filter(x=>x!==k):[k,...saved];ls.set("satsang.saved",saved);
     const on=saved.includes(k);haptic();dirty=true;if(mode!=="saved")freshSaved();
     for(const f of Object.values(FE)){const x=f.querySelector(`.card[data-k="${k}"] .sv`);if(x)x.setAttribute("aria-pressed",on)}
-    const b=c.querySelector(".sv");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");tasteOld[sideOf(k)]=true;toast(!on?"Removed from Saved":liked.includes(k)?"One of your best":"Saved");
+    const b=c.querySelector(".sv");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");tasteOld[sideOf(k)]=tasteOld[MIX]=true;toast(!on?"Removed from Saved":liked.includes(k)?"One of your best":"Saved");
   }
   if(e.target.closest(".cp")){
     try{await navigator.clipboard.writeText(d.page?`${d.title}\n\n${d.body.join("\n\n")}\n— ${d.who}, ${d.book}`:`${d.orig?d.orig+"\n\n":""}${d.q}\n— ${d.who}`);haptic();toast("Copied")}catch{toast("Can't copy")}
@@ -812,7 +840,7 @@ const h=location.hash.slice(1);
 for(const m in FHASH)if(h===FHASH[m])enter(m);
 }
 </script>
-<script src="sync.js?v=4"></script>
+<script src="sync.js?v=5"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.update();}).catch(()=>{});navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__rl&&!document.getElementById('home').classList.contains('gone')){window.__rl=1;location.reload()}});</script>
 </body>
 </html>
